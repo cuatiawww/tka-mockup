@@ -1,26 +1,231 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-canvas: #f4f7fb;
+  --bg-rail: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-subtle: #edf2f9;
+  --border-hairline: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --brand-blue: #1d4ed8;
+  --brand-blue-hover: #1e40af;
+  --brand-blue-soft: #eff6ff;
+  --accent-coral: #c2410c;
+  --accent-coral-hover: #9a3412;
+  --accent-coral-soft: #fff7ed;
+  --accent-teal: #0f766e;
+  --accent-teal-soft: #ecfdf5;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--ink-primary);
+  --font-sans: var(--font-jakarta), "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-jakarta), "Segoe UI", sans-serif;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2.5px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.tabular-nums-mono {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Warm sky-to-peach academic hero surface */
+.tka-ambient-banner {
+  background: linear-gradient(120deg, #eff6ff 0%, #ffffff 52%, #fff7ed 100%);
+}
+
+.tka-hero-surface {
+  background: linear-gradient(135deg, #e8f1ff 0%, #f7faff 48%, #fff3e8 100%);
+}
+
+.tka-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+  transition:
+    transform 220ms var(--ease-smooth),
+    box-shadow 220ms var(--ease-smooth),
+    border-color 180ms ease;
+}
+
+.tka-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(29, 78, 216, 0.09);
+  border-color: #93c5fd;
+}
+
+.tka-card-interactive:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.tka-panel-float {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 22px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+}
+
+.tka-btn {
+  transition:
+    transform 160ms var(--ease-smooth),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.tka-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Fluid container-aware auto-layout grids */
+.tka-auto-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 1rem;
+}
+
+.tka-auto-grid-sm {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 1rem;
+}
+
+.tka-auto-grid-wide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 1rem;
+}
+
+/* Refined slim scrollbar */
+.tka-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.tka-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.tka-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tka-scroll::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.tka-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
+}
+
+@keyframes tkaFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tkaModalPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tkaBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tkaSlideInLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes tkaSlideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.tka-enter {
+  animation: tkaFadeSlideUp 240ms var(--ease-smooth) backwards;
+}
+
+.tka-modal-backdrop {
+  animation: tkaBackdropFade 160ms ease-out backwards;
+}
+
+.tka-modal-panel {
+  animation: tkaModalPop 200ms var(--ease-smooth) backwards;
+}
+
+.tka-drawer-left {
+  animation: tkaSlideInLeft 240ms var(--ease-smooth) both;
+}
+
+.tka-drawer-right {
+  animation: tkaSlideInRight 240ms var(--ease-smooth) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .tka-enter,
+  .tka-modal-backdrop,
+  .tka-modal-panel,
+  .tka-drawer-left,
+  .tka-drawer-right {
+    animation: none;
+  }
+  .tka-card,
+  .tka-btn {
+    transition: none;
+  }
 }

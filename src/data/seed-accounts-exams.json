@@ -1,0 +1,166 @@
+{
+  "users": [
+    {
+      "id": "user-superadmin-1",
+      "name": "Nadia Kusuma (Super Admin Demo)",
+      "email": "superadmin@tkamockup.id",
+      "password": "admin123",
+      "role": "super_admin",
+      "active": true,
+      "isDemoSeed": true,
+      "createdAt": "2026-09-15T08:00:00Z"
+    },
+    {
+      "id": "user-guru-1",
+      "name": "Bapak Hendra Wijaya (Guru Demo)",
+      "email": "guru@tkamockup.id",
+      "password": "guru123",
+      "role": "guru",
+      "active": true,
+      "isDemoSeed": true,
+      "createdAt": "2026-09-16T08:00:00Z"
+    },
+    {
+      "id": "user-siswa-1",
+      "name": "Alya Pratama (Murid Demo)",
+      "email": "siswa@tkamockup.id",
+      "password": "siswa123",
+      "role": "murid",
+      "active": true,
+      "nisn": "0084512901",
+      "jenjang": "SMA_SMK",
+      "kelas": "XII IPA 1",
+      "chosenSubjectIds": ["fisika", "ekonomi"],
+      "isDemoSeed": true,
+      "createdAt": "2026-09-20T08:00:00Z"
+    },
+    {
+      "id": "user-siswa-2",
+      "name": "Dimas Saputra (Murid Baru Demo)",
+      "email": "dimas@tkamockup.id",
+      "password": "siswa123",
+      "role": "murid",
+      "active": true,
+      "nisn": "0084512902",
+      "jenjang": "SMA_SMK",
+      "kelas": "XII IPS 2",
+      "chosenSubjectIds": ["ekonomi"],
+      "isDemoSeed": true,
+      "createdAt": "2026-09-22T08:00:00Z"
+    }
+  ],
+  "exams": [
+    {
+      "id": "exam-tka-wajib-sma-a",
+      "title": "Tryout TKA Wajib SMA/SMK - Paket Diagnostik A",
+      "description": "Simulasi terpadu 3 mata pelajaran wajib TKA SMA/SMK (Matematika Wajib, Bahasa Indonesia, Bahasa Inggris) dengan tiga bentuk soal resmi Kemendikdasmen.",
+      "jenjang": "SMA_SMK",
+      "subjectIds": ["matematika-wajib", "bahasa-indonesia", "bahasa-inggris"],
+      "durationMinutes": 25,
+      "questionIds": [
+        "q-mtk-spl-1",
+        "q-mtk-fk-img",
+        "q-mtk-trig-1",
+        "q-mtk-pel-1",
+        "q-bind-gu-1",
+        "q-bind-val-1",
+        "q-bind-koher-1",
+        "q-bing-mi-1",
+        "q-bing-inf-1",
+        "q-bing-voc-1"
+      ],
+      "status": "published",
+      "createdBy": "user-guru-1",
+      "createdAt": "2026-10-02T08:00:00Z"
+    },
+    {
+      "id": "exam-tka-mtk-sma",
+      "title": "Fokus Numerasi TKA Matematika Wajib SMA",
+      "description": "Paket khusus mengukur ketuntasan Aljabar, Geometri Trigonometri, serta Statistika dan Peluang.",
+      "jenjang": "SMA_SMK",
+      "subjectIds": ["matematika-wajib"],
+      "durationMinutes": 20,
+      "questionIds": [
+        "q-mtk-spl-2",
+        "q-mtk-spl-3",
+        "q-mtk-fk-3",
+        "q-mtk-bd-1",
+        "q-mtk-trig-2",
+        "q-mtk-trig-4",
+        "q-mtk-stat-1",
+        "q-mtk-pel-3"
+      ],
+      "status": "published",
+      "createdBy": "user-guru-1",
+      "createdAt": "2026-10-03T08:00:00Z"
+    },
+    {
+      "id": "exam-tka-pilihan-sma",
+      "title": "Simulasi Mapel Pilihan TKA SMA (Fisika, Ekonomi, Biologi)",
+      "description": "Latihan soal mapel pilihan lintas rumpun sesuai ketentuan TKA Kemendikdasmen.",
+      "jenjang": "SMA_SMK",
+      "subjectIds": ["fisika", "ekonomi", "biologi"],
+      "durationMinutes": 20,
+      "questionIds": [
+        "q-fis-mek-1",
+        "q-fis-mek-2",
+        "q-fis-lis-1",
+        "q-eko-mik-1",
+        "q-eko-mak-1",
+        "q-bio-sel-1"
+      ],
+      "status": "published",
+      "createdBy": "user-guru-1",
+      "createdAt": "2026-10-04T08:00:00Z"
+    },
+    {
+      "id": "exam-tka-smp-1",
+      "title": "Simulasi TKA Wajib SMP/MTs - Literasi & Numerasi",
+      "description": "Paket uji coba jenjang SMP mencakup Matematika SMP dan Bahasa Indonesia SMP.",
+      "jenjang": "SMP",
+      "subjectIds": ["matematika-smp", "bahasa-indonesia-smp"],
+      "durationMinutes": 15,
+      "questionIds": ["q-smp-mtk-1", "q-smp-mtk-2", "q-smp-bind-1"],
+      "status": "published",
+      "createdBy": "user-guru-1",
+      "createdAt": "2026-10-05T08:00:00Z"
+    },
+    {
+      "id": "exam-tka-sd-1",
+      "title": "Simulasi TKA Wajib SD/MI - Paket Pengenalan",
+      "description": "Paket dasar jenjang SD untuk Matematika dan Bahasa Indonesia.",
+      "jenjang": "SD",
+      "subjectIds": ["matematika-sd", "bahasa-indonesia-sd"],
+      "durationMinutes": 10,
+      "questionIds": ["q-sd-mtk-1", "q-sd-bind-1"],
+      "status": "published",
+      "createdBy": "user-guru-1",
+      "createdAt": "2026-10-05T09:00:00Z"
+    }
+  ],
+  "demoAttemptBlueprint": {
+    "id": "attempt-demo-alya-1",
+    "userId": "user-siswa-1",
+    "examId": "exam-tka-wajib-sma-a",
+    "startedAt": "2026-10-10T09:00:00Z",
+    "submittedAt": "2026-10-10T09:18:40Z",
+    "durationUsedSeconds": 1120,
+    "answers": {
+      "q-mtk-spl-1": { "questionId": "q-mtk-spl-1", "selectedKey": "B", "flagged": false, "timeSpentSeconds": 85 },
+      "q-mtk-fk-img": { "questionId": "q-mtk-fk-img", "selectedKey": "A", "flagged": false, "timeSpentSeconds": 95 },
+      "q-mtk-trig-1": { "questionId": "q-mtk-trig-1", "selectedKey": "A", "flagged": true, "timeSpentSeconds": 165 },
+      "q-mtk-pel-1": { "questionId": "q-mtk-pel-1", "selectedKey": "A", "flagged": true, "timeSpentSeconds": 190 },
+      "q-bind-gu-1": { "questionId": "q-bind-gu-1", "selectedKey": "B", "flagged": false, "timeSpentSeconds": 75 },
+      "q-bind-val-1": {
+        "questionId": "q-bind-val-1",
+        "categoryAnswers": { "s1": true, "s2": true, "s3": false },
+        "flagged": false,
+        "timeSpentSeconds": 140
+      },
+      "q-bind-koher-1": { "questionId": "q-bind-koher-1", "selectedKey": "B", "flagged": false, "timeSpentSeconds": 70 },
+      "q-bing-mi-1": { "questionId": "q-bing-mi-1", "selectedKey": "B", "flagged": false, "timeSpentSeconds": 80 },
+      "q-bing-inf-1": { "questionId": "q-bing-inf-1", "selectedKey": "A", "flagged": true, "timeSpentSeconds": 130 },
+      "q-bing-voc-1": { "questionId": "q-bing-voc-1", "selectedKey": "B", "flagged": false, "timeSpentSeconds": 75 }
+    }
+  }
+}

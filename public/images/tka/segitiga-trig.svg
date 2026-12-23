@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 240" width="460" height="240">
+  <rect width="460" height="240" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <!-- Ground line -->
+  <line x1="40" y1="200" x2="420" y2="200" stroke="#475569" stroke-width="2"/>
+  <!-- Observer eye level dashed line -->
+  <line x1="95" y1="168" x2="365" y2="168" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <!-- Observer stick figure -->
+  <circle cx="95" cy="162" r="7" fill="#1D4ED8"/>
+  <line x1="95" y1="169" x2="95" y2="192" stroke="#1D4ED8" stroke-width="3"/>
+  <line x1="95" y1="192" x2="88" y2="200" stroke="#1D4ED8" stroke-width="2.5"/>
+  <line x1="95" y1="192" x2="102" y2="200" stroke="#1D4ED8" stroke-width="2.5"/>
+  <!-- Flagpole -->
+  <line x1="365" y1="44" x2="365" y2="200" stroke="#0F172A" stroke-width="4"/>
+  <polygon points="365,44 415,58 365,72" fill="#C2410C"/>
+  <!-- Sight line (45 degree elevation) -->
+  <line x1="95" y1="168" x2="365" y2="44" stroke="#1D4ED8" stroke-width="2.5"/>
+  <!-- Right angle mark -->
+  <rect x="353" y="156" width="12" height="12" fill="none" stroke="#0F172A" stroke-width="1.5"/>
+  <!-- Angle arc -->
+  <path d="M 145 168 A 50 50 0 0 0 139 148" fill="none" stroke="#C2410C" stroke-width="2.5"/>
+  <text x="154" y="160" font-family="sans-serif" font-size="13" font-weight="700" fill="#C2410C">45°</text>
+  <!-- Labels -->
+  <text x="210" y="190" font-family="sans-serif" font-size="13" font-weight="700" fill="#0F172A">12 meter</text>
+  <text x="48" y="186" font-family="sans-serif" font-size="12" font-weight="700" fill="#1D4ED8">1,6 m</text>
+  <text x="376" y="128" font-family="sans-serif" font-size="13" font-weight="700" fill="#0F766E">t = ?</text>
+</svg>

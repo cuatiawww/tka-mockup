@@ -1,0 +1,187 @@
+[
+  {
+    "id": "matematika-wajib",
+    "code": "MTK-W",
+    "name": "Matematika Wajib",
+    "jenjang": ["SMA_SMK"],
+    "category": "wajib",
+    "description": "Numerasi dan penalaran matematis wajib jenjang SMA/MA/SMK mencakup Aljabar, Geometri, dan Statistika.",
+    "topics": [
+      {
+        "id": "aljabar-fungsi",
+        "name": "Aljabar dan Fungsi",
+        "subtopics": ["Sistem Persamaan Linear", "Fungsi Kuadrat & Eksponen", "Barisan & Deret"]
+      },
+      {
+        "id": "geometri-pengukuran",
+        "name": "Geometri dan Pengukuran",
+        "subtopics": ["Trigonometri Terapan", "Bangun Ruang & Volume"]
+      },
+      {
+        "id": "statistika-peluang",
+        "name": "Statistika dan Peluang",
+        "subtopics": ["Analisis Data & Distribusi", "Kaidah Pencacahan & Peluang"]
+      }
+    ]
+  },
+  {
+    "id": "bahasa-indonesia",
+    "code": "BIND-W",
+    "name": "Bahasa Indonesia",
+    "jenjang": ["SMA_SMK"],
+    "category": "wajib",
+    "description": "Literasi membaca teks informasi dan sastra, evaluasi argumen, serta penalaran kebahasaan.",
+    "topics": [
+      {
+        "id": "pemahaman-teks",
+        "name": "Pemahaman Teks Informasi",
+        "subtopics": ["Gagasan Utama & Ringkasan", "Hubungan Sebab Akibat"]
+      },
+      {
+        "id": "evaluasi-refleksi",
+        "name": "Evaluasi dan Refleksi",
+        "subtopics": ["Validitas Argumen & Bukti", "Keefektifan Kalimat & Koherensi"]
+      }
+    ]
+  },
+  {
+    "id": "bahasa-inggris",
+    "code": "BING-W",
+    "name": "Bahasa Inggris",
+    "jenjang": ["SMA_SMK"],
+    "category": "wajib",
+    "description": "Literasi teks bahasa Inggris meliputi ide pokok, inferensi, sikap penulis, dan kosakata kontekstual.",
+    "topics": [
+      {
+        "id": "reading-comprehension",
+        "name": "Reading Comprehension",
+        "subtopics": ["Main Idea & Specific Detail", "Inference & Author Tone"]
+      },
+      {
+        "id": "text-structure",
+        "name": "Text Structure & Cohesion",
+        "subtopics": ["Contextual Vocabulary & Reference"]
+      }
+    ]
+  },
+  {
+    "id": "fisika",
+    "code": "FIS-P",
+    "name": "Fisika",
+    "jenjang": ["SMA_SMK"],
+    "category": "pilihan",
+    "description": "Mata pelajaran pilihan rumpun Sains: mekanika, listrik magnet, dan energi terapan.",
+    "topics": [
+      {
+        "id": "mekanika",
+        "name": "Mekanika dan Gerak",
+        "subtopics": ["Kinematika & Dinamika", "Usaha dan Energi"]
+      },
+      {
+        "id": "listrik-magnet",
+        "name": "Listrik dan Magnet",
+        "subtopics": ["Rangkaian Listrik Searah"]
+      }
+    ]
+  },
+  {
+    "id": "ekonomi",
+    "code": "EKO-P",
+    "name": "Ekonomi",
+    "jenjang": ["SMA_SMK"],
+    "category": "pilihan",
+    "description": "Mata pelajaran pilihan rumpun Sosial: mekanisme pasar, kebijakan moneter-fiskal, dan akuntansi dasar.",
+    "topics": [
+      {
+        "id": "ekonomi-mikro",
+        "name": "Mekanisme Pasar",
+        "subtopics": ["Permintaan, Penawaran & Elastisitas"]
+      },
+      {
+        "id": "ekonomi-makro",
+        "name": "Kebijakan Makroekonomi",
+        "subtopics": ["Inflasi, Moneter & Fiskal"]
+      }
+    ]
+  },
+  {
+    "id": "biologi",
+    "code": "BIO-P",
+    "name": "Biologi",
+    "jenjang": ["SMA_SMK"],
+    "category": "pilihan",
+    "description": "Mata pelajaran pilihan rumpun Sains: biologi sel, genetika, dan ekologi.",
+    "topics": [
+      {
+        "id": "sel-genetika",
+        "name": "Sel dan Genetika",
+        "subtopics": ["Metabolisme & Enzim", "Pewarisan Sifat"]
+      }
+    ]
+  },
+  {
+    "id": "matematika-smp",
+    "code": "MTK-SMP",
+    "name": "Matematika SMP",
+    "jenjang": ["SMP"],
+    "category": "wajib",
+    "description": "Mapel wajib TKA SMP/MTs: Bilangan, Aljabar, Geometri, serta Data dan Peluang.",
+    "topics": [
+      {
+        "id": "bilangan-aljabar-smp",
+        "name": "Bilangan dan Aljabar",
+        "subtopics": ["Perbandingan & Aritmetika Sosial", "Persamaan Linear Satu Variabel"]
+      },
+      {
+        "id": "geometri-data-smp",
+        "name": "Geometri dan Data",
+        "subtopics": ["Teorema Pythagoras & Bangun Datar", "Mean, Median & Peluang"]
+      }
+    ]
+  },
+  {
+    "id": "bahasa-indonesia-smp",
+    "code": "BIND-SMP",
+    "name": "Bahasa Indonesia SMP",
+    "jenjang": ["SMP"],
+    "category": "wajib",
+    "description": "Mapel wajib TKA SMP/MTs: Literasi teks informasi dan fiksi serta evaluasi gagasan.",
+    "topics": [
+      {
+        "id": "literasi-smp",
+        "name": "Literasi Membaca",
+        "subtopics": ["Informasi Tersurat & Tersirat", "Simpulan & Evaluasi Teks"]
+      }
+    ]
+  },
+  {
+    "id": "matematika-sd",
+    "code": "MTK-SD",
+    "name": "Matematika SD",
+    "jenjang": ["SD"],
+    "category": "wajib",
+    "description": "Mapel wajib TKA SD/MI: Bilangan, Geometri dan Pengukuran, serta Data.",
+    "topics": [
+      {
+        "id": "bilangan-sd",
+        "name": "Bilangan dan Pengukuran",
+        "subtopics": ["Operasi Pecahan & Desimal", "Keliling, Luas & Satuan"]
+      }
+    ]
+  },
+  {
+    "id": "bahasa-indonesia-sd",
+    "code": "BIND-SD",
+    "name": "Bahasa Indonesia SD",
+    "jenjang": ["SD"],
+    "category": "wajib",
+    "description": "Mapel wajib TKA SD/MI: Membaca pemahaman teks informasi dan cerita anak.",
+    "topics": [
+      {
+        "id": "membaca-sd",
+        "name": "Pemahaman Bacaan",
+        "subtopics": ["Ide Pokok Paragraf", "Amanat & Tokoh Cerita"]
+      }
+    ]
+  }
+]
