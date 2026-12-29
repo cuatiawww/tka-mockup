@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 210" fill="none">
+  <ellipse cx="90" cy="196" rx="52" ry="8" fill="#E2E8F0"/>
+  <!-- Backpack -->
+  <rect x="50" y="96" width="80" height="58" rx="18" fill="#F59E0B"/>
+  <!-- Legs -->
+  <rect x="68" y="156" width="16" height="32" rx="8" fill="#FCD5B5"/>
+  <rect x="96" y="156" width="16" height="32" rx="8" fill="#FCD5B5"/>
+  <!-- Shoes -->
+  <rect x="64" y="182" width="24" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="92" y="182" width="24" height="11" rx="5.5" fill="#1E293B"/>
+  <!-- Red SD skirt/shorts -->
+  <path d="M60 138 L120 138 L126 168 L54 168 Z" fill="#B91C1C"/>
+  <!-- White SD shirt -->
+  <path d="M60 98 C60 90, 72 86, 90 86 C108 86, 120 90, 120 98 L124 140 L56 140 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <!-- Red SD tie -->
+  <polygon points="86,92 94,92 97,124 90,131 83,124" fill="#DC2626"/>
+  <!-- Waving arm -->
+  <path d="M118 102 C134 94, 144 80, 148 64" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="149" cy="60" r="8" fill="#FCD5B5"/>
+  <!-- Left arm holding book -->
+  <path d="M62 104 C48 112, 46 126, 58 134" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+  <rect x="34" y="118" width="28" height="34" rx="5" fill="#1D4ED8"/>
+  <rect x="40" y="125" width="16" height="4" rx="2" fill="#93C5FD"/>
+  <!-- Head -->
+  <circle cx="90" cy="58" r="28" fill="#FCD5B5"/>
+  <!-- Hair -->
+  <path d="M62 56 C62 32, 118 30, 118 56 C112 44, 72 44, 62 56 Z" fill="#1E293B"/>
+  <!-- Red SD cap -->
+  <path d="M66 40 C70 24, 110 24, 114 40 Z" fill="#B91C1C"/>
+  <rect x="62" y="38" width="58" height="6" rx="3" fill="#991B1B"/>
+  <!-- Eyes & smile -->
+  <circle cx="80" cy="60" r="3.2" fill="#0F172A"/>
+  <circle cx="100" cy="60" r="3.2" fill="#0F172A"/>
+  <circle cx="72" cy="66" r="4" fill="#FCA5A5" opacity="0.5"/>
+  <circle cx="108" cy="66" r="4" fill="#FCA5A5" opacity="0.5"/>
+  <path d="M82 70 Q90 78 98 70" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 210" fill="none">
+  <ellipse cx="90" cy="196" rx="52" ry="8" fill="#E2E8F0"/>
+  <!-- Legs (Grey SMA trousers) -->
+  <rect x="68" y="152" width="16" height="36" rx="8" fill="#64748B"/>
+  <rect x="96" y="152" width="16" height="36" rx="8" fill="#64748B"/>
+  <rect x="64" y="182" width="24" height="11" rx="5.5" fill="#0F172A"/>
+  <rect x="92" y="182" width="24" height="11" rx="5.5" fill="#0F172A"/>
+  <!-- Grey SMA skirt/trousers top -->
+  <rect x="58" y="136" width="64" height="28" rx="8" fill="#64748B"/>
+  <!-- White SMA shirt -->
+  <path d="M58 96 C58 88, 72 84, 90 84 C108 84, 122 88, 122 96 L124 140 L56 140 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <!-- Grey SMA tie -->
+  <polygon points="86,90 94,90 97,125 90,132 83,125" fill="#475569"/>
+  <!-- OSIS badge -->
+  <rect x="102" y="102" width="10" height="12" rx="2" fill="#F59E0B"/>
+  <!-- Left arm with laptop -->
+  <path d="M58 104 C44 114, 46 130, 62 134" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+  <rect x="34" y="114" width="38" height="26" rx="5" fill="#B91C1C"/>
+  <circle cx="53" cy="127" r="4" fill="#FDE68A"/>
+  <!-- Right arm thumbs up -->
+  <path d="M122 102 C138 96, 146 84, 146 68" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+  <circle cx="146" cy="64" r="8" fill="#FCD5B5"/>
+  <!-- Head + Hijab / Neat Hair -->
+  <circle cx="90" cy="56" r="28" fill="#FCD5B5"/>
+  <path d="M60 56 C60 28, 120 26, 120 56 C120 72, 114 82, 110 86 L70 86 C66 82, 60 72, 60 56 Z" fill="#1E293B" opacity="0.08"/>
+  <path d="M62 54 C62 28, 118 28, 118 54 C112 40, 74 38, 62 54 Z" fill="#1E293B"/>
+  <circle cx="80" cy="58" r="3" fill="#0F172A"/>
+  <circle cx="100" cy="58" r="3" fill="#0F172A"/>
+  <path d="M82 69 Q90 77 98 69" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+</svg>

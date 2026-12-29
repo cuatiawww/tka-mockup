@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220" fill="none">
+  <!-- Soft shadow -->
+  <ellipse cx="132" cy="204" rx="88" ry="10" fill="#E2E8F0"/>
+  <!-- Garuda body -->
+  <path d="M110 105 C110 62, 162 46, 194 64 C210 56, 222 50, 226 48 C222 62, 217 72, 212 78 C226 84, 232 95, 226 108 C236 122, 236 154, 222 178 C206 196, 152 198, 128 186 Z" fill="#C81E1E"/>
+  <!-- Lighter chest highlight -->
+  <path d="M126 112 C130 82, 168 72, 192 86 C206 108, 206 152, 186 176 C164 186, 134 180, 126 164 Z" fill="#DC2626"/>
+  <!-- Graduation mortarboard cap -->
+  <polygon points="154,32 198,44 162,59 118,46" fill="#991B1B"/>
+  <path d="M135 51 L135 64 C147 71, 171 71, 182 63 L182 51 Z" fill="#7F1D1D"/>
+  <path d="M196 45 L204 68" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="205" cy="71" r="4.5" fill="#F59E0B"/>
+  <!-- Golden beak -->
+  <path d="M122 92 C98 92, 86 106, 92 126 C99 117, 110 116, 124 114 Z" fill="#F59E0B"/>
+  <path d="M98 112 C106 109, 114 109, 122 110" stroke="#B45309" stroke-width="2" stroke-linecap="round"/>
+  <!-- Glasses & eyes -->
+  <circle cx="134" cy="96" r="13" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+  <circle cx="164" cy="96" r="13" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+  <line x1="147" y1="96" x2="151" y2="96" stroke="#1E293B" stroke-width="4"/>
+  <circle cx="132" cy="96" r="4.5" fill="#0F172A"/>
+  <circle cx="162" cy="96" r="4.5" fill="#0F172A"/>
+  <circle cx="130" cy="94" r="1.6" fill="#FFFFFF"/>
+  <circle cx="160" cy="94" r="1.6" fill="#FFFFFF"/>
+  <!-- Wing typing on laptop -->
+  <path d="M168 144 C156 144, 146 154, 146 168 C146 179, 158 184, 174 182 C192 180, 200 166, 194 152 Z" fill="#B91C1C"/>
+  <!-- Sleek Navy Laptop -->
+  <path d="M36 122 L120 122 C125 122, 128 126, 127 131 L118 186 L46 186 L31 129 C30 125, 32 122, 36 122 Z" fill="#1D4ED8"/>
+  <ellipse cx="78" cy="154" rx="9" ry="12" fill="#60A5FA" opacity="0.7"/>
+  <rect x="44" y="184" width="128" height="12" rx="6" fill="#1E3A8A"/>
+  <rect x="64" y="187" width="84" height="4" rx="2" fill="#3B82F6"/>
+</svg>
