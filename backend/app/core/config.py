@@ -1,6 +1,8 @@
 from functools import lru_cache
+from typing import Annotated
+
 from pydantic import field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -14,7 +16,10 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     API_V1_PREFIX: str = "/api/v1"
     DATABASE_URL: str = "postgresql+psycopg://postgres:postgres@db:5432/garuda_cerdas"
-    CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:3005"]
+    CORS_ORIGINS: Annotated[list[str], NoDecode] = [
+        "http://localhost:3000",
+        "http://localhost:3005",
+    ]
 
     JWT_SECRET_KEY: str = "change-me-in-production-garuda-cerdas-secret"
     JWT_ALGORITHM: str = "HS256"
