@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { BrandMark } from '@/components/AppShell';
+import { BrandLogo } from '@/components/BrandLogo';
 import { GarudaMascot } from '@/components/GarudaMascot';
 import { LottieBadge } from '@/components/LottieBadge';
 import { IconAlert, IconCheck, IconClock } from '@/components/Icons';
@@ -42,9 +42,8 @@ function VerifyEmailContent() {
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#FFF5F5] via-[#FFFBFB] to-[#F8FAFC] text-[#0F172A]">
       <header className="w-full bg-white border-b border-[#F1E4E4] px-5 sm:px-8 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
-          <BrandMark />
-          <span className="font-extrabold text-[15px] tracking-tight">GARUDACERDAS</span>
+        <Link href="/" className="flex items-center shrink-0">
+          <BrandLogo size="md" />
         </Link>
         <Link href="/login" className="text-sm font-extrabold text-[#B91C1C] hover:underline">
           Masuk

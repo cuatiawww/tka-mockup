@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { BrandMark } from '@/components/AppShell';
+import { BRAND_ASSETS, BrandLogo, getStudentCharacterAsset } from '@/components/BrandLogo';
 import { GarudaMascot } from '@/components/GarudaMascot';
 import { LottieBadge, type LottieAssetName } from '@/components/LottieBadge';
 import { IconAlert, IconCheck, IconClock, IconSearch, IconShield } from '@/components/Icons';
@@ -54,7 +54,7 @@ const LEVEL_CARDS: Array<{
     code: 'SD',
     title: 'SD',
     subtitle: 'Daftar melalui orang tua / wali',
-    asset: '/assets/characters/student-sd.svg',
+    asset: BRAND_ASSETS.characterSD,
     lottie: 'books',
     delayClass: 'gc-float',
   },
@@ -62,7 +62,7 @@ const LEVEL_CARDS: Array<{
     code: 'SMP',
     title: 'SMP',
     subtitle: 'Daftar sebagai siswa',
-    asset: '/assets/characters/student-smp.svg',
+    asset: BRAND_ASSETS.characterSMP,
     lottie: 'lightbulb',
     delayClass: 'gc-float-delayed',
   },
@@ -70,7 +70,7 @@ const LEVEL_CARDS: Array<{
     code: 'SMA',
     title: 'SMA',
     subtitle: 'Daftar sebagai siswa',
-    asset: '/assets/characters/student-sma.svg',
+    asset: BRAND_ASSETS.characterSMA,
     lottie: 'grad-cap',
     delayClass: 'gc-float-slow',
   },
@@ -712,11 +712,8 @@ export function RegistrationWizard() {
       {/* Clean Responsive Top Bar — never overflows or clips */}
       <header className="w-full bg-white/95 backdrop-blur border-b border-[#F1E4E4] sticky top-0 z-40">
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <BrandMark />
-            <span className="font-extrabold text-[15px] tracking-tight text-[#0F172A]">
-              GARUDACERDAS
-            </span>
+          <Link href="/" className="flex items-center shrink-0">
+            <BrandLogo size="md" />
           </Link>
 
           <div className="flex items-center gap-4 sm:gap-6 shrink-0">
@@ -1553,7 +1550,7 @@ export function RegistrationWizard() {
                 <div className="flex items-end justify-center gap-4 self-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/assets/characters/student-sd.svg"
+                    src={BRAND_ASSETS.characterSD}
                     alt="Siswa SD Garuda Cerdas"
                     className="w-24 h-28 object-contain gc-float"
                   />
@@ -1611,13 +1608,7 @@ export function RegistrationWizard() {
               <div className="flex justify-center items-center gap-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={
-                    selectedLevelCode === 'SD'
-                      ? '/assets/characters/student-sd.svg'
-                      : selectedLevelCode === 'SMP'
-                        ? '/assets/characters/student-smp.svg'
-                        : '/assets/characters/student-sma.svg'
-                  }
+                  src={getStudentCharacterAsset(selectedLevelCode)}
                   alt="Ilustrasi verifikasi email"
                   className="w-24 h-28 object-contain gc-float"
                 />
@@ -1865,7 +1856,7 @@ export function RegistrationWizard() {
               <div className="flex justify-center items-center gap-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/assets/characters/student-smp.svg"
+                  src={BRAND_ASSETS.characterSMP}
                   alt="Menunggu persetujuan orang tua"
                   className="w-24 h-28 object-contain gc-float-delayed"
                 />

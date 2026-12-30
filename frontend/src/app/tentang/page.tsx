@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { BrandMark } from '@/components/AppShell';
+import { BrandLogo } from '@/components/BrandLogo';
 import { GarudaMascot } from '@/components/GarudaMascot';
 import { LottieBadge, type LottieAssetName } from '@/components/LottieBadge';
 import { IconCheck } from '@/components/Icons';
@@ -26,11 +26,8 @@ export default function TentangSistemPage() {
     <div className="min-h-screen w-full flex flex-col bg-[#F8FAFC] text-[#0F172A]">
       <header className="sticky top-0 z-30 w-full bg-white/95 backdrop-blur-sm border-b border-[#E2E8F0]">
         <div className="max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <BrandMark />
-            <span className="font-extrabold text-[15px] tracking-tight text-[#0F172A]">
-              GARUDACERDAS
-            </span>
+          <Link href="/" className="flex items-center shrink-0">
+            <BrandLogo size="md" />
           </Link>
 
           <nav aria-label="Navigasi tentang" className="flex items-center gap-2 sm:gap-3">

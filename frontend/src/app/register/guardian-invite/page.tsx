@@ -3,7 +3,7 @@
 import React, { Suspense, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { BrandMark } from '@/components/AppShell';
+import { BrandLogo } from '@/components/BrandLogo';
 import { GarudaMascot } from '@/components/GarudaMascot';
 import { LottieBadge } from '@/components/LottieBadge';
 import { IconAlert, IconCheck, IconShield } from '@/components/Icons';
@@ -67,9 +67,8 @@ function GuardianInviteContent() {
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#FFF6F6] via-[#FFFBFB] to-white text-[#0F172A]">
       <header className="w-full bg-white/95 border-b border-[#F1E4E4]">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <BrandMark />
-            <span className="font-extrabold text-[15px] tracking-tight">GARUDACERDAS</span>
+          <Link href="/" className="flex items-center shrink-0">
+            <BrandLogo size="md" />
           </Link>
           <Link href="/login" className="text-sm font-extrabold text-[#B91C1C] hover:underline">
             Masuk

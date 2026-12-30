@@ -1,4 +1,4 @@
-"""Idempotent initial database seeder for Garuda Cerdas master data, accounts & vouchers."""
+"""Idempotent initial database seeder for Garuda Cerdas master data, RBAC, accounts & vouchers."""
 
 from datetime import date, datetime, timezone
 from uuid import UUID
@@ -15,7 +15,9 @@ from app.models import (
     GuardianLink,
     GuardianProfile,
     Level,
+    Permission,
     Role,
+    RolePermission,
     School,
     StudentProfile,
     User,
@@ -27,8 +29,40 @@ ROLES_SEED = [
     ("STUDENT", "Siswa"),
     ("GUARDIAN", "Orang Tua / Wali"),
     ("GURU", "Guru / Kontributor"),
+    ("TEACHER", "Guru"),
+    ("ADMIN", "Admin Operasional"),
     ("SUPER_ADMIN", "Admin Pusat"),
 ]
+
+PERMISSIONS_SEED = [
+    ("student:dashboard", "Akses Dashboard Siswa"),
+    ("guardian:dashboard", "Akses Dashboard Orang Tua/Wali"),
+    ("exam:take", "Mengerjakan Try Out TKA"),
+    ("question:read", "Membaca Bank Soal"),
+    ("question:write", "Mengelola Bank Soal"),
+    ("exam:manage", "Mengelola Paket Ujian"),
+    ("student:analytics", "Melihat Analitik Siswa"),
+    ("user:manage", "Mengelola Akun Pengguna"),
+    ("role:manage", "Mengelola Hak Akses & Role"),
+    ("school_request:review", "Meninjau Pengajuan Sekolah"),
+    ("audit:read", "Melihat Log Audit Keamanan"),
+]
+
+ROLE_PERMISSIONS_MAP: dict[str, list[str]] = {
+    "STUDENT": ["student:dashboard", "exam:take"],
+    "GUARDIAN": ["guardian:dashboard", "student:dashboard", "exam:take"],
+    "GURU": ["question:read", "question:write", "exam:manage", "student:analytics"],
+    "TEACHER": ["question:read", "question:write", "exam:manage", "student:analytics"],
+    "ADMIN": [
+        "question:read",
+        "question:write",
+        "exam:manage",
+        "student:analytics",
+        "user:manage",
+        "school_request:review",
+    ],
+    "SUPER_ADMIN": [code for code, _ in PERMISSIONS_SEED],
+}
 
 LEVELS_SEED = [
     ("SD", "SD / MI", range(1, 7)),
@@ -116,6 +150,25 @@ DEMO_USERS = [
     },
 ]
 
+SD_CHILDREN_SEED = [
+    {
+        "id": UUID("00000000-0000-4000-8100-000000000001"),
+        "full_name": "Nara Pratama",
+        "birth_date": date(2016, 4, 18),
+        "level_code": "SD",
+        "grade_no": 5,
+        "school_npsn": "20100101",
+    },
+    {
+        "id": UUID("00000000-0000-4000-8100-000000000002"),
+        "full_name": "Raka Pratama",
+        "birth_date": date(2018, 9, 7),
+        "level_code": "SD",
+        "grade_no": 3,
+        "school_npsn": "20100101",
+    },
+]
+
 
 def seed_initial_data() -> None:
     db = SessionLocal()
@@ -130,6 +183,29 @@ def seed_initial_data() -> None:
                 db.add(role)
                 db.flush()
             role_map[code] = role
+
+        # 1b. Granular Permissions & RolePermission mappings (GC-02 Section 8)
+        perm_map: dict[str, Permission] = {}
+        for pcode, pname in PERMISSIONS_SEED:
+            perm = db.scalar(select(Permission).where(Permission.code == pcode))
+            if not perm:
+                perm = Permission(code=pcode, name=pname)
+                db.add(perm)
+                db.flush()
+            perm_map[pcode] = perm
+
+        for role_code, perm_codes in ROLE_PERMISSIONS_MAP.items():
+            role_obj = role_map[role_code]
+            for pcode in perm_codes:
+                perm_obj = perm_map[pcode]
+                exists_rp = db.scalar(
+                    select(RolePermission).where(
+                        RolePermission.role_id == role_obj.id,
+                        RolePermission.permission_id == perm_obj.id,
+                    )
+                )
+                if not exists_rp:
+                    db.add(RolePermission(role_id=role_obj.id, permission_id=perm_obj.id))
 
         # 2. Levels & Grades
         level_map: dict[str, Level] = {}
@@ -176,7 +252,7 @@ def seed_initial_data() -> None:
                 created_schools += 1
             school_map[npsn] = school
 
-        # 4. Demo Users, Roles, Guardian & Student Profiles
+        # 4. Seeded Users, Roles, Guardian & Student Profiles
         created_users = 0
         seeded_users: dict[str, User] = {}
         for item in DEMO_USERS:
@@ -205,7 +281,6 @@ def seed_initial_data() -> None:
                 db.flush()
                 created_users += 1
 
-                # Attach normalized role & TERMS consent
                 db.add(UserRole(user_id=user.id, role_id=role_map[item["role_code"]].id))
                 db.add(
                     AccountConsent(
@@ -217,7 +292,7 @@ def seed_initial_data() -> None:
                 )
             seeded_users[item["email"]] = user
 
-        # Ensure demo guardian profile & demo student profile + guardian link
+        # Ensure guardian profile & linked children (SMA Alya + SD Nara & Raka)
         guardian_user = seeded_users["wali@garudacerdas.id"]
         guardian_profile = db.scalar(
             select(GuardianProfile).where(GuardianProfile.user_id == guardian_user.id)
@@ -264,6 +339,43 @@ def seed_initial_data() -> None:
                 )
             )
 
+        # Seed SD child profiles (user_id NULL) linked to Budi Pratama so Guardian Context Switch works out of the box
+        for child_cfg in SD_CHILDREN_SEED:
+            existing_child = db.get(StudentProfile, child_cfg["id"])
+            if not existing_child:
+                child = StudentProfile(
+                    id=child_cfg["id"],
+                    user_id=None,
+                    full_name=child_cfg["full_name"],
+                    birth_date=child_cfg["birth_date"],
+                    level_id=level_map[child_cfg["level_code"]].id,
+                    grade_id=grade_map[(child_cfg["level_code"], child_cfg["grade_no"])].id,
+                    school_id=school_map[child_cfg["school_npsn"]].id,
+                    status="ACTIVE",
+                )
+                db.add(child)
+                db.flush()
+
+                db.add(
+                    GuardianLink(
+                        guardian_id=guardian_profile.id,
+                        student_id=child.id,
+                        relationship="FATHER",
+                        status="ACTIVE",
+                        verified_at=now,
+                    )
+                )
+                db.add(
+                    ConsentRecord(
+                        student_id=child.id,
+                        guardian_id=guardian_profile.id,
+                        actor_user_id=guardian_user.id,
+                        purpose="CORE",
+                        policy_version=settings.CURRENT_CORE_CONSENT_VERSION,
+                        granted=True,
+                    )
+                )
+
         # 5. Starter Vouchers
         for code, vtype, disc, max_uses in [
             ("PILOTGARUDA", "gratis", 100, 500),
@@ -284,8 +396,9 @@ def seed_initial_data() -> None:
 
         db.commit()
         print(
-            f"[seed] Complete (roles={len(role_map)}, levels={len(level_map)}, "
-            f"grades={len(grade_map)}, new_schools={created_schools}, new_users={created_users})"
+            f"[seed] Complete (roles={len(role_map)}, permissions={len(perm_map)}, "
+            f"levels={len(level_map)}, grades={len(grade_map)}, "
+            f"new_schools={created_schools}, new_users={created_users})"
         )
     finally:
         db.close()

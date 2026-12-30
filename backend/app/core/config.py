@@ -26,13 +26,27 @@ class Settings(BaseSettings):
     JWT_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
     AUTO_SEED: bool = True
 
-    # Modul 01 Registrasi policy knobs (FTS v0.2)
+    # Modul 01 Registrasi policy knobs (GC-01 FTS v0.2)
     MINOR_CONSENT_AGE_THRESHOLD: int = 18
     EMAIL_VERIFY_TOKEN_TTL_MINUTES: int = 30
     GUARDIAN_INVITE_TOKEN_TTL_HOURS: int = 72
     CURRENT_TERMS_VERSION: str = "TERMS-v1.0-2026"
     CURRENT_CORE_CONSENT_VERSION: str = "CORE-v1.0-2026"
     FRONTEND_BASE_URL: str = "http://localhost:3005"
+
+    # Modul 02 Authentication & Access Management policy knobs (GC-02 Section 10)
+    SESSION_COOKIE_NAME: str = "gc_session"
+    CSRF_COOKIE_NAME: str = "gc_csrf"
+    SESSION_IDLE_MINUTES: int = 30
+    SESSION_ABSOLUTE_HOURS: int = 12
+    REMEMBER_ME_IDLE_HOURS: int = 24
+    REMEMBER_ME_ABSOLUTE_DAYS: int = 7
+    ADMIN_SESSION_IDLE_MINUTES: int = 15
+    ADMIN_SESSION_ABSOLUTE_HOURS: int = 8
+    PASSWORD_RESET_TOKEN_TTL_MINUTES: int = 30
+    LOGIN_MAX_ATTEMPTS: int = 5
+    LOGIN_WINDOW_MINUTES: int = 15
+    REQUIRE_ADMIN_MFA: bool = False
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

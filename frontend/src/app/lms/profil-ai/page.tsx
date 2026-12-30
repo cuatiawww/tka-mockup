@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/AppShell';
 import { AdaptivePreviewModal } from '@/components/AdaptivePreviewModal';
+import { MASCOT_POSES } from '@/components/BrandLogo';
 import { StudentProfileView } from '@/components/StudentProfileView';
 import { useTKA } from '@/components/TKAProvider';
 import type { ExamPackage } from '@/types/tka';
@@ -31,13 +32,21 @@ export default function LMSProfilAIPage() {
     <AppShell allowedRoles={['murid']} hideRightPanel>
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
-              Profil AI &amp; Rekomendasi
-            </h1>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
-              Peta kekuatan, subtopik lemah, dan latihan adaptif personal.
-            </p>
+          <div className="flex items-center gap-3.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={MASCOT_POSES.graduate}
+              alt="Maskot profil kemampuan Garuda Cerdas"
+              className="w-14 h-14 object-contain shrink-0"
+            />
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
+                Profil Kemampuan &amp; Rekomendasi
+              </h1>
+              <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
+                Peta kekuatan, subtopik lemah, dan arah belajar personal.
+              </p>
+            </div>
           </div>
 
           {profile && (

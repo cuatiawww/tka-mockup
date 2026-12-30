@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { BRAND_ASSETS } from '@/components/BrandLogo';
 import { LottieBadge, type LottieAssetName } from '@/components/LottieBadge';
 import type { Jenjang } from '@/types/tka';
 
@@ -21,9 +22,9 @@ const SCHOOL_CHARACTERS: CharacterCardItem[] = [
     id: 'SD',
     label: 'SD / MI',
     tag: 'Literasi & Numerasi',
-    asset: '/assets/characters/student-sd.svg',
+    asset: BRAND_ASSETS.characterSD,
     lottie: 'books',
-    accentBg: 'bg-[#FEF2F2]',
+    accentBg: 'bg-[#FFF5F5]',
     accentBorder: 'border-[#FECACA]',
     badgeText: 'text-[#B91C1C]',
     delayClass: 'gc-float',
@@ -32,9 +33,9 @@ const SCHOOL_CHARACTERS: CharacterCardItem[] = [
     id: 'SMP',
     label: 'SMP / MTs',
     tag: 'Arah SMA / SMK',
-    asset: '/assets/characters/student-smp.svg',
+    asset: BRAND_ASSETS.characterSMP,
     lottie: 'lightbulb',
-    accentBg: 'bg-[#EFF6FF]',
+    accentBg: 'bg-[#F0F7FF]',
     accentBorder: 'border-[#BFDBFE]',
     badgeText: 'text-[#1D4ED8]',
     delayClass: 'gc-float-delayed',
@@ -43,7 +44,7 @@ const SCHOOL_CHARACTERS: CharacterCardItem[] = [
     id: 'SMA_SMK',
     label: 'SMA / SMK',
     tag: 'SNBP & Prodi',
-    asset: '/assets/characters/student-sma.svg',
+    asset: BRAND_ASSETS.characterSMA,
     lottie: 'grad-cap',
     accentBg: 'bg-[#FFFBEB]',
     accentBorder: 'border-[#FDE68A]',
@@ -92,11 +93,13 @@ export function SchoolCharactersScene({
               <img
                 src={char.asset}
                 alt={`Karakter siswa ${char.label}`}
-                className={`${compact ? 'w-16 h-20' : 'w-20 h-24 sm:w-24 sm:h-28'} object-contain ${char.delayClass} group-hover:scale-105 transition-transform`}
+                className={`${
+                  compact ? 'w-16 h-20' : 'w-20 h-28 sm:w-28 sm:h-36'
+                } object-contain ${char.delayClass} group-hover:scale-105 transition-transform`}
               />
             </div>
 
-            <p className={`mt-1 font-extrabold text-xs sm:text-sm ${char.badgeText}`}>
+            <p className={`mt-1.5 font-extrabold text-xs sm:text-sm ${char.badgeText}`}>
               {char.label}
             </p>
             {!compact && (

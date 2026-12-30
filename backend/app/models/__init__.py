@@ -2,6 +2,13 @@
 
 from app.db.base import Base
 from app.models.academic import Attempt, ExamPackage, Question, Subject, Voucher
+from app.models.auth_access import (
+    AuthSession,
+    MfaCredential,
+    MfaRecoveryCode,
+    Permission,
+    RolePermission,
+)
 from app.models.registration import (
     AccountConsent,
     AuditLog,
@@ -37,6 +44,11 @@ __all__ = [
     "SchoolRequest",
     "AccountConsent",
     "AuditLog",
+    "AuthSession",
+    "Permission",
+    "RolePermission",
+    "MfaCredential",
+    "MfaRecoveryCode",
     "Subject",
     "Question",
     "ExamPackage",

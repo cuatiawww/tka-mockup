@@ -1,8 +1,18 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { buildStudentAIProfile, generateAdaptiveExamPackage } from '@/lib/ai-engine';
-import { apiLogin, apiRegister, mapBackendUser, saveAuthToken } from '@/lib/api';
+import {
+  apiGetMe,
+  apiLogin,
+  apiLogout,
+  apiLogoutAll,
+  apiRegister,
+  apiSwitchContext,
+  mapBackendUser,
+  saveAuthToken,
+  type AuthContextDTO,
+} from '@/lib/api';
 import {
   authenticateUser,
   clearExamDraft,
@@ -95,11 +105,18 @@ interface TKAContextValue {
   ready: boolean;
   store: TKAStoreData;
   currentUser: UserAccount | null;
+  authContext: AuthContextDTO | null;
   login: (email: string, password: string) => { ok: true; user: UserAccount } | { ok: false; error: string };
   loginWithBackend: (
     email: string,
-    password: string
-  ) => Promise<{ ok: true; user: UserAccount; source: 'postgres' | 'local' } | { ok: false; error: string }>;
+    password: string,
+    rememberMe?: boolean
+  ) => Promise<
+    | { ok: true; user: UserAccount; source: 'postgres' | 'local'; nextRoute: string; context?: AuthContextDTO }
+    | { ok: false; error: string }
+  >;
+  switchStudentContext: (studentId: string) => Promise<{ ok: true } | { ok: false; error: string }>;
+  exitStudentContext: () => Promise<void>;
   loginAsDemoUser: (userId: string) => UserAccount | null;
   register: (
     payload: RegisterPayload
@@ -107,7 +124,8 @@ interface TKAContextValue {
   registerWithBackend: (
     payload: RegisterPayload & { schoolName?: string; parentName?: string; parentConsent?: boolean }
   ) => Promise<{ ok: true; user: UserAccount; source: 'postgres' | 'local' } | { ok: false; error: string }>;
-  logout: () => void;
+  logout: () => Promise<void>;
+  logoutAll: () => Promise<void>;
   resetDemoData: () => void;
   saveQuestion: (q: Question) => void;
   removeQuestion: (id: string) => void;
@@ -141,6 +159,47 @@ const TKAContext = createContext<TKAContextValue | null>(null);
 export function TKAProvider({ children }: { children: React.ReactNode }) {
   const snapshot = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
   const { ready, store, sessionUserId } = snapshot;
+  const [authContext, setAuthContext] = useState<AuthContextDTO | null>(null);
+
+  const syncContextToLocalStore = useCallback((ctx: AuthContextDTO) => {
+    const mapped = mapBackendUser(ctx.user);
+    if (ctx.active_student) {
+      mapped.name = ctx.active_student.full_name;
+      mapped.jenjang =
+        ctx.active_student.level_code === 'SD'
+          ? 'SD'
+          : ctx.active_student.level_code === 'SMP'
+            ? 'SMP'
+            : 'SMA_SMK';
+      mapped.kelas = ctx.active_student.grade_name;
+    }
+    const prev = getClientSnapshot().store;
+    const exists = prev.users.some((u) => u.id === mapped.id);
+    const nextUsers = exists
+      ? prev.users.map((u) => (u.id === mapped.id ? mapped : u))
+      : [mapped, ...prev.users];
+    const nextStore: TKAStoreData = { ...prev, users: nextUsers };
+    saveStore(nextStore);
+    saveSessionUserId(mapped.id);
+    updateClientSnapshot({ store: nextStore, sessionUserId: mapped.id });
+    setAuthContext(ctx);
+    return mapped;
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    apiGetMe().then((res) => {
+      if (!active) return;
+      if (res.kind === 'ok') {
+        syncContextToLocalStore(res.data);
+      } else if (res.kind === 'http_error' && res.status === 401) {
+        setAuthContext(null);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [syncContextToLocalStore]);
 
   const commitStore = useCallback((next: TKAStoreData) => {
     saveStore(next);
@@ -164,31 +223,58 @@ export function TKAProvider({ children }: { children: React.ReactNode }) {
   );
 
   const loginWithBackend = useCallback(
-    async (email: string, password: string) => {
-      const remote = await apiLogin(email, password);
+    async (email: string, password: string, rememberMe = false) => {
+      const remote = await apiLogin(email, password, rememberMe);
       if (remote.kind === 'ok') {
-        saveAuthToken(remote.data.access_token);
-        const mapped = mapBackendUser(remote.data.user);
-        const exists = store.users.some((u) => u.id === mapped.id);
-        const nextUsers = exists
-          ? store.users.map((u) => (u.id === mapped.id ? mapped : u))
-          : [mapped, ...store.users];
-        const nextStore: TKAStoreData = { ...store, users: nextUsers };
-        saveStore(nextStore);
-        saveSessionUserId(mapped.id);
-        updateClientSnapshot({ store: nextStore, sessionUserId: mapped.id });
-        return { ok: true as const, user: mapped, source: 'postgres' as const };
+        if (remote.data.access_token) {
+          saveAuthToken(remote.data.access_token);
+        }
+        const mapped = syncContextToLocalStore(remote.data);
+        return {
+          ok: true as const,
+          user: mapped,
+          source: 'postgres' as const,
+          nextRoute: remote.data.next_route,
+          context: remote.data,
+        };
       }
       if (remote.kind === 'http_error') {
         return { ok: false as const, error: remote.detail };
       }
-      // Backend offline -> graceful fallback to local demo store
+      // Backend offline -> graceful fallback to local store
       const localRes = login(email, password);
       if (!localRes.ok) return localRes;
-      return { ok: true as const, user: localRes.user, source: 'local' as const };
+      return {
+        ok: true as const,
+        user: localRes.user,
+        source: 'local' as const,
+        nextRoute: localRes.user.role === 'murid' ? '/lms' : '/cms',
+      };
     },
-    [login, store]
+    [login, syncContextToLocalStore]
   );
+
+  const switchStudentContext = useCallback(
+    async (studentId: string) => {
+      const res = await apiSwitchContext({ student_id: studentId });
+      if (res.kind === 'ok') {
+        syncContextToLocalStore(res.data);
+        return { ok: true as const };
+      }
+      if (res.kind === 'http_error') {
+        return { ok: false as const, error: res.detail };
+      }
+      return { ok: false as const, error: 'Tidak dapat terhubung ke server.' };
+    },
+    [syncContextToLocalStore]
+  );
+
+  const exitStudentContext = useCallback(async () => {
+    const res = await apiSwitchContext({ clear_student: true });
+    if (res.kind === 'ok') {
+      syncContextToLocalStore(res.data);
+    }
+  }, [syncContextToLocalStore]);
 
   const loginAsDemoUser = useCallback(
     (userId: string) => {
@@ -231,15 +317,10 @@ export function TKAProvider({ children }: { children: React.ReactNode }) {
       });
 
       if (remote.kind === 'ok') {
-        saveAuthToken(remote.data.access_token);
-        const mapped = mapBackendUser(remote.data.user);
-        const nextStore: TKAStoreData = {
-          ...store,
-          users: [mapped, ...store.users.filter((u) => u.id !== mapped.id)],
-        };
-        saveStore(nextStore);
-        saveSessionUserId(mapped.id);
-        updateClientSnapshot({ store: nextStore, sessionUserId: mapped.id });
+        if (remote.data.access_token) {
+          saveAuthToken(remote.data.access_token);
+        }
+        const mapped = syncContextToLocalStore(remote.data);
         return { ok: true as const, user: mapped, source: 'postgres' as const };
       }
       if (remote.kind === 'http_error') {
@@ -263,9 +344,17 @@ export function TKAProvider({ children }: { children: React.ReactNode }) {
     [commitStore, store]
   );
 
-  const logout = useCallback(() => {
-    saveAuthToken(null);
+  const logout = useCallback(async () => {
+    await apiLogout();
     saveSessionUserId(null);
+    setAuthContext(null);
+    updateClientSnapshot({ sessionUserId: null });
+  }, []);
+
+  const logoutAll = useCallback(async () => {
+    await apiLogoutAll();
+    saveSessionUserId(null);
+    setAuthContext(null);
     updateClientSnapshot({ sessionUserId: null });
   }, []);
 
@@ -411,12 +500,16 @@ export function TKAProvider({ children }: { children: React.ReactNode }) {
     ready,
     store,
     currentUser,
+    authContext,
     login,
     loginWithBackend,
+    switchStudentContext,
+    exitStudentContext,
     loginAsDemoUser,
     register,
     registerWithBackend,
     logout,
+    logoutAll,
     resetDemoData,
     saveQuestion,
     removeQuestion,

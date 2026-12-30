@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { AppShell } from '@/components/AppShell';
 import { AdaptivePreviewModal } from '@/components/AdaptivePreviewModal';
+import { MASCOT_POSES } from '@/components/BrandLogo';
 import { LottieBadge } from '@/components/LottieBadge';
 import { useTKA } from '@/components/TKAProvider';
 import {
@@ -163,13 +164,6 @@ function LMSHasilUjianContent() {
   );
   const activeReviewRow = filteredReviewRows[activeReviewIndex] ?? filteredReviewRows[0] ?? null;
 
-  const heroLottie =
-    attempt.evaluation.tkaCategory === 'Istimewa' || attempt.evaluation.tkaCategory === 'Baik'
-      ? 'trophy'
-      : attempt.evaluation.tkaCategory === 'Memadai'
-      ? 'sparkles'
-      : 'rocket';
-
   return (
     <AppShell allowedRoles={['murid']} hideRightPanel>
       <div className="space-y-5">
@@ -177,8 +171,21 @@ function LMSHasilUjianContent() {
         <section className="tka-card tka-hero-surface border-[#FECACA] p-5 sm:p-6 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="flex items-start gap-3.5 min-w-0">
-              <div className="hidden sm:flex w-14 h-14 rounded-2xl bg-white border border-[#FECACA] shadow-xs items-center justify-center shrink-0">
-                <LottieBadge name={heroLottie} className="w-11 h-11" />
+              <div className="hidden sm:flex w-16 h-16 rounded-2xl bg-white border border-[#FECACA] shadow-xs items-center justify-center shrink-0 p-1">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={
+                    attempt.evaluation.weightedScorePct >= 70
+                      ? MASCOT_POSES.success
+                      : MASCOT_POSES.cheer
+                  }
+                  alt={
+                    attempt.evaluation.weightedScorePct >= 70
+                      ? 'Maskot Garuda Cerdas merayakan hasil baik'
+                      : 'Maskot Garuda Cerdas memberi semangat'
+                  }
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">

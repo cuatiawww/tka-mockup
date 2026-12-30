@@ -3,6 +3,7 @@
 import React, { Suspense, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { getStudentCharacterAsset } from '@/components/BrandLogo';
 import { AppShell } from '@/components/AppShell';
 import { CognitiveBarChart, SubtopicMasteryBarChart } from '@/components/CMSCharts';
 import { LottieBadge } from '@/components/LottieBadge';
@@ -130,12 +131,7 @@ function CMSSiswaDetailContent() {
   }
 
   const cleanName = student.name.replace(/\(.*?\)/g, '').trim();
-  const characterAsset =
-    student.jenjang === 'SD'
-      ? '/assets/characters/student-sd.svg'
-      : student.jenjang === 'SMP'
-      ? '/assets/characters/student-smp.svg'
-      : '/assets/characters/student-sma.svg';
+  const characterAsset = getStudentCharacterAsset(student.jenjang);
 
   const schoolName =
     matchedClassroom?.schoolName ??

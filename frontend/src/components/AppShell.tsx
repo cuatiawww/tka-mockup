@@ -9,14 +9,20 @@ import {
   IconChart,
   IconClipboard,
   IconClose,
+  IconGradCap,
+  IconHome,
   IconLogout,
   IconMenu,
   IconPanelLeft,
   IconPanelRight,
   IconPlus,
+  IconSparkles,
   IconTarget,
+  IconUser,
   IconUsers,
 } from '@/components/Icons';
+import { BrandLogo, BrandMark, getStudentCharacterAsset } from '@/components/BrandLogo';
+export { BrandLogo, BrandMark };
 import {
   formatDateTimeID,
   getInitials,
@@ -90,27 +96,19 @@ function setAdminPrefs(patch: Partial<AdminPrefs>) {
   prefListeners.forEach((fn) => fn());
 }
 
-export function BrandMark({ size = 'md' }: { size?: 'sm' | 'md' }) {
-  const dim = size === 'sm' ? 'w-8 h-8' : 'w-9 h-9';
-  return (
-    <span
-      className={`${dim} rounded-xl bg-[#B91C1C] text-white inline-flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(185,28,28,0.28)]`}
-      aria-hidden="true"
-    >
-      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
-        <path d="M5 7L12 4L19 7L12 10L5 7Z" fill="#FDE68A" />
-        <path
-          d="M7.5 11.2C7.5 9.8 9.4 9 12 9C14.8 9 17 10.6 17 13.4C17 16.4 14.8 18.8 11.6 19.6L9.4 16.8L11.5 16C12.8 15.5 13.4 14.5 13.2 13.4C12.9 12.2 11.4 12 10 12.4L7.5 11.2Z"
-          fill="currentColor"
-        />
-        <path d="M7.5 11.2L5.5 12.6L7.8 13.6" fill="#F59E0B" />
-      </svg>
-    </span>
-  );
-}
+// BrandMark & BrandLogo are exported from @/components/BrandLogo
 
 export function AppShell({ allowedRoles, children }: AppShellProps) {
-  const { ready, currentUser, store, logout, getStudentProfile } = useTKA();
+  const {
+    ready,
+    currentUser,
+    authContext,
+    store,
+    logout,
+    logoutAll,
+    exitStudentContext,
+    getStudentProfile,
+  } = useTKA();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -188,12 +186,28 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
   const publishedCount = store.exams.filter((e) => e.status === 'published' && !e.isAdaptive).length;
   const cleanName = currentUser.name.replace(/\(.*?\)/g, '').trim();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     setAccountMenuOpen(false);
     setMobileLeftOpen(false);
     router.push('/login');
   };
+
+  const handleLogoutAll = async () => {
+    await logoutAll();
+    setAccountMenuOpen(false);
+    setMobileLeftOpen(false);
+    router.push('/login');
+  };
+
+  const handleBackToGuardian = async () => {
+    await exitStudentContext();
+    router.push('/guardian/dashboard');
+  };
+
+  const isGuardianChildSession = Boolean(
+    authContext?.roles.includes('GUARDIAN') && authContext?.active_student
+  );
 
   const isNavActive = (href: string) => {
     const cleanHref = href.split('?')[0];
@@ -204,57 +218,73 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
   };
 
   // =========================================================================
-  // 1. STUDENT SHELL (Bright Friendly Learning Sidebar on Desktop + Bottom Nav on Mobile)
-  // Visually distinct from Admin's Dark Executive Sidebar, zero right-panel clutter
+  // 1. STUDENT SHELL (GC-03: 6-Menu Bright Learning Sidebar + Accessible Mobile Drawer)
+  // Visually distinct from Admin's Dark Executive Sidebar
   // =========================================================================
   if (isMurid) {
     const studentNav: NavItem[] = [
       {
         href: '/lms',
+        label: 'Beranda',
+        shortLabel: 'Beranda',
+        icon: <IconHome className="w-4 h-4" />,
+      },
+      {
+        href: '/lms/paket',
         label: 'Try Out',
         shortLabel: 'Try Out',
         icon: <IconClipboard className="w-4 h-4" />,
         badge: publishedCount,
       },
       {
-        href: '/lms/profil-ai',
-        label: 'Profil AI',
-        shortLabel: 'Profil AI',
-        icon: <IconTarget className="w-4 h-4" />,
-      },
-      {
         href: '/lms/riwayat',
-        label: 'Riwayat',
+        label: 'Riwayat & Hasil',
         shortLabel: 'Riwayat',
         icon: <IconChart className="w-4 h-4" />,
         badge: myAttemptsCount || undefined,
       },
+      {
+        href: '/lms/latihan-ai',
+        label: 'Latihan AI',
+        shortLabel: 'Latihan AI',
+        icon: <IconSparkles className="w-4 h-4" />,
+      },
+      {
+        href: '/lms/profil-ai',
+        label: 'Profil Kemampuan',
+        shortLabel: 'Profil',
+        icon: <IconGradCap className="w-4 h-4" />,
+      },
+      {
+        href: '/lms/akun',
+        label: 'Akun',
+        shortLabel: 'Akun',
+        icon: <IconUser className="w-4 h-4" />,
+      },
     ];
 
-    const studentCharacter =
-      currentUser.jenjang === 'SD'
-        ? '/assets/characters/student-sd.svg'
-        : currentUser.jenjang === 'SMP'
-        ? '/assets/characters/student-smp.svg'
-        : '/assets/characters/student-sma.svg';
+    const mobileTabs = [studentNav[0], studentNav[1], studentNav[2], studentNav[5]];
+    const studentCharacter = getStudentCharacterAsset(currentUser.jenjang);
 
     return (
-      <div className="min-h-screen lg:h-screen lg:overflow-hidden w-full flex flex-col lg:flex-row bg-[#F8FAFC] text-[#0F172A]">
+      <div className="min-h-screen lg:h-screen lg:overflow-hidden w-full flex flex-col lg:flex-row bg-[#FFF9F9] text-[#0F172A]">
         {/* Mobile & Tablet Clean Topbar (< lg) */}
-        <header className="lg:hidden sticky top-0 z-30 w-full bg-white/95 backdrop-blur-md border-b border-[#E2E8F0]">
+        <header className="lg:hidden sticky top-0 z-30 w-full bg-white/95 backdrop-blur-md border-b border-[#F1E4E4]">
           <div className="px-4 h-16 flex items-center justify-between gap-3">
-            <Link href="/lms" className="flex items-center gap-2.5 min-w-0">
-              <BrandMark size="sm" />
-              <div className="leading-tight min-w-0">
-                <p className="font-extrabold text-sm tracking-tight text-[#0F172A] truncate">
-                  GARUDACERDAS
-                </p>
-                <p className="text-[11px] font-bold text-[#B91C1C] truncate">
-                  {labelJenjang(currentUser.jenjang)}
-                  {currentUser.kelas ? ` • ${currentUser.kelas}` : ''}
-                </p>
-              </div>
-            </Link>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileLeftOpen(true)}
+                aria-label="Buka menu navigasi siswa"
+                aria-expanded={mobileLeftOpen}
+                className="min-h-[42px] min-w-[42px] rounded-xl bg-[#FFF5F5] hover:bg-[#FEE2E2] inline-flex items-center justify-center text-[#B91C1C] cursor-pointer shrink-0"
+              >
+                <IconMenu className="w-5 h-5" />
+              </button>
+              <Link href="/lms" className="flex items-center min-w-0">
+                <BrandLogo size="sm" />
+              </Link>
+            </div>
 
             <div className="flex items-center gap-2 shrink-0 relative">
               {studentProfile && (
@@ -262,7 +292,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                   href="/lms/profil-ai"
                   className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[11px] font-extrabold text-[#B45309] tabular-nums-mono"
                 >
-                  AI {studentProfile.overallScore}
+                  Skor {studentProfile.overallScore}
                 </Link>
               )}
 
@@ -291,6 +321,14 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                       <p className="text-xs font-extrabold text-[#0F172A] truncate">{cleanName}</p>
                       <p className="text-[11px] text-[#64748B] truncate">{currentUser.email}</p>
                     </div>
+                    <Link
+                      href="/lms/akun"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="w-full min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#0F172A] bg-[#F8FAFC] hover:bg-[#F1F5F9]"
+                    >
+                      <IconUser className="w-3.5 h-3.5" />
+                      <span>Pengaturan Akun</span>
+                    </Link>
                     <button
                       type="button"
                       onClick={handleLogout}
@@ -306,31 +344,97 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
           </div>
         </header>
 
+        {/* Mobile Accessible Student Slide-Over Menu (< lg) */}
+        {mobileLeftOpen && (
+          <div className="lg:hidden fixed inset-0 z-50 flex">
+            <div
+              className="tka-modal-backdrop fixed inset-0 bg-[#0F172A]/50"
+              onClick={() => setMobileLeftOpen(false)}
+              aria-hidden="true"
+            />
+            <aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu navigasi siswa"
+              className="tka-drawer-left relative z-10 w-[280px] max-w-[85vw] h-full bg-white text-[#0F172A] p-4 flex flex-col justify-between overflow-y-auto tka-scroll shadow-2xl"
+            >
+              <div className="space-y-5">
+                <div className="flex items-center justify-between gap-2">
+                  <Link href="/lms" onClick={() => setMobileLeftOpen(false)}>
+                    <BrandLogo size="sm" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setMobileLeftOpen(false)}
+                    aria-label="Tutup menu navigasi"
+                    className="min-h-[40px] min-w-[40px] rounded-xl hover:bg-[#F8FAFC] inline-flex items-center justify-center text-[#64748B]"
+                  >
+                    <IconClose className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <nav aria-label="Navigasi siswa mobile" className="space-y-1.5">
+                  {studentNav.map((item) => {
+                    const active = isNavActive(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMobileLeftOpen(false)}
+                        className={`min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-colors ${
+                          active
+                            ? 'bg-[#B91C1C] text-white font-bold shadow-xs'
+                            : 'text-[#334155] font-semibold hover:bg-[#FEF2F2] hover:text-[#B91C1C]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-3">
+                          {item.icon}
+                          <span>{item.label}</span>
+                        </span>
+                        {item.badge !== undefined && (
+                          <span
+                            className={`px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums-mono ${
+                              active ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] text-[#0F172A]'
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              </div>
+
+              <div className="pt-4 mt-4 border-t border-[#F1F5F9] space-y-2">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#B91C1C] bg-[#FEF2F2] hover:bg-[#FEE2E2] cursor-pointer"
+                >
+                  <IconLogout className="w-3.5 h-3.5" />
+                  <span>Keluar</span>
+                </button>
+              </div>
+            </aside>
+          </div>
+        )}
+
         {/* Desktop Bright Friendly Student Sidebar (lg+) */}
         <aside
-          className={`hidden lg:flex lg:flex-col shrink-0 bg-white border-r border-[#E2E8F0] h-screen py-4 justify-between transition-[width,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            leftCollapsed ? 'w-[78px] px-2.5' : 'w-[252px] px-4'
+          className={`hidden lg:flex lg:flex-col shrink-0 bg-white border-r border-[#F1E4E4] h-screen py-5 justify-between transition-[width,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            leftCollapsed ? 'w-[78px] px-2.5' : 'w-[256px] px-4'
           }`}
         >
-          <div className="space-y-5 overflow-y-auto tka-scroll">
+          <div className="space-y-6 overflow-y-auto tka-scroll">
             {/* Brand + Collapse Toggle */}
             <div
               className={`flex items-center ${
                 leftCollapsed ? 'flex-col gap-2.5 justify-center' : 'justify-between px-1 gap-2'
               }`}
             >
-              <Link href="/lms" title="GARUDACERDAS Siswa" className="flex items-center gap-2.5 min-w-0">
-                <BrandMark size="sm" />
-                {!leftCollapsed && (
-                  <div className="leading-tight min-w-0">
-                    <p className="font-extrabold text-sm tracking-tight text-[#0F172A] truncate">
-                      GARUDACERDAS
-                    </p>
-                    <p className="text-[11px] font-bold text-[#B91C1C] truncate">
-                      Ruang Belajar Siswa
-                    </p>
-                  </div>
-                )}
+              <Link href="/lms" title="GARUDACERDAS" className="flex items-center min-w-0">
+                <BrandLogo size="sm" showWordmark={!leftCollapsed} />
               </Link>
 
               <button
@@ -345,51 +449,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
               </button>
             </div>
 
-            {/* Friendly Student Mini Character & AI Score Card (Expanded) */}
-            {!leftCollapsed && (
-              <div className="rounded-2xl tka-ambient-banner border border-[#FECACA] p-3.5 space-y-2.5">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-11 h-11 rounded-xl bg-white border border-[#FECACA] flex items-center justify-center shrink-0 overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={studentCharacter}
-                      alt="Karakter siswa"
-                      className="w-9 h-10 object-contain"
-                    />
-                  </div>
-                  <div className="min-w-0 leading-tight">
-                    <p className="text-xs font-extrabold text-[#0F172A] truncate">
-                      {cleanName.split(' ')[0]}
-                    </p>
-                    <p className="text-[11px] font-semibold text-[#B91C1C] truncate">
-                      {labelJenjang(currentUser.jenjang)}
-                      {currentUser.kelas ? ` • ${currentUser.kelas}` : ''}
-                    </p>
-                  </div>
-                </div>
-
-                {studentProfile ? (
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[11px] font-bold">
-                      <span className="text-[#475569]">Skor AI</span>
-                      <span className="text-[#B91C1C] tabular-nums-mono">
-                        {studentProfile.overallScore}/100
-                      </span>
-                    </div>
-                    <div className="w-full h-1.5 rounded-full bg-white overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-[#B91C1C]"
-                        style={{ width: `${Math.max(8, studentProfile.overallScore)}%` }}
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-[11px] text-[#64748B]">Yuk mulai try out pertamamu!</p>
-                )}
-              </div>
-            )}
-
-            {/* Student Sidebar Navigation */}
+            {/* Student Sidebar Navigation (GC-03 6-item hierarchy) */}
             <nav aria-label="Navigasi siswa" className="space-y-1.5">
               {studentNav.map((item) => {
                 const active = isNavActive(item.href);
@@ -399,12 +459,13 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                     href={item.href}
                     title={leftCollapsed ? item.label : undefined}
                     aria-label={leftCollapsed ? item.label : undefined}
-                    className={`min-h-[44px] flex items-center rounded-2xl text-[13.5px] transition-all relative ${
+                    aria-current={active ? 'page' : undefined}
+                    className={`min-h-[44px] flex items-center rounded-xl text-[13.5px] transition-all relative ${
                       leftCollapsed ? 'justify-center px-0' : 'justify-between px-3.5 py-2.5'
                     } ${
                       active
-                        ? 'bg-[#FEF2F2] text-[#B91C1C] font-extrabold border border-[#FECACA]'
-                        : 'text-[#475569] font-semibold hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                        ? 'bg-[#B91C1C] text-white font-bold shadow-[0_6px_16px_rgba(185,28,28,0.22)]'
+                        : 'text-[#334155] font-semibold hover:bg-[#FFF5F5] hover:text-[#B91C1C]'
                     }`}
                   >
                     <span className={`flex items-center ${leftCollapsed ? 'justify-center' : 'gap-3 min-w-0'}`}>
@@ -414,7 +475,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                     {!leftCollapsed && item.badge !== undefined && (
                       <span
                         className={`px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums-mono ${
-                          active ? 'bg-[#B91C1C] text-white' : 'bg-[#F1F5F9] text-[#0F172A]'
+                          active ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] text-[#0F172A]'
                         }`}
                       >
                         {item.badge}
@@ -424,9 +485,32 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                 );
               })}
             </nav>
+
+            {/* Compact Student Character Pill (Expanded) */}
+            {!leftCollapsed && (
+              <div className="rounded-2xl bg-[#FFF6F6] border border-[#FDE2E2] p-3 flex items-center gap-2.5">
+                <div className="w-11 h-11 rounded-xl bg-white border border-[#FECACA]/70 flex items-center justify-center shrink-0 overflow-hidden p-0.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={studentCharacter}
+                    alt="Karakter siswa"
+                    className="w-10 h-10 object-contain"
+                  />
+                </div>
+                <div className="min-w-0 leading-tight">
+                  <p className="text-xs font-extrabold text-[#0F172A] truncate">
+                    {cleanName.split(' ')[0]}
+                  </p>
+                  <p className="text-[11px] font-semibold text-[#B91C1C] truncate">
+                    {labelJenjang(currentUser.jenjang)}
+                    {currentUser.kelas ? ` • ${currentUser.kelas}` : ''}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Bottom Student Account & Role Switcher */}
+          {/* Bottom Student Account Menu */}
           <div className="relative pt-3 border-t border-[#F1F5F9]">
             {accountMenuOpen && (
               <>
@@ -450,6 +534,13 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                   >
                     <IconLogout className="w-3.5 h-3.5" />
                     <span>Keluar</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogoutAll}
+                    className="w-full py-1 text-[11px] font-semibold text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                  >
+                    Keluar dari semua perangkat
                   </button>
                 </div>
               </>
@@ -479,10 +570,28 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
 
         {/* Main Student Content Area */}
         <div className="flex-1 min-w-0 lg:h-screen flex flex-col overflow-hidden">
+          {isGuardianChildSession && authContext?.active_student && (
+            <div className="shrink-0 bg-[#FFF5F5] border-b border-[#FECACA] px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <p className="font-semibold text-[#0F172A]">
+                Sedang mendampingi belajar:{' '}
+                <strong className="text-[#B91C1C]">
+                  {authContext.active_student.full_name} ({authContext.active_student.level_code} •{' '}
+                  {authContext.active_student.grade_name})
+                </strong>
+              </p>
+              <button
+                type="button"
+                onClick={handleBackToGuardian}
+                className="font-extrabold text-[#B91C1C] hover:underline cursor-pointer"
+              >
+                ← Kembali ke dashboard orang tua
+              </button>
+            </div>
+          )}
           <div className="flex-1 min-h-0 lg:overflow-y-auto scroll-smooth tka-scroll">
             <main
               key={pathname}
-              className="tka-enter w-full px-4 sm:px-6 lg:px-9 xl:px-10 py-5 sm:py-7 pb-24 lg:pb-10"
+              className="tka-enter w-full px-4 sm:px-6 lg:px-9 xl:px-10 py-5 sm:py-7 pb-28 lg:pb-10"
             >
               {children}
             </main>
@@ -492,10 +601,10 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
         {/* Mobile & Tablet Sticky Bottom Tab Bar (< lg) */}
         <nav
           aria-label="Navigasi bawah siswa"
-          className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E2E8F0] px-2 py-1.5"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#F1E4E4] px-2 py-1.5"
         >
-          <div className="grid grid-cols-3 gap-1 max-w-md mx-auto">
-            {studentNav.map((item) => {
+          <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
+            {mobileTabs.map((item) => {
               const active = isNavActive(item.href);
               return (
                 <Link
@@ -573,16 +682,8 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
           >
             <IconMenu className="w-5 h-5" />
           </button>
-          <Link href="/cms" className="flex items-center gap-2 min-w-0">
-            <BrandMark size="sm" />
-            <div className="leading-tight min-w-0">
-              <span className="font-extrabold text-sm tracking-tight text-white block truncate">
-                GARUDACERDAS
-              </span>
-              <span className="text-[10px] font-semibold text-slate-300 block truncate">
-                {activeNavLabel}
-              </span>
-            </div>
+          <Link href="/cms" className="flex items-center min-w-0">
+            <BrandLogo size="sm" theme="dark" subtitle={activeNavLabel} />
           </Link>
         </div>
 
@@ -619,13 +720,9 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                 <Link
                   href="/cms"
                   onClick={() => setMobileLeftOpen(false)}
-                  className="flex items-center gap-2.5"
+                  className="flex items-center min-w-0"
                 >
-                  <BrandMark size="sm" />
-                  <div>
-                    <p className="font-extrabold text-sm text-white">GARUDACERDAS</p>
-                    <p className="text-[10px] font-semibold text-slate-400">Panel Manajemen</p>
-                  </div>
+                  <BrandLogo size="sm" theme="dark" subtitle="Panel Manajemen" />
                 </Link>
                 <button
                   type="button"
@@ -701,18 +798,13 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
               leftCollapsed ? 'flex-col gap-2.5 justify-center' : 'justify-between px-1 gap-2'
             }`}
           >
-            <Link href="/cms" title="GARUDACERDAS CMS" className="flex items-center gap-2.5 min-w-0">
-              <BrandMark size="sm" />
-              {!leftCollapsed && (
-                <div className="leading-tight min-w-0">
-                  <p className="font-extrabold text-sm tracking-tight text-white truncate">
-                    GARUDACERDAS
-                  </p>
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider truncate">
-                    Panel Manajemen
-                  </p>
-                </div>
-              )}
+            <Link href="/cms" title="GARUDACERDAS CMS" className="flex items-center min-w-0">
+              <BrandLogo
+                size="sm"
+                theme="dark"
+                showWordmark={!leftCollapsed}
+                subtitle="Panel Manajemen"
+              />
             </Link>
 
             <button

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BrandMark } from '@/components/AppShell';
+import { BrandLogo } from '@/components/BrandLogo';
 import { GarudaMascot } from '@/components/GarudaMascot';
 import { LottieBadge } from '@/components/LottieBadge';
 import { useTKA } from '@/components/TKAProvider';
@@ -25,19 +25,25 @@ function EyeIcon({ visible }: { visible: boolean }) {
 }
 
 export default function LoginPage() {
-  const { ready, currentUser, loginWithBackend } = useTKA();
+  const { ready, currentUser, authContext, loginWithBackend } = useTKA();
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (ready && currentUser) {
+    if (!ready) return;
+    if (authContext?.next_route) {
+      router.replace(authContext.next_route);
+      return;
+    }
+    if (currentUser) {
       router.replace(currentUser.role === 'murid' ? '/lms' : '/cms');
     }
-  }, [currentUser, ready, router]);
+  }, [authContext, currentUser, ready, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,12 +54,12 @@ export default function LoginPage() {
     }
     setSubmitting(true);
     try {
-      const res = await loginWithBackend(email.trim(), password);
+      const res = await loginWithBackend(email.trim(), password, rememberMe);
       if (!res.ok) {
         setError(res.error);
         return;
       }
-      router.push(res.user.role === 'murid' ? '/lms' : '/cms');
+      router.push(res.nextRoute || (res.user.role === 'murid' ? '/lms' : '/cms'));
     } finally {
       setSubmitting(false);
     }
@@ -63,11 +69,8 @@ export default function LoginPage() {
     <div className="min-h-screen w-full flex flex-col bg-gradient-to-b from-[#FFF6F6] via-[#FFFBFB] to-white text-[#0F172A] overflow-x-hidden">
       <header className="w-full bg-white/95 backdrop-blur border-b border-[#F1E4E4] sticky top-0 z-40">
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <BrandMark />
-            <span className="font-extrabold text-[15px] tracking-tight text-[#0F172A]">
-              GARUDACERDAS
-            </span>
+          <Link href="/" className="flex items-center shrink-0">
+            <BrandLogo size="md" />
           </Link>
 
           <div className="flex items-center gap-4 sm:gap-6 shrink-0">
@@ -80,7 +83,7 @@ export default function LoginPage() {
             <div className="text-xs sm:text-sm text-[#64748B] flex items-center gap-1.5 whitespace-nowrap">
               <span className="hidden sm:inline">Belum punya akun?</span>
               <Link href="/register" className="font-extrabold text-[#B91C1C] hover:underline">
-                Daftar
+                Daftar gratis
               </Link>
             </div>
           </div>
@@ -89,17 +92,31 @@ export default function LoginPage() {
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 py-10 sm:py-14 flex items-center">
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left Clean Login Surface */}
-          <section className="lg:col-span-6 bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.05)] p-6 sm:p-9">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#B91C1C] mb-1">
-              Portal Garuda Cerdas
-            </p>
+          {/* Left Animated Garuda Mascot — Open on Canvas (GC-02 Mockup 13) */}
+          <aside className="order-2 lg:order-1 lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left space-y-5 px-2">
+            <div className="relative self-center">
+              <GarudaMascot size="lg" pose="welcome" />
+              <div className="absolute -bottom-1 -right-2">
+                <LottieBadge name="books" className="w-11 h-11" />
+              </div>
+            </div>
+
+            <div className="space-y-2 max-w-sm">
+              <h2 className="text-2xl font-extrabold text-[#0F172A] leading-snug">
+                Satu pintu masuk untuk semua peran
+              </h2>
+              <p className="text-sm text-[#64748B] leading-relaxed">
+                Masuk dengan email akun siswa, orang tua/wali, guru, atau admin. Sistem akan otomatis mengarahkan ke ruang belajar atau panel Anda.
+              </p>
+            </div>
+          </aside>
+
+          {/* Right Clean Login Surface (GC-02 Mockup 13) */}
+          <section className="order-1 lg:order-2 lg:col-span-7 bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.05)] p-6 sm:p-10">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
-              Masuk ke Akun
+              Masuk ke Garuda Cerdas
             </h1>
-            <p className="text-sm text-[#64748B] mt-1">
-              Gunakan email dan kata sandi akun siswa, orang tua, guru, atau admin Anda.
-            </p>
+            <p className="text-sm text-[#64748B] mt-1">Selamat datang kembali!</p>
 
             {error && (
               <div
@@ -122,14 +139,14 @@ export default function LoginPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nama@email.com"
+                  placeholder="Masukkan email"
                   className="w-full min-h-[48px] px-4 py-2.5 text-sm rounded-xl border border-[#CBD5E1] bg-white focus:border-[#B91C1C] text-[#0F172A]"
                 />
               </div>
 
               <div>
                 <label htmlFor="login-password" className="block text-xs font-bold text-[#334155] mb-1.5">
-                  Kata Sandi
+                  Password
                 </label>
                 <div className="relative">
                   <input
@@ -138,13 +155,13 @@ export default function LoginPage() {
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Masukkan kata sandi"
+                    placeholder="Masukkan password"
                     className="w-full min-h-[48px] pl-4 pr-11 py-2.5 text-sm rounded-xl border border-[#CBD5E1] bg-white focus:border-[#B91C1C] text-[#0F172A]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPw((v) => !v)}
-                    aria-label="Tampilkan atau sembunyikan kata sandi"
+                    aria-label="Tampilkan atau sembunyikan password"
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] cursor-pointer"
                   >
                     <EyeIcon visible={showPw} />
@@ -152,41 +169,41 @@ export default function LoginPage() {
                 </div>
               </div>
 
+              {/* Ingat saya (unchecked by default) + Lupa password? */}
+              <div className="flex items-center justify-between gap-3 pt-1">
+                <label className="inline-flex items-center gap-2 text-sm text-[#334155] cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="w-4 h-4 accent-[#B91C1C] rounded"
+                  />
+                  <span>Ingat saya</span>
+                </label>
+                <Link
+                  href="/auth/forgot-password"
+                  className="text-sm font-bold text-[#B91C1C] hover:underline"
+                >
+                  Lupa password?
+                </Link>
+              </div>
+
               <button
                 type="submit"
                 disabled={submitting}
-                className="tka-btn w-full min-h-[48px] rounded-full bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white font-extrabold text-sm px-5 py-3 cursor-pointer shadow-sm"
+                className="tka-btn w-full min-h-[48px] rounded-full bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white font-extrabold text-sm px-5 py-3 cursor-pointer shadow-sm mt-2"
               >
                 {submitting ? 'Memproses...' : 'Masuk'}
               </button>
             </form>
 
-            <p className="mt-6 pt-5 border-t border-[#F1F5F9] text-xs sm:text-sm text-[#64748B]">
+            <p className="mt-6 pt-5 border-t border-[#F1F5F9] text-center text-sm text-[#64748B]">
               Belum punya akun?{' '}
               <Link href="/register" className="font-extrabold text-[#B91C1C] hover:underline">
-                Daftar sekarang
+                Daftar gratis
               </Link>
             </p>
           </section>
-
-          {/* Right Animated Companion — Open on Canvas, No Card Borders */}
-          <aside className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-5 px-2">
-            <div className="relative self-center">
-              <GarudaMascot size="lg" />
-              <div className="absolute -bottom-1 -right-2">
-                <LottieBadge name="rocket" className="w-11 h-11" />
-              </div>
-            </div>
-
-            <div className="space-y-2 max-w-md">
-              <h2 className="text-2xl font-extrabold text-[#0F172A] leading-snug">
-                Selamat datang kembali di Garuda Cerdas
-              </h2>
-              <p className="text-sm text-[#64748B] leading-relaxed">
-                Lanjutkan try out TKA, lihat perkembangan skor dan pembahasan soal, atau kelola bank soal sesuai peran akun Anda.
-              </p>
-            </div>
-          </aside>
         </div>
       </main>
 
