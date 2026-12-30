@@ -11,7 +11,7 @@ Full-stack monorepo untuk **TKA Mockup** (Next.js frontend + FastAPI/SQLAlchemy/
 ## Struktur Proyek
 
 ```text
-tka-mockup/
+tka-garuda-cerdas/
 ├── frontend/
 │   ├── src/
 │   ├── public/
@@ -120,7 +120,7 @@ Tambahkan di **Settings → Secrets and variables → Actions**:
 - `VPS_USER` — User SSH di VPS
 - `VPS_SSH_KEY` — Private SSH key untuk login ke VPS
 - `VPS_PORT` — *(opsional)* Port SSH (default `22`)
-- `VPS_APP_DIR` — Path folder repo di VPS (mis. `/srv/tka-mockup`)
+- `VPS_APP_DIR` — Path folder repo di VPS (mis. `/opt/projects/tka-garuda-cerdas`)
 - `GHCR_TOKEN` — *(opsional jika repo private)* Personal Access Token dengan scope `read:packages` agar VPS bisa pull dari GHCR
 
 **Variables:**

@@ -55,7 +55,7 @@ jobs:
           script: |
             set -euo pipefail
 
-            cd /opt/projects/garuda-cerdas
+            cd /opt/projects/tka-garuda-cerdas
             git fetch origin main
             git reset --hard origin/main
 
