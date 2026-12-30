@@ -17,6 +17,17 @@ from app.models.master_data import (
     SchoolImportBatch,
     SchoolImportRow,
 )
+from app.models.question_bank import (
+    Competency,
+    QuestionBankItem,
+    QuestionImportBatch,
+    QuestionImportRow,
+    QuestionKey,
+    QuestionOption,
+    QuestionReview,
+    QuestionVersion,
+    Topic,
+)
 from app.models.registration import (
     AccountConsent,
     AuditLog,
@@ -63,6 +74,15 @@ __all__ = [
     "AcademicYear",
     "SchoolImportBatch",
     "SchoolImportRow",
+    "Competency",
+    "Topic",
+    "QuestionBankItem",
+    "QuestionVersion",
+    "QuestionOption",
+    "QuestionKey",
+    "QuestionReview",
+    "QuestionImportBatch",
+    "QuestionImportRow",
     "Subject",
     "Question",
     "ExamPackage",

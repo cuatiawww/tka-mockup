@@ -11,6 +11,7 @@ from app.db.session import SessionLocal
 from app.models import (
     AcademicYear,
     AccountConsent,
+    Competency,
     ConsentRecord,
     Grade,
     GradeSubject,
@@ -19,11 +20,17 @@ from app.models import (
     Level,
     MasterDataSource,
     Permission,
+    QuestionBankItem,
+    QuestionKey,
+    QuestionOption,
+    QuestionReview,
+    QuestionVersion,
     Role,
     RolePermission,
     School,
     StudentProfile,
     Subject,
+    Topic,
     User,
     UserRole,
     Voucher,
@@ -217,6 +224,261 @@ SD_CHILDREN_SEED = [
         "level_code": "SD",
         "grade_no": 3,
         "school_npsn": "20100101",
+    },
+]
+
+# GC-05 Competencies & Topics Seed: (level_code, subject_id, code, name, topics[(code, name)])
+COMPETENCIES_SEED = [
+    ("SD", "matematika-sd", "MTK-SD-BIL", "Bilangan & Operasi Hitung", [
+        ("MTK-SD-BIL-01", "Pecahan & Desimal"),
+        ("MTK-SD-BIL-02", "KPK dan FPB"),
+    ]),
+    ("SD", "matematika-sd", "MTK-SD-GEO", "Geometri & Pengukuran", [
+        ("MTK-SD-GEO-01", "Luas & Keliling Bangun Datar"),
+        ("MTK-SD-GEO-02", "Volume Bangun Ruang"),
+    ]),
+    ("SD", "bahasa-indonesia-sd", "BIN-SD-LIT", "Pemahaman Teks Informasi", [
+        ("BIN-SD-LIT-01", "Gagasan Pokok & Kalimat Utama"),
+        ("BIN-SD-LIT-02", "Simpulan Bacaan"),
+    ]),
+    ("SMP", "matematika-smp", "MTK-SMP-ALJ", "Aljabar", [
+        ("MTK-SMP-ALJ-01", "Persamaan Linear Satu & Dua Variabel"),
+        ("MTK-SMP-ALJ-02", "Fungsi & Gradien Garis"),
+    ]),
+    ("SMP", "matematika-smp", "MTK-SMP-GEO", "Geometri & Teorema Pythagoras", [
+        ("MTK-SMP-GEO-01", "Teorema Pythagoras"),
+        ("MTK-SMP-GEO-02", "Kesebangunan & Kekongruenan"),
+    ]),
+    ("SMP", "matematika-smp", "MTK-SMP-STA", "Statistika & Peluang", [
+        ("MTK-SMP-STA-01", "Ukuran Pemusatan Data"),
+        ("MTK-SMP-STA-02", "Peluang Kejadian Sederhana"),
+    ]),
+    ("SMP", "bahasa-indonesia-smp", "BIN-SMP-LIT", "Literasi Teks & Penalaran", [
+        ("BIN-SMP-LIT-01", "Struktur Teks Eksposisi"),
+        ("BIN-SMP-LIT-02", "Evaluasi Argumen & Bukti"),
+    ]),
+    ("SMA", "matematika-wajib", "MTK-SMA-ALJ", "Aljabar & Fungsi", [
+        ("MTK-SMA-ALJ-01", "Sistem Persamaan & Pertidaksamaan"),
+        ("MTK-SMA-ALJ-02", "Fungsi Kuadrat & Eksponen"),
+    ]),
+    ("SMA", "matematika-wajib", "MTK-SMA-STA", "Statistika & Probabilitas", [
+        ("MTK-SMA-STA-01", "Distribusi Data & Kuartil"),
+        ("MTK-SMA-STA-02", "Kaidah Pencacahan & Peluang"),
+    ]),
+    ("SMA", "bahasa-indonesia", "BIN-SMA-LIT", "Literasi Membaca Akademik", [
+        ("BIN-SMA-LIT-01", "Analisis Informasi Tersirat"),
+        ("BIN-SMA-LIT-02", "Kepaduan Paragraf & PUEBI"),
+    ]),
+    ("SMA", "bahasa-inggris", "BIG-SMA-RDG", "Reading Comprehension", [
+        ("BIG-SMA-RDG-01", "Main Idea & Inference"),
+        ("BIG-SMA-RDG-02", "Vocabulary in Context"),
+    ]),
+    ("SMA", "fisika", "FIS-SMA-MEK", "Mekanika & Kinematika", [
+        ("FIS-SMA-MEK-01", "Gerak Lurus & Parabola"),
+        ("FIS-SMA-MEK-02", "Hukum Newton & Energi"),
+    ]),
+    ("SMA", "ekonomi", "EKO-SMA-MIK", "Ekonomi Mikro & Pasar", [
+        ("EKO-SMA-MIK-01", "Permintaan, Penawaran & Elastisitas"),
+        ("EKO-SMA-MIK-02", "Struktur Pasar"),
+    ]),
+    ("SMA", "biologi", "BIO-SMA-SEL", "Biologi Sel & Genetika", [
+        ("BIO-SMA-SEL-01", "Metabolisme & Enzim"),
+        ("BIO-SMA-SEL-02", "Pewarisan Sifat Mendel"),
+    ]),
+]
+
+GC05_STARTER_QUESTIONS = [
+    {
+        "code": "Q-MTK-001",
+        "level_code": "SMP",
+        "grade_no": 8,
+        "subject_id": "matematika-smp",
+        "comp_code": "MTK-SMP-ALJ",
+        "topic_code": "MTK-SMP-ALJ-01",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "MEDIUM",
+        "status": "PUBLISHED",
+        "estimated_seconds": 90,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Penyusun Matematika Garuda Cerdas",
+        "tags": ["aljabar", "persamaan-linear"],
+        "stimulus_html": None,
+        "stem_html": "<p>Jika <strong>3x + 5 = 20</strong>, maka nilai <strong>x</strong> adalah ...</p>",
+        "explanation_html": "<p>Kurangkan kedua ruas dengan 5 sehingga diperoleh 3x = 15, lalu bagi kedua ruas dengan 3 sehingga <strong>x = 5</strong>.</p>",
+        "options": [
+            ("A", "<p>3</p>", False),
+            ("B", "<p>4</p>", False),
+            ("C", "<p>5</p>", True),
+            ("D", "<p>6</p>", False),
+        ],
+    },
+    {
+        "code": "Q-MTK-002",
+        "level_code": "SMA",
+        "grade_no": 12,
+        "subject_id": "matematika-wajib",
+        "comp_code": "MTK-SMA-ALJ",
+        "topic_code": "MTK-SMA-ALJ-01",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "MEDIUM",
+        "status": "IN_REVIEW",
+        "estimated_seconds": 120,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Penyusun Matematika SMA Garuda Cerdas",
+        "tags": ["spldv", "numerasi"],
+        "stimulus_html": "<p>Sebuah koperasi sekolah menjual 2 buku tulis dan 3 pensil seharga Rp19.000, sedangkan 4 buku tulis dan 1 pensil dijual seharga Rp23.000.</p>",
+        "stem_html": "<p>Berapakah harga <strong>1 buku tulis dan 1 pensil</strong> di koperasi tersebut?</p>",
+        "explanation_html": "<p>Misalkan buku = b dan pensil = p. Dari 2b + 3p = 19.000 dan 4b + p = 23.000 diperoleh b = 5.000 dan p = 3.000. Maka b + p = <strong>Rp8.000</strong>.</p>",
+        "options": [
+            ("A", "<p>Rp7.000</p>", False),
+            ("B", "<p>Rp8.000</p>", True),
+            ("C", "<p>Rp8.500</p>", False),
+            ("D", "<p>Rp9.000</p>", False),
+            ("E", "<p>Rp10.000</p>", False),
+        ],
+    },
+    {
+        "code": "Q-BIN-003",
+        "level_code": "SD",
+        "grade_no": 6,
+        "subject_id": "bahasa-indonesia-sd",
+        "comp_code": "BIN-SD-LIT",
+        "topic_code": "BIN-SD-LIT-01",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "EASY",
+        "status": "DRAFT",
+        "estimated_seconds": 75,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Literasi SD Garuda Cerdas",
+        "tags": ["literasi", "gagasan-pokok"],
+        "stimulus_html": "<p>Hutan bakau di pesisir pantai memiliki akar yang kuat untuk menahan abrasi gelombang laut. Selain itu, hutan bakau menjadi tempat hidup berbagai jenis ikan kecil dan kepiting.</p>",
+        "stem_html": "<p>Gagasan pokok paragraf tersebut adalah ...</p>",
+        "explanation_html": "<p>Kalimat pertama dan kedua sama-sama menjelaskan manfaat ekologis hutan bakau di wilayah pesisir pantai.</p>",
+        "options": [
+            ("A", "<p>Cara menanam pohon bakau di pesisir</p>", False),
+            ("B", "<p>Manfaat hutan bakau bagi lingkungan pesisir</p>", True),
+            ("C", "<p>Jenis ikan yang hidup di laut dalam</p>", False),
+            ("D", "<p>Penyebab gelombang laut menjadi tinggi</p>", False),
+        ],
+    },
+    {
+        "code": "Q-FIS-004",
+        "level_code": "SMA",
+        "grade_no": 11,
+        "subject_id": "fisika",
+        "comp_code": "FIS-SMA-MEK",
+        "topic_code": "FIS-SMA-MEK-01",
+        "question_type": "MCQ_MULTI",
+        "difficulty": "HARD",
+        "status": "APPROVED",
+        "estimated_seconds": 150,
+        "source_type": "ADAPTED",
+        "source_note": "Adaptasi Kisi-Kisi TKA Fisika 2026",
+        "tags": ["glbb", "kinematika", "pgk"],
+        "stimulus_html": "<p>Sebuah mobil bergerak dari keadaan diam dengan percepatan tetap 2 m/s<sup>2</sup> selama 5 detik pada lintasan lurus.</p>",
+        "stem_html": "<p>Manakah pernyataan berikut yang <strong>benar</strong> terkait gerak mobil tersebut? <em>(Pilih lebih dari satu jawaban)</em></p>",
+        "explanation_html": "<p>Kecepatan akhir v = v<sub>0</sub> + a·t = 0 + 2×5 = 10 m/s. Jarak tempuh s = ½·a·t<sup>2</sup> = ½×2×25 = 25 m.</p>",
+        "options": [
+            ("A", "<p>Kecepatan mobil pada detik ke-5 adalah 10 m/s</p>", True),
+            ("B", "<p>Jarak yang ditempuh selama 5 detik adalah 25 m</p>", True),
+            ("C", "<p>Mobil bergerak dengan kecepatan konstan</p>", False),
+            ("D", "<p>Jarak yang ditempuh selama 5 detik adalah 50 m</p>", False),
+        ],
+    },
+    {
+        "code": "Q-MTK-005",
+        "level_code": "SD",
+        "grade_no": 5,
+        "subject_id": "matematika-sd",
+        "comp_code": "MTK-SD-BIL",
+        "topic_code": "MTK-SD-BIL-01",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "EASY",
+        "status": "PUBLISHED",
+        "estimated_seconds": 60,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Numerasi SD Garuda Cerdas",
+        "tags": ["pecahan", "sd"],
+        "stimulus_html": None,
+        "stem_html": "<p>Hasil dari <strong>¾ + ½</strong> dalam bentuk pecahan campuran adalah ...</p>",
+        "explanation_html": "<p>Samakan penyebut menjadi 4: ¾ + 2/4 = 5/4 = <strong>1¼</strong>.</p>",
+        "options": [
+            ("A", "<p>1¼</p>", True),
+            ("B", "<p>1½</p>", False),
+            ("C", "<p>1¾</p>", False),
+            ("D", "<p>2¼</p>", False),
+        ],
+    },
+    {
+        "code": "Q-EKO-006",
+        "level_code": "SMA",
+        "grade_no": 12,
+        "subject_id": "ekonomi",
+        "comp_code": "EKO-SMA-MIK",
+        "topic_code": "EKO-SMA-MIK-01",
+        "question_type": "TRUE_FALSE_GROUP",
+        "difficulty": "MEDIUM",
+        "status": "PUBLISHED",
+        "estimated_seconds": 110,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Ekonomi Garuda Cerdas",
+        "tags": ["permintaan", "elastisitas", "benar-salah"],
+        "stimulus_html": "<p>Ketika harga kopi bubuk naik 10%, jumlah kopi yang diminta turun 20%, sementara permintaan terhadap teh celup meningkat.</p>",
+        "stem_html": "<p>Tentukan apakah setiap pernyataan berikut <strong>Benar</strong> atau <strong>Salah</strong> berdasarkan data di atas.</p>",
+        "explanation_html": "<p>Koefisien elastisitas permintaan kopi = 20%/10% = 2 (&gt; 1, elastis). Kenaikan permintaan teh saat harga kopi naik menunjukkan kopi dan teh merupakan barang substitusi.</p>",
+        "options": [
+            ("1", "<p>Permintaan kopi bersifat elastis karena nilai koefisien elastisitas lebih dari 1.</p>", True),
+            ("2", "<p>Kopi dan teh merupakan barang substitusi bagi konsumen tersebut.</p>", True),
+            ("3", "<p>Kenaikan harga kopi selalu meningkatkan total penerimaan penjual secara proporsional.</p>", False),
+        ],
+    },
+    {
+        "code": "Q-BIG-007",
+        "level_code": "SMA",
+        "grade_no": 12,
+        "subject_id": "bahasa-inggris",
+        "comp_code": "BIG-SMA-RDG",
+        "topic_code": "BIG-SMA-RDG-01",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "MEDIUM",
+        "status": "IN_REVIEW",
+        "estimated_seconds": 100,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Bahasa Inggris Garuda Cerdas",
+        "tags": ["reading", "main-idea"],
+        "stimulus_html": "<p>Urban vertical gardens help reduce ambient city temperatures while providing fresh produce closer to residents, lowering food transportation emissions.</p>",
+        "stem_html": "<p>What is the main benefit highlighted by the passage?</p>",
+        "explanation_html": "<p>The sentence highlights dual environmental and food-supply benefits: cooling urban areas and cutting transportation emissions for fresh produce.</p>",
+        "options": [
+            ("A", "<p>Vertical gardens replace all rural farms.</p>", False),
+            ("B", "<p>Vertical gardens cool cities and shorten food supply chains.</p>", True),
+            ("C", "<p>Vertical gardens increase urban housing costs.</p>", False),
+            ("D", "<p>Vertical gardens eliminate the need for water.</p>", False),
+        ],
+    },
+    {
+        "code": "Q-MTK-008",
+        "level_code": "SMP",
+        "grade_no": 9,
+        "subject_id": "matematika-smp",
+        "comp_code": "MTK-SMP-GEO",
+        "topic_code": "MTK-SMP-GEO-01",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "MEDIUM",
+        "status": "REVISION_REQUIRED",
+        "estimated_seconds": 90,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Geometri SMP Garuda Cerdas",
+        "tags": ["pythagoras", "segitiga"],
+        "stimulus_html": None,
+        "stem_html": "<p>Sebuah segitiga siku-siku memiliki panjang sisi penyiku 6 cm dan 8 cm. Panjang sisi miring segitiga tersebut adalah ...</p>",
+        "explanation_html": "<p>Dengan teorema Pythagoras: c = √(6<sup>2</sup> + 8<sup>2</sup>) = √(36 + 64) = √100 = <strong>10 cm</strong>.</p>",
+        "options": [
+            ("A", "<p>9 cm</p>", False),
+            ("B", "<p>10 cm</p>", True),
+            ("C", "<p>12 cm</p>", False),
+            ("D", "<p>14 cm</p>", False),
+        ],
     },
 ]
 
@@ -506,11 +768,161 @@ def seed_initial_data() -> None:
                     )
                 )
 
+        # 7. GC-05 Competencies, Topics & Starter Versioned Questions
+        comp_map: dict[str, Competency] = {}
+        topic_map: dict[str, Topic] = {}
+        for lv_code, subj_id, comp_code, comp_name, topics_list in COMPETENCIES_SEED:
+            lv_obj = level_map.get(lv_code)
+            if not lv_obj:
+                continue
+            comp = db.scalar(select(Competency).where(Competency.code == comp_code))
+            if not comp:
+                comp = Competency(
+                    subject_id=subj_id,
+                    level_id=lv_obj.id,
+                    code=comp_code,
+                    name=comp_name,
+                    is_active=True,
+                )
+                db.add(comp)
+                db.flush()
+            comp_map[comp_code] = comp
+
+            for t_code, t_name in topics_list:
+                top = db.scalar(select(Topic).where(Topic.code == t_code))
+                if not top:
+                    top = Topic(
+                        competency_id=comp.id,
+                        code=t_code,
+                        name=t_name,
+                        is_active=True,
+                    )
+                    db.add(top)
+                    db.flush()
+                topic_map[t_code] = top
+
+        guru_user = seeded_users.get("guru@garudacerdas.id")
+        admin_user = seeded_users.get("superadmin@garudacerdas.id")
+        created_qb = 0
+        if guru_user and admin_user:
+            import re as _re
+
+            def _plain(val: str | None) -> str:
+                return _re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", " ", val or "")).strip()
+
+            for item in GC05_STARTER_QUESTIONS:
+                existing_q = db.scalar(
+                    select(QuestionBankItem).where(QuestionBankItem.question_code == item["code"])
+                )
+                if existing_q:
+                    continue
+                lv_obj = level_map.get(item["level_code"])
+                gr_obj = grade_map.get((item["level_code"], item["grade_no"]))
+                comp_obj = comp_map.get(item["comp_code"])
+                top_obj = topic_map.get(item["topic_code"])
+                if not (lv_obj and gr_obj and comp_obj):
+                    continue
+
+                qb = QuestionBankItem(
+                    question_code=item["code"],
+                    created_by=guru_user.id,
+                )
+                db.add(qb)
+                db.flush()
+
+                status = item["status"]
+                ver = QuestionVersion(
+                    question_id=qb.id,
+                    version_no=1,
+                    status=status,
+                    level_id=lv_obj.id,
+                    grade_id=gr_obj.id,
+                    subject_id=item["subject_id"],
+                    competency_id=comp_obj.id,
+                    topic_id=top_obj.id if top_obj else None,
+                    question_type=item["question_type"],
+                    difficulty=item["difficulty"],
+                    estimated_seconds=item["estimated_seconds"],
+                    stimulus_html=item["stimulus_html"],
+                    stem_html=item["stem_html"],
+                    stem_text=_plain(item["stem_html"]),
+                    explanation_html=item["explanation_html"],
+                    source_type=item["source_type"],
+                    source_note=item["source_note"],
+                    tags=item["tags"],
+                    author_id=guru_user.id,
+                    submitted_at=now if status in {"IN_REVIEW", "REVISION_REQUIRED", "APPROVED", "PUBLISHED"} else None,
+                    approved_at=now if status in {"APPROVED", "PUBLISHED"} else None,
+                    published_at=now if status == "PUBLISHED" else None,
+                )
+                db.add(ver)
+                db.flush()
+
+                correct_ids: list[str] = []
+                tf_map: dict[str, bool] = {}
+                for pos, (lbl, html_opt, is_corr) in enumerate(item["options"], start=1):
+                    opt = QuestionOption(
+                        question_version_id=ver.id,
+                        position=pos,
+                        label=lbl,
+                        content_html=html_opt,
+                        content_text=_plain(html_opt),
+                    )
+                    db.add(opt)
+                    db.flush()
+                    if item["question_type"] == "TRUE_FALSE_GROUP":
+                        tf_map[str(opt.id)] = bool(is_corr)
+                    elif is_corr:
+                        correct_ids.append(str(opt.id))
+
+                db.add(
+                    QuestionKey(
+                        question_version_id=ver.id,
+                        scoring_mode="EXACT_MATCH",
+                        answer_spec=(
+                            {"statement_truth": tf_map}
+                            if item["question_type"] == "TRUE_FALSE_GROUP"
+                            else {"correct_option_ids": correct_ids}
+                        ),
+                    )
+                )
+
+                if status == "PUBLISHED":
+                    qb.current_published_version_id = ver.id
+                    db.add(
+                        QuestionReview(
+                            question_version_id=ver.id,
+                            reviewer_id=admin_user.id,
+                            decision="APPROVE",
+                            notes="Soal memenuhi standar numerasi dan kejelasan bahasa.",
+                        )
+                    )
+                elif status == "APPROVED":
+                    db.add(
+                        QuestionReview(
+                            question_version_id=ver.id,
+                            reviewer_id=admin_user.id,
+                            decision="APPROVE",
+                            notes="Pembahasan sudah akurat, siap dipublikasikan.",
+                        )
+                    )
+                elif status == "REVISION_REQUIRED":
+                    db.add(
+                        QuestionReview(
+                            question_version_id=ver.id,
+                            reviewer_id=admin_user.id,
+                            decision="REQUEST_CHANGES",
+                            notes="Mohon tambahkan ilustrasi gambar segitiga siku-siku beserta keterangan panjang sisi agar lebih ramah siswa.",
+                        )
+                    )
+                created_qb += 1
+
         db.commit()
         print(
             f"[seed] Complete (roles={len(role_map)}, permissions={len(perm_map)}, "
             f"levels={len(level_map)}, grades={len(grade_map)}, "
-            f"new_schools={created_schools}, new_users={created_users})"
+            f"new_schools={created_schools}, new_users={created_users}, "
+            f"competencies={len(comp_map)}, new_qb_questions={created_qb})"
         )
     finally:
         db.close()

@@ -44,7 +44,8 @@ class AuthResponse(BaseModel):
 class AdminCreateUserRequest(BaseModel):
     name: str = Field(min_length=2, max_length=150)
     email: EmailStr
-    password: str = Field(min_length=6, max_length=128)
+    phone: str | None = Field(default=None, max_length=32)
+    password: str = Field(min_length=8, max_length=128)
     role: UserRole = "murid"
     nisn: str | None = None
     jenjang: Jenjang | None = None
@@ -57,11 +58,16 @@ class AdminCreateUserRequest(BaseModel):
 
 class AdminUpdateUserRequest(BaseModel):
     name: str | None = Field(default=None, min_length=2, max_length=150)
+    email: EmailStr | None = None
+    phone: str | None = Field(default=None, max_length=32)
     role: UserRole | None = None
     active: bool | None = None
+    status: Literal["ACTIVE", "SUSPENDED", "PENDING_VERIFICATION"] | None = None
+    nisn: str | None = None
     jenjang: Jenjang | None = None
     kelas: str | None = None
     school_name: str | None = None
     chosen_subject_ids: list[str] | None = None
     parent_name: str | None = None
     parent_consent: bool | None = None
+    new_password: str | None = Field(default=None, min_length=8, max_length=128)

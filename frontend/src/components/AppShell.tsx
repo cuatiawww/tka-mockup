@@ -126,7 +126,14 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
   const [activityOpen, setActivityOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [panelQuery, setPanelQuery] = useState('');
-  const [masterMenuOpen, setMasterMenuOpen] = useState<boolean>(true);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    'Master Data': true,
+    'Bank Soal': true,
+  });
+
+  const toggleMenuGroup = (label: string) => {
+    setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
+  };
 
   useEffect(() => {
     if (!ready) return;
@@ -218,9 +225,9 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
     authContext?.roles.includes('GUARDIAN') && authContext?.active_student
   );
 
-  const isNavActive = (href: string) => {
+  const isNavActive = (href: string, exact = false) => {
     const cleanHref = href.split('?')[0];
-    if (cleanHref === '/cms' || cleanHref === '/lms') {
+    if (exact || cleanHref === '/cms' || cleanHref === '/lms') {
       return pathname === cleanHref;
     }
     return pathname.startsWith(cleanHref);
@@ -644,12 +651,33 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
     { href: '/cms/master/tahun-ajaran', label: 'Tahun Ajaran' },
     { href: '/cms/master/sumber-data', label: 'Sumber Data & Impor' },
     ...(currentUser.role === 'super_admin'
-      ? [{ href: '/cms/kelas', label: 'Kelas Sekolah' }]
+      ? [{ href: '/cms/kelas', label: 'Kelas & Voucher' }]
       : []),
   ];
 
-  const isMasterSectionActive =
-    pathname.startsWith('/cms/master') || pathname.startsWith('/cms/kelas');
+  const bankSoalSubNav: SubNavItem[] = [
+    { href: '/cms/bank-soal', label: 'Daftar Soal' },
+    { href: '/cms/bank-soal/tambah', label: 'Tambah Soal' },
+    { href: '/cms/bank-soal/impor', label: 'Impor Soal' },
+  ];
+
+  const isSubNavActive = (href: string) => {
+    if (href === '/cms/bank-soal') {
+      return (
+        pathname === '/cms/bank-soal' ||
+        pathname.startsWith('/cms/bank-soal/soal') ||
+        (pathname.startsWith('/cms/bank-soal/') &&
+          !pathname.startsWith('/cms/bank-soal/tambah') &&
+          !pathname.startsWith('/cms/bank-soal/impor'))
+      );
+    }
+    return isNavActive(href);
+  };
+
+  const isGroupActive = (item: NavItem) => {
+    if (!item.children) return isNavActive(item.href);
+    return item.children.some((sub) => isSubNavActive(sub.href));
+  };
 
   const adminNav: NavItem[] = [
     { href: '/cms', label: 'Ringkasan', icon: <IconChart className="w-4 h-4" /> },
@@ -663,7 +691,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
       href: '/cms/bank-soal',
       label: 'Bank Soal',
       icon: <IconBook className="w-4 h-4" />,
-      badge: store.questions.length,
+      children: bankSoalSubNav,
     },
     {
       href: '/cms/paket-ujian',
@@ -690,8 +718,10 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
   ];
 
   const activeNavLabel = (() => {
-    const matchedSub = masterSubNav.find((s) => isNavActive(s.href));
-    if (matchedSub) return `Master Data / ${matchedSub.label}`;
+    const matchedMaster = masterSubNav.find((s) => isSubNavActive(s.href));
+    if (matchedMaster) return `Master Data / ${matchedMaster.label}`;
+    const matchedBank = bankSoalSubNav.find((s) => isSubNavActive(s.href));
+    if (matchedBank) return `Bank Soal / ${matchedBank.label}`;
     return adminNav.find((n) => !n.children && isNavActive(n.href))?.label ?? 'Manajemen CMS';
   })();
 
@@ -763,15 +793,16 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
               <nav aria-label="Navigasi CMS mobile" className="space-y-1">
                 {adminNav.map((item) => {
                   if (item.children && item.children.length > 0) {
-                    const expanded = masterMenuOpen;
+                    const expanded = Boolean(openGroups[item.label]);
+                    const groupActive = isGroupActive(item);
                     return (
                       <div key={item.label} className="space-y-1">
                         <button
                           type="button"
-                          onClick={() => setMasterMenuOpen((v) => !v)}
+                          onClick={() => toggleMenuGroup(item.label)}
                           aria-expanded={expanded}
                           className={`w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-colors cursor-pointer ${
-                            isMasterSectionActive
+                            groupActive
                               ? 'bg-[#B91C1C] text-white font-bold'
                               : 'text-slate-300 font-medium hover:bg-white/10 hover:text-white'
                           }`}
@@ -789,7 +820,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                         {expanded && (
                           <div className="ml-4 pl-3 border-l border-white/15 space-y-1 py-0.5">
                             {item.children.map((sub) => {
-                              const subActive = isNavActive(sub.href);
+                              const subActive = isSubNavActive(sub.href);
                               return (
                                 <Link
                                   key={sub.href}
@@ -896,7 +927,8 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
           <nav aria-label="Navigasi manajemen" className="space-y-1">
             {adminNav.map((item) => {
               if (item.children && item.children.length > 0) {
-                const expanded = masterMenuOpen;
+                const expanded = Boolean(openGroups[item.label]);
+                const groupActive = isGroupActive(item);
                 if (leftCollapsed) {
                   return (
                     <Link
@@ -905,7 +937,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                       title={item.label}
                       aria-label={item.label}
                       className={`min-h-[42px] flex items-center justify-center rounded-xl transition-all ${
-                        isMasterSectionActive
+                        groupActive
                           ? 'bg-[#B91C1C] text-white font-bold shadow-xs'
                           : 'text-slate-300 font-semibold hover:bg-white/10 hover:text-white'
                       }`}
@@ -919,10 +951,10 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                   <div key={item.label} className="space-y-1">
                     <button
                       type="button"
-                      onClick={() => setMasterMenuOpen((v) => !v)}
+                      onClick={() => toggleMenuGroup(item.label)}
                       aria-expanded={expanded}
                       className={`w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-all cursor-pointer ${
-                        isMasterSectionActive
+                        groupActive
                           ? 'bg-[#B91C1C] text-white font-bold shadow-xs'
                           : 'text-slate-300 font-semibold hover:bg-white/10 hover:text-white'
                       }`}
@@ -941,7 +973,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                     {expanded && (
                       <div className="ml-3.5 pl-3 border-l border-white/15 space-y-0.5 py-0.5">
                         {item.children.map((sub) => {
-                          const subActive = isNavActive(sub.href);
+                          const subActive = isSubNavActive(sub.href);
                           return (
                             <Link
                               key={sub.href}
@@ -1005,7 +1037,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
           {!leftCollapsed && (
             <div className="pt-4 border-t border-white/10">
               <Link
-                href="/cms/bank-soal?new=1"
+                href="/cms/bank-soal/tambah"
                 className="tka-btn w-full min-h-[40px] rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold px-3 py-2 inline-flex items-center justify-center gap-2"
               >
                 <IconPlus className="w-4 h-4 text-[#FDE68A]" />
