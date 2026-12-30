@@ -96,17 +96,36 @@ class School(Base):
     __tablename__ = "schools"
     __table_args__ = (
         Index("ix_schools_level_status", "level_id", "status"),
+        Index("ix_schools_region_id", "region_id"),
+        Index(
+            "uq_schools_source_external_id",
+            "source_id",
+            "external_id",
+            unique=True,
+            postgresql_where=text("source_id IS NOT NULL AND external_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True, default=uuid4)
-    npsn: Mapped[str | None] = mapped_column(String(8), unique=True, nullable=True)
+    npsn: Mapped[str | None] = mapped_column(String(32), unique=True, nullable=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     level_id: Mapped[UUID] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("levels.id", ondelete="RESTRICT"), nullable=False
     )
     city: Mapped[str] = mapped_column(String(80), nullable=False)
     province: Mapped[str] = mapped_column(String(80), nullable=False)
+    region_id: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("regions.id", ondelete="RESTRICT"), nullable=True
+    )
+    form_code: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    ownership: Mapped[str | None] = mapped_column(String(15), nullable=True)  # NEGERI | SWASTA
+    address: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="ACTIVE")  # ACTIVE | INACTIVE
+    source_id: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("master_data_sources.id", ondelete="SET NULL"), nullable=True
+    )
+    external_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
@@ -283,6 +302,11 @@ class SchoolRequest(Base):
     school_id: Mapped[UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("schools.id", ondelete="RESTRICT"), nullable=True
     )
+    reviewed_by: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=True
+    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    review_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow

@@ -7,10 +7,12 @@ import { useTKA } from '@/components/TKAProvider';
 import {
   IconBook,
   IconChart,
+  IconChevronDown,
   IconClipboard,
   IconClose,
   IconGradCap,
   IconHome,
+  IconLayers,
   IconLogout,
   IconMenu,
   IconPanelLeft,
@@ -32,12 +34,18 @@ import {
 } from '@/lib/formatters';
 import type { UserRole } from '@/types/tka';
 
+interface SubNavItem {
+  href: string;
+  label: string;
+}
+
 interface NavItem {
   href: string;
   label: string;
   shortLabel?: string;
   icon: React.ReactNode;
   badge?: number;
+  children?: SubNavItem[];
 }
 
 interface AppShellProps {
@@ -118,6 +126,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
   const [activityOpen, setActivityOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [panelQuery, setPanelQuery] = useState('');
+  const [masterMenuOpen, setMasterMenuOpen] = useState<boolean>(true);
 
   useEffect(() => {
     if (!ready) return;
@@ -626,10 +635,30 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
   }
 
   // =========================================================================
-  // 2. ADMIN & GURU MANAGEMENT SHELL (Dark Executive Sidebar + Full-Width Canvas)
+  // 2. ADMIN & GURU MANAGEMENT SHELL (Dark Executive Sidebar + Master Data Submenu)
   // =========================================================================
+  const masterSubNav: SubNavItem[] = [
+    { href: '/cms/master/sekolah', label: 'Sekolah' },
+    { href: '/cms/master/jenjang', label: 'Jenjang & Kelas' },
+    { href: '/cms/master/mata-pelajaran', label: 'Mata Pelajaran' },
+    { href: '/cms/master/tahun-ajaran', label: 'Tahun Ajaran' },
+    { href: '/cms/master/sumber-data', label: 'Sumber Data & Impor' },
+    ...(currentUser.role === 'super_admin'
+      ? [{ href: '/cms/kelas', label: 'Kelas Sekolah' }]
+      : []),
+  ];
+
+  const isMasterSectionActive =
+    pathname.startsWith('/cms/master') || pathname.startsWith('/cms/kelas');
+
   const adminNav: NavItem[] = [
     { href: '/cms', label: 'Ringkasan', icon: <IconChart className="w-4 h-4" /> },
+    {
+      href: '/cms/master/sekolah',
+      label: 'Master Data',
+      icon: <IconLayers className="w-4 h-4" />,
+      children: masterSubNav,
+    },
     {
       href: '/cms/bank-soal',
       label: 'Bank Soal',
@@ -651,12 +680,6 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
             icon: <IconUsers className="w-4 h-4" />,
             badge: store.users.length,
           },
-          {
-            href: '/cms/kelas',
-            label: 'Kelas & Master',
-            icon: <IconClipboard className="w-4 h-4" />,
-            badge: store.classrooms?.length ?? 0,
-          },
         ]
       : []),
     {
@@ -666,8 +689,11 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
     },
   ];
 
-  const activeNavLabel =
-    adminNav.find((n) => isNavActive(n.href))?.label ?? 'Manajemen CMS';
+  const activeNavLabel = (() => {
+    const matchedSub = masterSubNav.find((s) => isNavActive(s.href));
+    if (matchedSub) return `Master Data / ${matchedSub.label}`;
+    return adminNav.find((n) => !n.children && isNavActive(n.href))?.label ?? 'Manajemen CMS';
+  })();
 
   return (
     <div className="min-h-screen lg:h-screen lg:overflow-hidden w-full flex flex-col lg:flex-row bg-[#F1F5F9] text-[#0F172A]">
@@ -736,6 +762,54 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
 
               <nav aria-label="Navigasi CMS mobile" className="space-y-1">
                 {adminNav.map((item) => {
+                  if (item.children && item.children.length > 0) {
+                    const expanded = masterMenuOpen;
+                    return (
+                      <div key={item.label} className="space-y-1">
+                        <button
+                          type="button"
+                          onClick={() => setMasterMenuOpen((v) => !v)}
+                          aria-expanded={expanded}
+                          className={`w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-colors cursor-pointer ${
+                            isMasterSectionActive
+                              ? 'bg-[#B91C1C] text-white font-bold'
+                              : 'text-slate-300 font-medium hover:bg-white/10 hover:text-white'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            {item.icon}
+                            <span>{item.label}</span>
+                          </span>
+                          <IconChevronDown
+                            className={`w-4 h-4 transition-transform duration-200 ${
+                              expanded ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+                        {expanded && (
+                          <div className="ml-4 pl-3 border-l border-white/15 space-y-1 py-0.5">
+                            {item.children.map((sub) => {
+                              const subActive = isNavActive(sub.href);
+                              return (
+                                <Link
+                                  key={sub.href}
+                                  href={sub.href}
+                                  onClick={() => setMobileLeftOpen(false)}
+                                  className={`min-h-[40px] flex items-center px-3 py-2 rounded-lg text-xs transition-colors ${
+                                    subActive
+                                      ? 'bg-white/15 text-white font-extrabold'
+                                      : 'text-slate-300 font-medium hover:bg-white/10 hover:text-white'
+                                  }`}
+                                >
+                                  {sub.label}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
                   const active = isNavActive(item.href);
                   return (
                     <Link
@@ -821,6 +895,80 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
 
           <nav aria-label="Navigasi manajemen" className="space-y-1">
             {adminNav.map((item) => {
+              if (item.children && item.children.length > 0) {
+                const expanded = masterMenuOpen;
+                if (leftCollapsed) {
+                  return (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      title={item.label}
+                      aria-label={item.label}
+                      className={`min-h-[42px] flex items-center justify-center rounded-xl transition-all ${
+                        isMasterSectionActive
+                          ? 'bg-[#B91C1C] text-white font-bold shadow-xs'
+                          : 'text-slate-300 font-semibold hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      {item.icon}
+                    </Link>
+                  );
+                }
+
+                return (
+                  <div key={item.label} className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => setMasterMenuOpen((v) => !v)}
+                      aria-expanded={expanded}
+                      className={`w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-all cursor-pointer ${
+                        isMasterSectionActive
+                          ? 'bg-[#B91C1C] text-white font-bold shadow-xs'
+                          : 'text-slate-300 font-semibold hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        {item.icon}
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      <IconChevronDown
+                        className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                          expanded ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {expanded && (
+                      <div className="ml-3.5 pl-3 border-l border-white/15 space-y-0.5 py-0.5">
+                        {item.children.map((sub) => {
+                          const subActive = isNavActive(sub.href);
+                          return (
+                            <Link
+                              key={sub.href}
+                              href={sub.href}
+                              aria-current={subActive ? 'page' : undefined}
+                              className={`min-h-[36px] flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[12.5px] transition-colors ${
+                                subActive
+                                  ? 'bg-white/15 text-white font-extrabold'
+                                  : 'text-slate-300 font-medium hover:bg-white/10 hover:text-white'
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                  subActive ? 'bg-[#FCA5A5]' : 'bg-slate-500'
+                                }`}
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">{sub.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
               const active = isNavActive(item.href);
               return (
                 <Link

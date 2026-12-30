@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import (
     auth,
     health,
+    master_data,
     public_landing,
     registration,
     student_dashboard,
@@ -14,6 +15,7 @@ api_router.include_router(health.router)
 api_router.include_router(auth.router)
 api_router.include_router(auth.admin_roles_router)
 api_router.include_router(registration.router)
+api_router.include_router(master_data.router)
 api_router.include_router(public_landing.router)
 api_router.include_router(student_dashboard.router)
 api_router.include_router(users.router)

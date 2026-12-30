@@ -127,37 +127,37 @@ const HOW_IT_WORKS_STEPS: Array<{
   desc: string;
   icon: AnimatedBrandIconName;
 }> = [
-  {
-    num: '1',
-    title: 'Daftar gratis',
-    desc: 'Buat akun Garuda Cerdas tanpa biaya.',
-    icon: 'daftarGratis',
-  },
-  {
-    num: '2',
-    title: 'Pilih paket',
-    desc: 'Tentukan jenjang dan paket try out.',
-    icon: 'pilihPaket',
-  },
-  {
-    num: '3',
-    title: 'Bayar / pakai voucher',
-    desc: 'Lakukan pembayaran atau gunakan voucher saat checkout.',
-    icon: 'bayarVoucher',
-  },
-  {
-    num: '4',
-    title: 'Kerjakan try out',
-    desc: 'Ikuti tes berwaktu sesuai paket yang dipilih.',
-    icon: 'kerjakanTryout',
-  },
-  {
-    num: '5',
-    title: 'Lihat hasil',
-    desc: 'Cek skor, pembahasan, dan lanjutkan latihan.',
-    icon: 'lihatHasil',
-  },
-];
+    {
+      num: '1',
+      title: 'Daftar gratis',
+      desc: 'Buat akun Garuda Cerdas tanpa biaya.',
+      icon: 'daftarGratis',
+    },
+    {
+      num: '2',
+      title: 'Pilih paket',
+      desc: 'Tentukan jenjang dan paket try out.',
+      icon: 'pilihPaket',
+    },
+    {
+      num: '3',
+      title: 'Bayar / pakai voucher',
+      desc: 'Lakukan pembayaran atau gunakan voucher saat checkout.',
+      icon: 'bayarVoucher',
+    },
+    {
+      num: '4',
+      title: 'Kerjakan try out',
+      desc: 'Ikuti tes berwaktu sesuai paket yang dipilih.',
+      icon: 'kerjakanTryout',
+    },
+    {
+      num: '5',
+      title: 'Lihat hasil',
+      desc: 'Cek skor, pembahasan, dan lanjutkan latihan.',
+      icon: 'lihatHasil',
+    },
+  ];
 
 const FAQ_ITEMS: Array<{ q: string; a: string }> = [
   {
@@ -305,17 +305,22 @@ export default function HomePage() {
 
       <main className="flex-1 w-full">
         {/* ============================================================
-            SECTION 1: HERO (Official Background + SD/SMP/SMA Students)
+            SECTION 1: HERO (Optimized WebP Background + Priority Hero Art)
            ============================================================ */}
-        <section
-          className="relative w-full border-b border-[#F8E2E2] overflow-hidden"
-          style={{
-            backgroundImage: `url(${BRAND_ASSETS.heroBackground})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center right',
-          }}
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-10 pb-12 sm:pt-14 sm:pb-16 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <section className="relative w-full border-b border-[#F8E2E2] overflow-hidden bg-[#FFF9F8]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={BRAND_ASSETS.heroBackground}
+            alt=""
+            aria-hidden="true"
+            width={1600}
+            height={900}
+            loading="eager"
+            fetchPriority="high"
+            decoding="sync"
+            className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-right"
+          />
+          <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 pt-10 pb-12 sm:pt-14 sm:pb-16 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Left Copy & CTA (HTML text, always crisp & responsive) */}
             <div className="lg:col-span-6 space-y-5 text-left">
               <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.08] text-[#172033]">
@@ -353,12 +358,17 @@ export default function HomePage() {
 
             {/* Right Official 3-Jenjang Student Illustration */}
             <div className="lg:col-span-6 flex items-center justify-center lg:justify-end">
-              <div className="relative w-full max-w-[520px]">
+              <div className="relative w-full max-w-[520px] aspect-[1040/693]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={BRAND_ASSETS.heroStudents}
                   alt="Siswa SD, SMP, dan SMA Garuda Cerdas siap mengikuti try out TKA"
-                  className="w-full h-auto object-contain drop-shadow-[0_18px_32px_rgba(23,32,51,0.12)] gc-float select-none"
+                  width={1040}
+                  height={693}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="sync"
+                  className="w-full h-full object-contain drop-shadow-[0_18px_32px_rgba(23,32,51,0.12)] gc-float select-none"
                 />
               </div>
             </div>
@@ -394,6 +404,10 @@ export default function HomePage() {
                     <img
                       src={item.asset}
                       alt={`Karakter siswa ${item.title}`}
+                      width={373}
+                      height={560}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
@@ -525,6 +539,10 @@ export default function HomePage() {
                       <img
                         src={levelIcon}
                         alt={`Ikon paket ${pkg.level_code}`}
+                        width={256}
+                        height={253}
+                        loading="lazy"
+                        decoding="async"
                         className="w-20 h-20 object-contain shrink-0"
                       />
                     </div>
@@ -631,6 +649,10 @@ export default function HomePage() {
                 <img
                   src={MASCOT_POSES.ai}
                   alt="Pembahasan dan latihan terarah"
+                  width={520}
+                  height={520}
+                  loading="lazy"
+                  decoding="async"
                   className="w-14 h-14 object-contain"
                 />
                 <h3 className="text-base font-extrabold text-[#172033]">Pembahasan &amp; latihan terarah</h3>

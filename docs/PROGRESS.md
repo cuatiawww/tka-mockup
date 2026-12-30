@@ -1,9 +1,9 @@
-# Progress & Status Pengerjaan — TKA Mockup
+# Progress & Status Pengerjaan — Garuda Cerdas
 
 Dokumen ini mencatat seluruh pekerjaan yang sudah diselesaikan, posisi proyek saat ini (*current state*), hasil verifikasi teknis, serta rencana pengerjaan tahap berikutnya.
 
-> **Terakhir diperbarui:** 29 Desember 2026  
-> **Posisi Proyek Saat Ini:** Fase 2 Selesai (Frontend Prototype Lengkap + Arsitektur Monorepo Full-Stack & DevOps Scaffold Siap) → Menuju Fase 3 (Implementasi Database Schema & REST API Backend).
+> **Terakhir diperbarui:** 30 Desember 2026  
+> **Posisi Proyek Saat Ini:** **GC-00 (Landing Page), GC-01 (Registrasi), GC-02 (Auth & Access Management), GC-03 (Dashboard Siswa), Logo & Aset Resmi, serta Staging HTTPS Live di `https://staging.garudacerdas.id` Selesai!** → Menuju modul berikutnya (GC-04+ Master Data/Katalog/Checkout/CBT Backend).
 
 ---
 
@@ -11,15 +11,14 @@ Dokumen ini mencatat seluruh pekerjaan yang sudah diselesaikan, posisi proyek sa
 
 | Area | Status | Ringkasan |
 | --- | --- | --- |
-| **UI/UX & Design System** | ✅ Selesai | Vibrant Academic UX (`DESIGN.md`), WCAG AA, responsif desktop/tablet/mobile, sidebar & panel kanan collapsible (`Ctrl+B`). |
-| **Frontend CMS (Admin & Guru)** | ✅ Selesai (Mockup / LocalStorage) | Dashboard ringkasan, CRUD Bank Soal + gambar + Import/Export JSON, CRUD Paket Ujian, Analitik Siswa, Manajemen Pengguna (`super_admin`). |
-| **Frontend LMS & CBT (Murid)** | ✅ Selesai (Mockup / LocalStorage) | Portal ujian, CBT runner (timer, auto-save draft, ragu-ragu, zoom gambar, skala huruf, demo quick-fill), halaman hasil & pembahasan, riwayat. |
-| **AI Adaptive Diagnostics Engine** | ✅ Selesai (Client-side) | Penilaian berbobot (kesulitan & kognitif), partial credit PGK, profil kelemahan per subtopik, progres antar-sesi, generator paket latihan adaptif (65%–75% fokus remediasi). |
-| **Unit Testing Frontend** | ✅ Selesai | 7 unit test lulus via Vitest (`ai-engine.test.ts` & `store.test.ts`). |
-| **Struktur Monorepo** | ✅ Selesai | Migrasi Next.js ke `frontend/` (dengan `git mv`) + scaffold `backend/` + root Docker/CI-CD. |
-| **Backend Scaffold (`backend/`)** | ✅ Scaffold Siap | FastAPI, Pydantic Settings, CORS, SQLAlchemy 2.0 session, Alembic migration setup, endpoint `/api/v1/health` & `/api/v1/health/db`. |
-| **Containerization & CI/CD** | ✅ Siap Pakai | Multi-stage `Dockerfile` (`frontend` standalone & `backend`), `compose.yaml`, `compose.production.yaml`, `.github/workflows/deploy.yml` (GHCR + VPS SSH). |
-| **Database Schema & API Bisnis** | ⏳ Belum Dimulai (Fase 3) | Model tabel SQLAlchemy, migrasi awal Alembic, autentikasi JWT, dan migrasi `TKAProvider` dari `localStorage` ke REST API. |
+| **UI/UX, Brand & Aset Resmi** | ✅ Selesai | Logo resmi transparan, favicon, 5 ikon GIF animasi (`prefers-reduced-motion` fallback PNG), 3 ikon jenjang, 8 pose maskot kontekstual, karakter 3D SD/SMP/SMA, 0 jargon sistem, 0 tombol demo. |
+| **GC-00 Landing Page & Sales Funnel** | ✅ Selesai & Live | Landing 1 halaman (`/`), pilih jenjang, 5 langkah cara kerja (GIF animasi), katalog & modal paket transparan, voucher strip, FAQ accordion, API `/public/packages`, `/public/landing`, `/analytics/events`. |
+| **GC-01 Modul Registrasi (FTS v0.2)** | ✅ Selesai & Live | 15 tabel PostgreSQL (`0002_registration_module`), 12 endpoint FastAPI, wizard multi-tahap (SD via wali, SMP/SMA, verifikasi email, undangan & persetujuan wali). |
+| **GC-02 Authentication & Access Management** | ✅ Selesai & Live | Migrasi `0003_auth_access_management`, cookie sesi opaque `HttpOnly` + CSRF double-submit, 11 endpoint auth/RBAC, lupa/reset password, portal orang tua `/guardian/dashboard` + switch konteks anak SD, halaman gate status akun. |
+| **GC-03 Dashboard Siswa** | ✅ Selesai & Live | Sidebar 6 menu + mobile accessible drawer, tampilan siswa aktif & empty state siswa baru (tanpa skor nol palsu), sub-halaman `/lms/paket`, `/lms/latihan-ai`, `/lms/akun`, API `/student/dashboard`. |
+| **CMS Admin & Guru (`/cms`)** | ✅ Selesai (Frontend + Seed DB) | Dashboard chart interaktif, Matriks Bank Soal/Paket Ujian/Siswa dengan filter & pagination, editor halaman terpisah, manajemen akun & kelas, Panduan CMS. |
+| **VPS Staging & Auto-Migration** | ✅ Live HTTPS | Hostinger KVM 4 (`/opt/projects/tka-garuda-cerdas`), PostgreSQL 16 persisten, Caddy HTTPS otomatis di `https://staging.garudacerdas.id`, auto `alembic upgrade head` + idempotent seed. |
+| **Unit Testing & Build Frontend** | ✅ Lulus | 7/7 unit test Vitest lulus, Next.js 16.5.3 build 35/35 route bersih, 0 error TypeScript/hydration. |
 
 ---
 
@@ -85,17 +84,29 @@ Diselesaikan pada commit `52e52ea` (*feat: build TKA Mockup CMS, LMS CBT, AI ada
    - Menyimpan aset karakter lokal di `frontend/public/assets/characters/` (`garuda-mascot.svg`, `student-sd.svg`, `student-smp.svg`, `student-sma.svg`) dan membangun komponen beranimasi `GarudaMascot.tsx` & `SchoolCharactersScene.tsx`.
    - Merombak `/`, `/login`, `/register` (dengan pilihan jenjang karakter interaktif & persetujuan orang tua/wali), `/lms`, `/cms`, dan `AppShell`.
 
+### Fase 3B — GC-01 Registrasi, Pembersihan UI & Deploy Staging VPS (29–30 Desember 2026)
+- Implementasi penuh **GC-01 Modul Registrasi (FTS v0.2)**: migrasi `0002_registration_module.py` (15 tabel), 12 endpoint registrasi/verifikasi/persetujuan wali, serta wizard multi-tahap responsif.
+- Pembersihan total jargon internal sistem dan penghapusan seluruh tombol akun demo; penyusunan `docs/DESIGN-SYSTEM.md`, `.agents/skills/garuda-ui-ux/SKILL.md`, dan `.agents/rules/ui-ux-standards.md`.
+- Deployment live ke Hostinger VPS (`/opt/projects/tka-garuda-cerdas`) dengan Caddy HTTPS di **`https://staging.garudacerdas.id`** tanpa menyentuh aplikasi utama di `https://garudacerdas.id`.
+
+### Fase 3C — GC-02 Auth, GC-00 Landing Page, GC-03 Dashboard Siswa & Aset Resmi (30 Desember 2026)
+- **GC-02 Authentication & Access Management**: migrasi `0003_auth_access_management.py` (`auth_sessions`, `permissions`, `role_permissions`, `mfa_credentials`, `mfa_recovery_codes`, `users.password_changed_at`), cookie sesi `HttpOnly` + CSRF double-submit, 11 endpoint auth/RBAC, halaman `/login`, `/auth/forgot-password`, `/auth/reset-password`, `/guardian/dashboard` (dengan anak SD `Nara Pratama` & `Raka Pratama`), `/auth/verify-pending`, `/auth/consent-pending`, `/auth/access-restricted`.
+- **Logo & Aset Resmi**: penggantian logo global (`BrandLogo.tsx` & `app/icon.png`), 5 ikon GIF animasi dengan fallback PNG (`prefers-reduced-motion`), 3 ikon jenjang (`06/07/08`), 8 pose maskot kontekstual (`01`–`08`), dan karakter 3D SD/SMP/SMA.
+- **GC-00 Landing Page & Sales Funnel**: perombakan `/` + endpoint `/api/v1/public/packages`, `/api/v1/public/landing`, `/api/v1/analytics/events`.
+- **GC-03 Dashboard Siswa**: perombakan `/lms` (active & empty state tanpa skor nol palsu), navigasi 6 menu + mobile drawer, sub-halaman `/lms/paket`, `/lms/latihan-ai`, `/lms/akun`, serta endpoint `/api/v1/student/dashboard`, `/student/attempts`, `/student/packages`.
+- Dipush pada commit `10fdef9` dan diverifikasi live `200 OK` di **`https://staging.garudacerdas.id`**.
+
 ---
 
 ## Status Verifikasi Teknis
 
 | Pemeriksaan | Hasil | Catatan |
 | --- | --- | --- |
-| `cd frontend && npm ci` | ✅ Lulus | 391 paket terpasang bersih di `frontend/node_modules`. |
 | `cd frontend && npm test` | ✅ Lulus | 2 test suites, 7/7 test lulus (Vitest). |
-| `cd frontend && npm run build` | ✅ Lulus | Next.js 16.5.3 Turbopack + TypeScript sukses; `.next/standalone/server.js` terverifikasi terbentuk. |
-| `docker compose up --build` | ⏳ Pending (butuh Docker lokal) | Docker belum terpasang di mesin development saat ini; siap diuji saat Docker tersedia. |
-| `alembic upgrade head` & `uvicorn` | ⏳ Pending (butuh Python/Docker) | Python belum terpasang di mesin host; siap dijalankan via container `backend` atau venv lokal. |
+| `cd frontend && npm run build` | ✅ Lulus | Next.js 16.5.3 Turbopack + TypeScript sukses (35/35 route). |
+| `alembic upgrade head` (VPS) | ✅ Lulus | `0001` → `0002_registration_module` → `0003_auth_access_management` otomatis sukses di PostgreSQL 16. |
+| Verifikasi Live HTTPS | ✅ Lulus | `https://staging.garudacerdas.id/` (`200`), `/login` (`200`), `/api/v1/health` (`200`), `/api/v1/public/packages` (`200`), aset logo & GIF (`200`). |
+| Verifikasi Visual Browser | ✅ Lulus | Desktop `1440×900` & Mobile `390×844` di `/`, `/login`, `/auth/*`, `/lms`, `/lms/paket`, `/lms/latihan-ai`, `/lms/profil-ai` (0 broken image, 0 JS/hydration error, 0 overflow). |
 
 ---
 

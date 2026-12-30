@@ -7,6 +7,7 @@ Folder `docs/` berisi dokumentasi terpusat mengenai perkembangan pengerjaan, sta
 | Dokumen | Deskripsi |
 | --- | --- |
 | [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md) | Standar resmi UI/UX, sistem warna brand, tipografi, aturan anti nested-card, standar auto-responsive, animasi/aset, dan pedoman copywriting bebas jargon sistem. |
+| [STAGING-ACCOUNTS.md](./STAGING-ACCOUNTS.md) | Daftar akun uji/staging (Super Admin, Guru, Orang Tua/Wali beserta anak SD, dan Siswa) yang di-seed otomatis di PostgreSQL beserta catatan keamanan produksi. |
 | [PROGRESS.md](./PROGRESS.md) | Catatan progres pengerjaan dari Fase 0 hingga kondisi saat ini, hasil verifikasi teknis, dan roadmap tahap berikutnya. |
 | [FEATURE-MATRIX.md](./FEATURE-MATRIX.md) | Matriks fitur lengkap lintas peran (`super_admin`, `guru`, `murid`), daftar rute/modul, serta perbandingan status Frontend vs Backend. |
 | [BRD.md](./BRD.md) | *Business Requirements Document* (BRD): latar belakang, tujuan bisnis, ruang lingkup, persona, kebutuhan fungsional & non-fungsional, aturan penilaian & AI adaptif, model data, dan rencana rilis. |

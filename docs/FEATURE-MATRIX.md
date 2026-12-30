@@ -1,49 +1,49 @@
-# Matriks Fitur — TKA Mockup
+# Matriks Fitur — Garuda Cerdas
 
-Dokumen ini memetakan seluruh fitur yang sudah dibangun dan direncanakan pada platform **TKA Mockup**, lengkap dengan hak akses peran (*role*), rute/endpoint, status implementasi saat ini (**Frontend Mockup** vs **Backend Production**), serta lokasi modulnya.
+Dokumen ini memetakan seluruh fitur yang sudah dibangun dan direncanakan pada platform **Garuda Cerdas**, lengkap dengan hak akses peran (*role*), rute/endpoint, status implementasi saat ini (**Frontend** vs **Backend & PostgreSQL**), serta lokasi modulnya.
 
 > **Legenda Status:**
-> - ✅ **Selesai (Mockup)** — Berjalan penuh di frontend menggunakan `localStorage` + seed JSON.
-> - ✅ **Selesai (Infra/Backend)** — Sudah tersedia di layer backend / Docker / CI-CD.
-> - 🟡 **Parsial / Scaffold** — Kerangka dasar tersedia, siap diisi logika bisnis/integrasi API.
-> - ⏳ **Rencana (Fase 3+)** — Belum diimplementasikan di backend/database.
+> - ✅ **Selesai (Live Staging)** — Sudah terimplementasi, teruji, dan berjalan di `https://staging.garudacerdas.id`.
+> - ✅ **Selesai (Mockup / Client)** — Berjalan penuh di frontend menggunakan state lokal/fallback.
+> - 🟡 **Parsial / Scaffold** — Kerangka dasar tersedia, siap dilanjutkan pada modul pemiliknya (GC-04 s.d. GC-11).
+> - ⏳ **Rencana** — Belum diimplementasikan di backend/database.
 
 ---
 
 ## 1. Ringkasan Hak Akses per Peran (RBAC Matrix)
 
-| Modul / Kapabilitas | Super Admin (`super_admin`) | Guru (`guru`) | Murid (`murid`) |
-| --- | :---: | :---: | :---: |
-| Login & Logout | ✅ | ✅ | ✅ |
-| Registrasi Mandiri | — | — | ✅ |
-| Quick Demo Role Switcher & Reset Data | ✅ | ✅ | ✅ |
-| CMS — Ringkasan Dashboard (`/cms`) | ✅ | ✅ | ❌ |
-| CMS — Bank Soal CRUD, Upload Gambar, Import/Export JSON (`/cms/bank-soal`) | ✅ | ✅ | ❌ |
-| CMS — Paket Ujian CRUD & Publish (`/cms/paket-ujian`) | ✅ | ✅ | ❌ |
-| CMS — Analitik & Profil AI Siswa (`/cms/siswa`) | ✅ | ✅ | ❌ |
-| CMS — Manajemen Pengguna & Peran (`/cms/pengguna`) | ✅ | ❌ | ❌ |
-| LMS — Beranda Tryout & Daftar Ujian (`/lms`) | ❌ | ❌ | ✅ |
-| LMS — Sesi CBT Ujian (`/lms/ujian/[examId]`) | ❌ | ❌ | ✅ |
-| LMS — Hasil, Rapor & Pembahasan (`/lms/hasil/[attemptId]`) | ❌ | ❌ | ✅ |
-| LMS — Profil Diagnostik AI & Generate Latihan Adaptif (`/lms/profil-ai`) | ❌ | ❌ | ✅ |
-| LMS — Riwayat Ujian (`/lms/riwayat`) | ❌ | ❌ | ✅ |
+| Modul / Kapabilitas | Super Admin (`SUPER_ADMIN`) | Guru (`GURU`) | Orang Tua / Wali (`GUARDIAN`) | Murid (`STUDENT`) |
+| --- | :---: | :---: | :---: | :---: |
+| Landing Page & Katalog Publik GC-00 (`/`) | ✅ | ✅ | ✅ | ✅ |
+| Login Cookie `HttpOnly`, Lupa/Reset Password GC-02 | ✅ | ✅ | ✅ | ✅ |
+| Registrasi Multi-Tahap & Persetujuan Wali GC-01 (`/register`) | — | — | ✅ (SD & Persetujuan) | ✅ (SMP/SMA) |
+| Portal Orang Tua & Switch Profil Anak SD (`/guardian/dashboard`) | — | — | ✅ | — |
+| CMS — Ringkasan Dashboard (`/cms`) | ✅ | ✅ | ❌ | ❌ |
+| CMS — Bank Soal CRUD, Gambar, Import/Export (`/cms/bank-soal`) | ✅ | ✅ | ❌ | ❌ |
+| CMS — Paket Ujian CRUD & Publish (`/cms/paket-ujian`) | ✅ | ✅ | ❌ | ❌ |
+| CMS — Analitik & Profil AI Siswa (`/cms/siswa`) | ✅ | ✅ | ❌ | ❌ |
+| CMS — Manajemen Pengguna, Peran & Kelas (`/cms/pengguna`, `/cms/kelas`) | ✅ | ❌ | ❌ | ❌ |
+| LMS — Dashboard Siswa GC-03 (`/lms`, `/lms/paket`, `/lms/akun`) | ❌ | ❌ | ✅ (via konteks anak SD) | ✅ |
+| LMS — Sesi CBT Ujian (`/lms/ujian/[examId]`) | ❌ | ❌ | ✅ (pendampingan SD) | ✅ |
+| LMS — Hasil, Rapor & Pembahasan (`/lms/hasil/[attemptId]`) | ❌ | ❌ | ✅ (pendampingan SD) | ✅ |
+| LMS — Latihan AI & Profil Kemampuan (`/lms/latihan-ai`, `/lms/profil-ai`) | ❌ | ❌ | ✅ (pendampingan SD) | ✅ |
+| LMS — Riwayat Ujian (`/lms/riwayat`) | ❌ | ❌ | ✅ (pendampingan SD) | ✅ |
 
 ---
 
 ## 2. Matriks Fitur Detail per Modul
 
-### A. Autentikasi, Navigasi & Pengalaman Pengguna (UX)
+### A. Landing Page (GC-00), Registrasi (GC-01) & Autentikasi (GC-02)
 
 | ID | Fitur | Deskripsi | Rute / File | Frontend | Backend / DB |
 | --- | --- | --- | --- | :---: | :---: |
-| AUTH-01 | Landing Page & Pengenalan TKA | Halaman awal memperkenalkan TKA, fitur CMS/LMS/AI, dan akses masuk. | `/` (`frontend/src/app/page.tsx`) | ✅ Selesai | — |
-| AUTH-02 | Login Email & Password | Validasi email terdaftar, status akun aktif, dan kata sandi. | `/login` (`frontend/src/app/login/page.tsx`) | ✅ Selesai (Mockup) | ⏳ JWT & Hash Password |
-| AUTH-03 | Quick Login Akun Demo | Login 1-klik ke 4 akun demo (`super_admin`, `guru`, `murid` dengan riwayat, `murid` baru). | `/login`, `AppShell.tsx` | ✅ Selesai (Mockup) | ⏳ Opsional (Dev/Staging) |
-| AUTH-04 | Registrasi Murid | Pendaftaran akun murid baru (nama, email, password min. 6 karakter, NISN, jenjang, kelas, mapel pilihan). | `/register` (`frontend/src/app/register/page.tsx`) | ✅ Selesai (Mockup) | ⏳ `POST /api/v1/auth/register` |
-| AUTH-05 | Role-Based Route Guard | Pengalihan otomatis jika pengguna belum login atau membuka rute di luar perannya. | `AppShell.tsx` | ✅ Selesai (Client) | ⏳ Middleware / Dependency RBAC |
-| UX-01 | Collapsible Workspace Shell | Sidebar kiri collapsible (`Ctrl+B`), panel kanan aktivitas/progres collapsible, preferensi tersimpan di `localStorage`. | `AppShell.tsx` | ✅ Selesai | — |
-| UX-02 | Onboarding Murid Baru | Panel kanan menampilkan panduan 3 langkah TKA (bukan area kosong) bagi murid yang belum punya riwayat ujian. | `AppShell.tsx` | ✅ Selesai | — |
-| UX-03 | Reset Data Demo JSON | Mengembalikan seluruh state `localStorage` ke data seed awal 1-klik. | `AppShell.tsx`, `store.ts` | ✅ Selesai (Mockup) | — |
+| GC00-01 | Landing Page & Sales Funnel | Hero resmi, pilih jenjang SD/SMP/SMA, 5 langkah GIF animasi, paket & modal detail harga transparan, voucher strip, FAQ, CTA penutup. | `/` (`page.tsx`) | ✅ Selesai (Live) | ✅ `GET /public/landing`, `/public/packages`, `POST /analytics/events` |
+| GC01-01 | Registrasi Multi-Tahap & Persetujuan Wali | Pendaftaran SD melalui akun wali, SMP/SMA, verifikasi email token, undangan & consent orang tua. | `/register`, `/register/verify`, `/register/guardian-invite` | ✅ Selesai (Live) | ✅ 15 tabel (`0002_registration_module`) & 12 endpoint |
+| GC02-01 | Login Sesi `HttpOnly` + CSRF + Remember Me | Autentikasi cookie opaque `gc_session` + `gc_csrf`, throttling sliding-window, timeout berbasis peran. | `/login`, `session_auth.py`, `auth.py` | ✅ Selesai (Live) | ✅ `POST /auth/login`, `/logout`, `/logout-all`, `GET /auth/me` (`0003`) |
+| GC02-02 | Lupa & Reset Password | Tautan reset sekali pakai, revokasi seluruh sesi aktif tanpa auto-login. | `/auth/forgot-password`, `/auth/reset-password` | ✅ Selesai (Live) | ✅ `POST /auth/forgot-password`, `/auth/reset-password` |
+| GC02-03 | Portal Orang Tua & Context Switching SD | Pemilihan profil anak SD aktif dan rotasi sesi otomatis saat masuk/keluar konteks belajar anak. | `/guardian/dashboard`, `AppShell.tsx` | ✅ Selesai (Live) | ✅ `GET /auth/contexts`, `POST /auth/switch-context` |
+| GC02-04 | Gate Status Akun & RBAC Permissions | Halaman gate verifikasi email, menunggu persetujuan wali, dan akses dibatasi + manajemen peran admin. | `/auth/verify-pending`, `/auth/consent-pending`, `/auth/access-restricted` | ✅ Selesai (Live) | ✅ `permissions`, `role_permissions`, `POST /admin/users/{id}/roles` |
+| GC03-01 | Dashboard Siswa & Navigasi 6 Menu | Tampilan aktif & empty state siswa baru tanpa skor nol palsu, paket aktif, tren progres, katalog paket & voucher, akun. | `/lms`, `/lms/paket`, `/lms/latihan-ai`, `/lms/akun`, `/student/packages` | ✅ Selesai (Live) | ✅ `GET /student/dashboard`, `/student/attempts`, `/student/packages` |
 
 ---
 

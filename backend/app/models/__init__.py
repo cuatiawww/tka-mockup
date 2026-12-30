@@ -9,6 +9,14 @@ from app.models.auth_access import (
     Permission,
     RolePermission,
 )
+from app.models.master_data import (
+    AcademicYear,
+    GradeSubject,
+    MasterDataSource,
+    Region,
+    SchoolImportBatch,
+    SchoolImportRow,
+)
 from app.models.registration import (
     AccountConsent,
     AuditLog,
@@ -49,6 +57,12 @@ __all__ = [
     "RolePermission",
     "MfaCredential",
     "MfaRecoveryCode",
+    "Region",
+    "MasterDataSource",
+    "GradeSubject",
+    "AcademicYear",
+    "SchoolImportBatch",
+    "SchoolImportRow",
     "Subject",
     "Question",
     "ExamPackage",

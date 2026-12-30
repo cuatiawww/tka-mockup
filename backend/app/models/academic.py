@@ -23,6 +23,7 @@ class Subject(Base):
     category: Mapped[str] = mapped_column(String(16), nullable=False, default="wajib")
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     topics: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
 
 class Question(Base):

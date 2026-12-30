@@ -9,17 +9,21 @@ from app.core.config import settings
 from app.core.security import hash_password
 from app.db.session import SessionLocal
 from app.models import (
+    AcademicYear,
     AccountConsent,
     ConsentRecord,
     Grade,
+    GradeSubject,
     GuardianLink,
     GuardianProfile,
     Level,
+    MasterDataSource,
     Permission,
     Role,
     RolePermission,
     School,
     StudentProfile,
+    Subject,
     User,
     UserRole,
     Voucher,
@@ -46,13 +50,16 @@ PERMISSIONS_SEED = [
     ("role:manage", "Mengelola Hak Akses & Role"),
     ("school_request:review", "Meninjau Pengajuan Sekolah"),
     ("audit:read", "Melihat Log Audit Keamanan"),
+    ("master:read", "Melihat Master Data"),
+    ("master:write", "Mengelola Master Data"),
+    ("master:import_apply", "Menyetujui & Menerapkan Impor Master Data"),
 ]
 
 ROLE_PERMISSIONS_MAP: dict[str, list[str]] = {
     "STUDENT": ["student:dashboard", "exam:take"],
     "GUARDIAN": ["guardian:dashboard", "student:dashboard", "exam:take"],
-    "GURU": ["question:read", "question:write", "exam:manage", "student:analytics"],
-    "TEACHER": ["question:read", "question:write", "exam:manage", "student:analytics"],
+    "GURU": ["question:read", "question:write", "exam:manage", "student:analytics", "master:read"],
+    "TEACHER": ["question:read", "question:write", "exam:manage", "student:analytics", "master:read"],
     "ADMIN": [
         "question:read",
         "question:write",
@@ -60,9 +67,53 @@ ROLE_PERMISSIONS_MAP: dict[str, list[str]] = {
         "student:analytics",
         "user:manage",
         "school_request:review",
+        "master:read",
+        "master:write",
     ],
     "SUPER_ADMIN": [code for code, _ in PERMISSIONS_SEED],
 }
+
+MASTER_DATA_SOURCES_SEED = [
+    (
+        "API_SEKOLAH_WANRABBAE",
+        "API Sekolah Indonesia (Mirror Dapodik Publik)",
+        "https://api-sekolah-indonesia.vercel.app",
+        "Endpoint REST publik komunitas (SD/SMP/SMA/SMK) untuk uji & sinkronisasi referensi NPSN ke database lokal.",
+        True,
+    ),
+    (
+        "KEMENDIKDASMEN_IMPORT",
+        "Data Induk Satuan Pendidikan Kemendikdasmen (Impor File)",
+        "https://data.kemendikdasmen.go.id/data-induk/satpen/daftar",
+        "Sumber resmi utama melalui impor CSV/JSON terverifikasi dengan staging & persetujuan Super Admin.",
+        True,
+    ),
+    (
+        "REFERENSI_NPSN",
+        "Referensi NPSN Kemendikdasmen",
+        "https://referensi.data.kemendikdasmen.go.id/satpen/cari",
+        "Rujukan pengecekan manual NPSN saat meninjau permintaan sekolah siswa atau konflik data.",
+        True,
+    ),
+]
+
+SUBJECTS_SEED = [
+    ("matematika-sd", "MTK-SD", "Matematika SD", ["SD"], "wajib", "Numerasi dan pemecahan masalah tingkat Sekolah Dasar.", [("SD", 4), ("SD", 5), ("SD", 6)]),
+    ("bahasa-indonesia-sd", "BIN-SD", "Bahasa Indonesia SD", ["SD"], "wajib", "Literasi membaca dan pemahaman teks tingkat Sekolah Dasar.", [("SD", 4), ("SD", 5), ("SD", 6)]),
+    ("matematika-smp", "MTK-SMP", "Matematika SMP", ["SMP"], "wajib", "Aljabar, geometri, statistika, dan numerasi tingkat SMP.", [("SMP", 7), ("SMP", 8), ("SMP", 9)]),
+    ("bahasa-indonesia-smp", "BIN-SMP", "Bahasa Indonesia SMP", ["SMP"], "wajib", "Literasi teks informasi, sastra, dan penalaran kebahasaan SMP.", [("SMP", 7), ("SMP", 8), ("SMP", 9)]),
+    ("matematika-wajib", "MTK-SMA", "Matematika Wajib", ["SMA_SMK"], "wajib", "Matematika wajib TKA SMA/MA/SMK.", [("SMA", 10), ("SMA", 11), ("SMA", 12)]),
+    ("bahasa-indonesia", "BIN-SMA", "Bahasa Indonesia", ["SMA_SMK"], "wajib", "Literasi membaca dan penalaran bahasa Indonesia SMA/SMK.", [("SMA", 10), ("SMA", 11), ("SMA", 12)]),
+    ("bahasa-inggris", "BIG-SMA", "Bahasa Inggris", ["SMA_SMK"], "wajib", "Pemahaman teks akademik dan komunikasi bahasa Inggris SMA/SMK.", [("SMA", 10), ("SMA", 11), ("SMA", 12)]),
+    ("fisika", "FIS-SMA", "Fisika", ["SMA_SMK"], "pilihan", "Mata pelajaran pilihan rumpun Sains & Teknik.", [("SMA", 11), ("SMA", 12)]),
+    ("ekonomi", "EKO-SMA", "Ekonomi", ["SMA_SMK"], "pilihan", "Mata pelajaran pilihan rumpun Sosial & Bisnis.", [("SMA", 11), ("SMA", 12)]),
+    ("biologi", "BIO-SMA", "Biologi", ["SMA_SMK"], "pilihan", "Mata pelajaran pilihan rumpun Kesehatan & Hayati.", [("SMA", 11), ("SMA", 12)]),
+]
+
+ACADEMIC_YEARS_SEED = [
+    ("2025/2026", date(2025, 7, 1), date(2026, 6, 30), False),
+    ("2026/2027", date(2026, 7, 1), date(2027, 6, 30), True),
+]
 
 LEVELS_SEED = [
     ("SD", "SD / MI", range(1, 7)),
@@ -376,7 +427,68 @@ def seed_initial_data() -> None:
                     )
                 )
 
-        # 5. Starter Vouchers
+        # 5. GC-04 Master Data Sources, Subjects, GradeSubjects & Academic Years
+        for src_code, src_name, src_url, src_note, src_enabled in MASTER_DATA_SOURCES_SEED:
+            if not db.scalar(select(MasterDataSource).where(MasterDataSource.code == src_code)):
+                db.add(
+                    MasterDataSource(
+                        code=src_code,
+                        name=src_name,
+                        base_url=src_url,
+                        license_note=src_note,
+                        enabled=src_enabled,
+                    )
+                )
+
+        for subj_id, subj_code, subj_name, subj_jenjang, subj_cat, subj_desc, grade_pairs in SUBJECTS_SEED:
+            subj = db.get(Subject, subj_id)
+            if not subj:
+                subj = Subject(
+                    id=subj_id,
+                    code=subj_code,
+                    name=subj_name,
+                    jenjang=subj_jenjang,
+                    category=subj_cat,
+                    description=subj_desc,
+                    topics=[],
+                    is_active=True,
+                )
+                db.add(subj)
+                db.flush()
+            for lv_code, gr_no in grade_pairs:
+                gr_obj = grade_map.get((lv_code, gr_no))
+                if gr_obj:
+                    exists_gs = db.scalar(
+                        select(GradeSubject).where(
+                            GradeSubject.grade_id == gr_obj.id,
+                            GradeSubject.subject_id == subj.id,
+                        )
+                    )
+                    if not exists_gs:
+                        db.add(
+                            GradeSubject(
+                                grade_id=gr_obj.id,
+                                subject_id=subj.id,
+                                is_active=True,
+                            )
+                        )
+
+        has_default_ay = db.scalar(
+            select(AcademicYear).where(AcademicYear.is_default.is_(True))
+        )
+        for ay_label, ay_start, ay_end, ay_default in ACADEMIC_YEARS_SEED:
+            if not db.scalar(select(AcademicYear).where(AcademicYear.label == ay_label)):
+                db.add(
+                    AcademicYear(
+                        label=ay_label,
+                        starts_on=ay_start,
+                        ends_on=ay_end,
+                        is_default=ay_default and not has_default_ay,
+                        is_active=True,
+                    )
+                )
+
+        # 6. Starter Vouchers
         for code, vtype, disc, max_uses in [
             ("PILOTGARUDA", "gratis", 100, 500),
             ("SEKOLAH12K", "sekolah", 50, 1000),
