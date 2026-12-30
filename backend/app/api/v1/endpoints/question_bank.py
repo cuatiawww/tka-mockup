@@ -164,7 +164,7 @@ class ReviewDecisionIn(BaseModel):
 
 
 class ArchiveIn(BaseModel):
-    reason: str = Field(min_length=3, max_length=500)
+    reason: str = Field(default="Diarsipkan oleh pengelola Bank Soal", min_length=3, max_length=500)
 
 
 class QuestionImportIn(BaseModel):
@@ -743,10 +743,10 @@ def admin_update_question_version(
     ver = db.get(QuestionVersion, version_id)
     if not ver:
         raise HTTPException(status_code=404, detail="Versi soal tidak ditemukan.")
-    if ver.status != "DRAFT":
+    if ver.status not in {"DRAFT", "REVISION_REQUIRED"}:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Hanya soal berstatus Draft yang dapat disunting langsung. Buat versi baru untuk merevisi soal ini.",
+            detail="Hanya soal berstatus Draft atau Perlu Revisi yang dapat disunting langsung. Buat versi baru untuk merevisi soal ini.",
         )
     if payload.revision_no is not None and payload.revision_no != ver.revision_no:
         raise HTTPException(
@@ -786,6 +786,7 @@ def admin_update_question_version(
     ver.source_ref = payload.source_ref.strip() if payload.source_ref else None
     ver.rights_note = payload.rights_note.strip() if payload.rights_note else None
     ver.tags = [t.strip() for t in payload.tags if t.strip()][:10]
+    ver.status = "DRAFT"
     ver.revision_no += 1
 
     opts, qkey = _save_options_and_key(db, ver, payload.options)
@@ -832,8 +833,8 @@ def admin_submit_question_version(
     ver = db.get(QuestionVersion, version_id)
     if not ver:
         raise HTTPException(status_code=404, detail="Versi soal tidak ditemukan.")
-    if ver.status != "DRAFT":
-        raise HTTPException(status_code=409, detail="Hanya soal Draft yang dapat diajukan review.")
+    if ver.status not in {"DRAFT", "REVISION_REQUIRED"}:
+        raise HTTPException(status_code=409, detail="Hanya soal Draft atau Perlu Revisi yang dapat diajukan review.")
 
     opts = list(
         db.scalars(

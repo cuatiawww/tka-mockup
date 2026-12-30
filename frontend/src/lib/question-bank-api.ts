@@ -435,6 +435,179 @@ export function stripHtmlToText(html: string | null | undefined): string {
 }
 
 // =========================================================================
+// Backend <-> Frontend Contract Adapters
+// =========================================================================
+
+function fromBackendType(raw: string): QBQuestionType {
+  if (raw === 'MULTIPLE_CHOICE' || raw === 'MCQ_MULTI') return 'MCQ_MULTI';
+  if (raw === 'TRUE_FALSE_GROUP') return 'TRUE_FALSE_GROUP';
+  return 'MCQ_SINGLE';
+}
+
+function toBackendType(t: QBQuestionType): 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE_GROUP' {
+  if (t === 'MCQ_MULTI') return 'MULTIPLE_CHOICE';
+  if (t === 'TRUE_FALSE_GROUP') return 'TRUE_FALSE_GROUP';
+  return 'SINGLE_CHOICE';
+}
+
+function fromBackendSourceType(raw: string): QBSourceType {
+  if (raw === 'LICENSED') return 'LICENSED';
+  if (raw === 'PUBLIC_DOMAIN' || raw === 'ADAPTED') return 'ADAPTED';
+  return 'ORIGINAL';
+}
+
+function toBackendSourceType(s: QBSourceType): 'ORIGINAL' | 'LICENSED' | 'PUBLIC_DOMAIN' {
+  if (s === 'LICENSED') return 'LICENSED';
+  if (s === 'ADAPTED') return 'PUBLIC_DOMAIN';
+  return 'ORIGINAL';
+}
+
+function adaptBackendDetail(raw: Record<string, unknown>): QBDetailDTO {
+  const stemText = String(raw.stem_text || '');
+  const rawOptions = Array.isArray(raw.options) ? (raw.options as Array<Record<string, unknown>>) : [];
+  const rawReviews = Array.isArray(raw.reviews) ? (raw.reviews as Array<Record<string, unknown>>) : [];
+  const rawVersions = Array.isArray(raw.versions)
+    ? (raw.versions as Array<Record<string, unknown>>)
+    : undefined;
+
+  return {
+    id: String(raw.question_id || raw.id || ''),
+    question_code: String(raw.code || raw.question_code || ''),
+    current_published_version_id: raw.status === 'PUBLISHED' ? String(raw.version_id || '') : null,
+    version_id: String(raw.version_id || ''),
+    version_no: Number(raw.version_no || 1),
+    status: (String(raw.status || 'DRAFT') as QBStatus),
+    level_id: String(raw.level_id || ''),
+    level_code: String(raw.level_code || ''),
+    level_name: String(raw.level_name || ''),
+    grade_id: String(raw.grade_id || ''),
+    grade_name: String(raw.grade_name || ''),
+    subject_id: String(raw.subject_id || ''),
+    subject_code: String(raw.subject_code || ''),
+    subject_name: String(raw.subject_name || ''),
+    competency_id: String(raw.competency_id || ''),
+    competency_name: String(raw.competency_name || ''),
+    topic_id: raw.topic_id ? String(raw.topic_id) : null,
+    topic_name: raw.topic_name ? String(raw.topic_name) : null,
+    question_type: fromBackendType(String(raw.question_type || 'SINGLE_CHOICE')),
+    difficulty: (String(raw.difficulty || 'MEDIUM') as QBDifficulty),
+    estimated_seconds: Number(raw.estimated_seconds || 90),
+    stimulus_html: raw.stimulus_html ? String(raw.stimulus_html) : null,
+    stem_html: String(raw.stem_html || ''),
+    stem_text: stemText,
+    stem_image_url: raw.image_url ? String(raw.image_url) : null,
+    stem_image_alt: raw.image_alt ? String(raw.image_alt) : null,
+    explanation_html: String(raw.explanation_html || ''),
+    source_type: fromBackendSourceType(String(raw.source_type || 'ORIGINAL')),
+    source_note: raw.source_ref ? String(raw.source_ref) : null,
+    tags: Array.isArray(raw.tags) ? (raw.tags as string[]) : [],
+    author_id: String(raw.author_id || ''),
+    author_name: raw.author_name ? String(raw.author_name) : null,
+    submitted_at: raw.submitted_at ? String(raw.submitted_at) : null,
+    approved_at: raw.approved_at ? String(raw.approved_at) : null,
+    published_at: raw.published_at ? String(raw.published_at) : null,
+    created_at: String(raw.created_at || new Date().toISOString()),
+    updated_at: String(raw.updated_at || new Date().toISOString()),
+    options: rawOptions.map((o) => ({
+      id: o.id ? String(o.id) : undefined,
+      position: Number(o.position || 1),
+      label: String(o.label || ''),
+      content_html: String(o.content_html || ''),
+      content_text: o.content_text ? String(o.content_text) : undefined,
+      image_url: o.image_url ? String(o.image_url) : null,
+      is_correct: Boolean(o.is_correct),
+    })),
+    reviews: rawReviews.map((r) => ({
+      id: String(r.id || ''),
+      reviewer_id: String(r.reviewer_id || ''),
+      reviewer_name: r.reviewer_name ? String(r.reviewer_name) : null,
+      decision: (String(r.decision || 'APPROVE') as 'APPROVE' | 'REQUEST_CHANGES'),
+      notes: r.note ? String(r.note) : r.notes ? String(r.notes) : null,
+      created_at: String(r.created_at || new Date().toISOString()),
+    })),
+    versions: rawVersions?.map((v) => ({
+      id: String(v.version_id || v.id || ''),
+      version_no: Number(v.version_no || 1),
+      status: (String(v.status || 'DRAFT') as QBStatus),
+      author_name: v.author_name ? String(v.author_name) : null,
+      updated_at: String(v.updated_at || new Date().toISOString()),
+      published_at: v.published_at ? String(v.published_at) : null,
+    })),
+  };
+}
+
+function toBackendSaveBody(payload: QBUpsertPayload): Record<string, unknown> {
+  return {
+    level_id: payload.level_id,
+    grade_id: payload.grade_id,
+    subject_id: payload.subject_id,
+    competency_id: payload.competency_id,
+    topic_id: payload.topic_id || null,
+    question_type: toBackendType(payload.question_type),
+    difficulty: payload.difficulty,
+    stimulus_html: payload.stimulus_html || null,
+    stem_html: payload.stem_html,
+    explanation_html: payload.explanation_html,
+    points: 1.0,
+    image_url: payload.stem_image_url || null,
+    image_alt: payload.stem_image_alt || null,
+    source_type: toBackendSourceType(payload.source_type),
+    source_ref: payload.source_note || null,
+    rights_note: payload.source_note || null,
+    tags: payload.tags,
+    options: payload.options,
+    submit_for_review: Boolean(payload.submit_for_review),
+  };
+}
+
+function adaptBackendBatch(raw: Record<string, unknown>): QBImportBatchDTO {
+  const sum = (raw.summary || {}) as Record<string, unknown>;
+  const rawRows = Array.isArray(raw.rows) ? (raw.rows as Array<Record<string, unknown>>) : undefined;
+  return {
+    id: String(raw.id || ''),
+    filename: String(raw.filename || 'impor-soal.csv'),
+    status: (String(raw.status || 'VALIDATED') as QBImportBatchDTO['status']),
+    total_rows: Number(sum.total ?? raw.total_rows ?? 0),
+    valid_rows: Number(sum.valid ?? raw.valid_rows ?? 0),
+    invalid_rows: Number(sum.invalid ?? raw.invalid_rows ?? 0),
+    duplicate_rows: Number(sum.duplicate ?? raw.duplicate_rows ?? 0),
+    applied_rows: Number(sum.applied_drafts ?? raw.applied_rows ?? 0),
+    created_at: String(raw.created_at || new Date().toISOString()),
+    applied_at: raw.status === 'APPLIED' ? String(raw.created_at || new Date().toISOString()) : null,
+    rows: rawRows?.map((r) => {
+      const errs = Array.isArray(r.errors) ? (r.errors as string[]) : [];
+      const rd = (r.raw_data || {}) as Record<string, unknown>;
+      const nd = (r.normalized_data || {}) as Record<string, unknown>;
+      const isDup = Boolean(nd.is_duplicate_content);
+      const status: QBImportRowDTO['status'] = r.question_version_id
+        ? 'APPLIED'
+        : errs.length > 0
+        ? 'INVALID'
+        : isDup
+        ? 'DUPLICATE'
+        : 'VALID';
+      return {
+        id: String(r.id || ''),
+        row_number: Number(r.row_no || 1),
+        status,
+        error_message:
+          errs.length > 0
+            ? errs.join('; ')
+            : isDup
+            ? 'Konten soal mirip dengan soal yang sudah ada di Bank Soal'
+            : null,
+        raw_payload: {
+          ...rd,
+          question_code: rd.external_ref || rd.question_code || 'Otomatis',
+          stem_html: rd.stem || rd.stem_html || '',
+        },
+        created_question_id: r.question_version_id ? String(r.question_version_id) : null,
+      };
+    }),
+  };
+}
+
+// =========================================================================
 // API Calls
 // =========================================================================
 
@@ -453,7 +626,7 @@ export async function apiQBListQuestions(params?: {
   q?: string;
   page?: number;
   page_size?: number;
-}) {
+}): Promise<QBApiResult<QBListResponse>> {
   const sp = new URLSearchParams();
   if (params?.status && params.status !== 'ALL') sp.set('status', params.status);
   if (params?.level_id && params.level_id !== 'ALL') sp.set('level_id', params.level_id);
@@ -463,90 +636,189 @@ export async function apiQBListQuestions(params?: {
     sp.set('competency_id', params.competency_id);
   if (params?.difficulty && params.difficulty !== 'ALL') sp.set('difficulty', params.difficulty);
   if (params?.question_type && params.question_type !== 'ALL')
-    sp.set('question_type', params.question_type);
-  if (params?.q) sp.set('q', params.q);
+    sp.set('question_type', toBackendType(params.question_type as QBQuestionType));
+  if (params?.q) sp.set('query', params.q);
   if (params?.page) sp.set('page', String(params.page));
-  if (params?.page_size) sp.set('page_size', String(params.page_size));
+  if (params?.page_size) sp.set('limit', String(params.page_size));
   const qs = sp.toString();
-  return callQBApi<QBListResponse>(`/admin/questions${qs ? `?${qs}` : ''}`);
+  const res = await callQBApi<Record<string, unknown>>(`/admin/questions${qs ? `?${qs}` : ''}`);
+  if (!res.ok) return res;
+
+  const rawItems = Array.isArray(res.data.items)
+    ? (res.data.items as Array<Record<string, unknown>>).map((r) => toListItem(adaptBackendDetail(r)))
+    : [];
+  const summary = (res.data.summary || {}) as Record<string, number>;
+  const revCount = rawItems.filter((i) => i.status === 'REVISION_REQUIRED').length;
+  return {
+    ok: true,
+    data: {
+      items: rawItems,
+      total: Number(res.data.total || 0),
+      page: Number(res.data.page || 1),
+      page_size: Number(res.data.limit || 15),
+      counts: {
+        DRAFT: Number(summary.draft || 0),
+        IN_REVIEW: Number(summary.in_review || 0),
+        REVISION_REQUIRED: revCount,
+        APPROVED: Number(summary.approved || 0),
+        PUBLISHED: Number(summary.published || 0),
+        ARCHIVED: Number(summary.archived || 0),
+        ALL: Number(summary.total || 0),
+      },
+    },
+  };
 }
 
-export async function apiQBGetQuestion(questionId: string, versionId?: string) {
+export async function apiQBGetQuestion(
+  questionId: string,
+  versionId?: string
+): Promise<QBApiResult<QBDetailDTO>> {
   const qs = versionId ? `?version_id=${encodeURIComponent(versionId)}` : '';
-  return callQBApi<QBDetailDTO>(`/admin/questions/${encodeURIComponent(questionId)}${qs}`);
+  const res = await callQBApi<Record<string, unknown>>(
+    `/admin/questions/${encodeURIComponent(questionId)}${qs}`
+  );
+  if (!res.ok) return res;
+  return { ok: true, data: adaptBackendDetail(res.data) };
 }
 
-export async function apiQBCreateQuestion(payload: QBUpsertPayload) {
-  return callQBApi<QBDetailDTO>('/admin/questions', { method: 'POST', body: payload });
-}
-
-export async function apiQBUpdateVersion(versionId: string, payload: QBUpsertPayload) {
-  return callQBApi<QBDetailDTO>(`/admin/question-versions/${encodeURIComponent(versionId)}`, {
-    method: 'PATCH',
-    body: payload,
+export async function apiQBCreateQuestion(
+  payload: QBUpsertPayload
+): Promise<QBApiResult<QBDetailDTO>> {
+  const res = await callQBApi<Record<string, unknown>>('/admin/questions', {
+    method: 'POST',
+    body: toBackendSaveBody(payload),
   });
+  if (!res.ok) return res;
+  return { ok: true, data: adaptBackendDetail(res.data) };
 }
 
-export async function apiQBSubmitVersion(versionId: string) {
-  return callQBApi<QBDetailDTO>(
+export async function apiQBUpdateVersion(
+  versionId: string,
+  payload: QBUpsertPayload
+): Promise<QBApiResult<QBDetailDTO>> {
+  const res = await callQBApi<Record<string, unknown>>(
+    `/admin/question-versions/${encodeURIComponent(versionId)}`,
+    {
+      method: 'PATCH',
+      body: toBackendSaveBody(payload),
+    }
+  );
+  if (!res.ok) return res;
+  return { ok: true, data: adaptBackendDetail(res.data) };
+}
+
+export async function apiQBSubmitVersion(versionId: string): Promise<QBApiResult<QBDetailDTO>> {
+  const res = await callQBApi<Record<string, unknown>>(
     `/admin/question-versions/${encodeURIComponent(versionId)}/submit`,
     { method: 'POST' }
   );
+  if (!res.ok) return res;
+  return { ok: true, data: adaptBackendDetail(res.data) };
 }
 
 export async function apiQBReviewVersion(
   versionId: string,
   decision: 'APPROVE' | 'REQUEST_CHANGES',
   notes?: string
-) {
-  return callQBApi<QBDetailDTO>(
+): Promise<QBApiResult<QBDetailDTO>> {
+  const res = await callQBApi<Record<string, unknown>>(
     `/admin/question-versions/${encodeURIComponent(versionId)}/review`,
-    { method: 'POST', body: { decision, notes: notes ?? null } }
+    { method: 'POST', body: { decision, note: notes ?? null } }
   );
+  if (!res.ok) return res;
+  return { ok: true, data: adaptBackendDetail(res.data) };
 }
 
-export async function apiQBPublishVersion(versionId: string) {
-  return callQBApi<QBDetailDTO>(
+export async function apiQBPublishVersion(versionId: string): Promise<QBApiResult<QBDetailDTO>> {
+  const res = await callQBApi<Record<string, unknown>>(
     `/admin/question-versions/${encodeURIComponent(versionId)}/publish`,
     { method: 'POST' }
   );
+  if (!res.ok) return res;
+  return { ok: true, data: adaptBackendDetail(res.data) };
 }
 
-export async function apiQBArchiveVersion(versionId: string) {
-  return callQBApi<QBDetailDTO>(
+export async function apiQBArchiveVersion(
+  versionId: string,
+  reason = 'Diarsipkan oleh admin Bank Soal'
+): Promise<QBApiResult<QBDetailDTO>> {
+  const res = await callQBApi<Record<string, unknown>>(
     `/admin/question-versions/${encodeURIComponent(versionId)}/archive`,
-    { method: 'POST' }
+    { method: 'POST', body: { reason } }
   );
+  if (!res.ok) return res;
+  return { ok: true, data: adaptBackendDetail(res.data) };
 }
 
-export async function apiQBCreateNewVersion(questionId: string) {
-  return callQBApi<QBDetailDTO>(
+export async function apiQBCreateNewVersion(questionId: string): Promise<QBApiResult<QBDetailDTO>> {
+  const res = await callQBApi<Record<string, unknown>>(
     `/admin/questions/${encodeURIComponent(questionId)}/new-version`,
     { method: 'POST' }
   );
+  if (!res.ok) return res;
+  return { ok: true, data: adaptBackendDetail(res.data) };
 }
 
-export async function apiQBListImportBatches() {
-  return callQBApi<QBImportBatchDTO[]>('/admin/question-imports');
+export async function apiQBListImportBatches(): Promise<QBApiResult<QBImportBatchDTO[]>> {
+  const res = await callQBApi<Array<Record<string, unknown>>>('/admin/question-imports');
+  if (!res.ok) return res;
+  return { ok: true, data: res.data.map(adaptBackendBatch) };
 }
 
-export async function apiQBCreateImportBatch(filename: string, rows: QBImportRowInput[]) {
-  return callQBApi<QBImportBatchDTO>('/admin/question-imports', {
+export async function apiQBCreateImportBatch(
+  filename: string,
+  rows: QBImportRowInput[]
+): Promise<QBApiResult<QBImportBatchDTO>> {
+  const backendRows = rows.map((r) => ({
+    external_ref: r.question_code || `ROW-${r.row_number}`,
+    level_code: r.level_code,
+    grade_no: r.grade_no,
+    subject_code: r.subject_code,
+    competency_code: r.competency_code,
+    difficulty: r.difficulty || 'MEDIUM',
+    type:
+      r.question_type === 'MCQ_MULTI' || r.question_type === 'MULTIPLE_CHOICE'
+        ? 'MULTIPLE_CHOICE'
+        : 'SINGLE_CHOICE',
+    stem: r.stem_html,
+    option_a: r.option_a,
+    option_b: r.option_b,
+    option_c: r.option_c || '',
+    option_d: r.option_d || '',
+    option_e: r.option_e || '',
+    correct_options: r.correct_labels,
+    points: 1,
+    explanation: r.explanation_html,
+    source_type: r.source_type || 'ORIGINAL',
+    source_ref: r.source_note || '',
+    tags: r.tags || '',
+  }));
+  const res = await callQBApi<Record<string, unknown>>('/admin/question-imports', {
     method: 'POST',
-    body: { filename, rows },
+    body: { filename, rows: backendRows },
     timeoutMs: 25000,
   });
+  if (!res.ok) return res;
+  return { ok: true, data: adaptBackendBatch(res.data) };
 }
 
-export async function apiQBGetImportBatch(batchId: string) {
-  return callQBApi<QBImportBatchDTO>(`/admin/question-imports/${encodeURIComponent(batchId)}`);
+export async function apiQBGetImportBatch(batchId: string): Promise<QBApiResult<QBImportBatchDTO>> {
+  const res = await callQBApi<Record<string, unknown>>(
+    `/admin/question-imports/${encodeURIComponent(batchId)}`
+  );
+  if (!res.ok) return res;
+  return { ok: true, data: adaptBackendBatch(res.data) };
 }
 
-export async function apiQBApplyImportBatch(batchId: string) {
-  return callQBApi<QBImportBatchDTO>(
+export async function apiQBApplyImportBatch(
+  batchId: string
+): Promise<QBApiResult<QBImportBatchDTO>> {
+  const res = await callQBApi<Record<string, unknown>>(
     `/admin/question-imports/${encodeURIComponent(batchId)}/apply`,
     { method: 'POST', timeoutMs: 25000 }
   );
+  if (!res.ok) return res;
+  return { ok: true, data: adaptBackendBatch(res.data) };
 }
 
 export function getQBTemplateDownloadUrl(): string {

@@ -810,9 +810,21 @@ def seed_initial_data() -> None:
             def _plain(val: str | None) -> str:
                 return _re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", " ", val or "")).strip()
 
+            type_map = {
+                "MCQ_SINGLE": "SINGLE_CHOICE",
+                "MCQ_MULTI": "MULTIPLE_CHOICE",
+                "TRUE_FALSE_GROUP": "TRUE_FALSE_GROUP",
+            }
+            src_map = {
+                "ORIGINAL": "ORIGINAL",
+                "ADAPTED": "LICENSED",
+                "LICENSED": "LICENSED",
+                "PUBLIC_DOMAIN": "PUBLIC_DOMAIN",
+            }
+
             for item in GC05_STARTER_QUESTIONS:
                 existing_q = db.scalar(
-                    select(QuestionBankItem).where(QuestionBankItem.question_code == item["code"])
+                    select(QuestionBankItem).where(QuestionBankItem.code == item["code"])
                 )
                 if existing_q:
                     continue
@@ -824,35 +836,35 @@ def seed_initial_data() -> None:
                     continue
 
                 qb = QuestionBankItem(
-                    question_code=item["code"],
+                    code=item["code"],
                     created_by=guru_user.id,
                 )
                 db.add(qb)
                 db.flush()
 
                 status = item["status"]
+                qtype = type_map.get(item["question_type"], "SINGLE_CHOICE")
                 ver = QuestionVersion(
                     question_id=qb.id,
                     version_no=1,
+                    revision_no=1,
                     status=status,
                     level_id=lv_obj.id,
                     grade_id=gr_obj.id,
                     subject_id=item["subject_id"],
                     competency_id=comp_obj.id,
                     topic_id=top_obj.id if top_obj else None,
-                    question_type=item["question_type"],
+                    question_type=qtype,
                     difficulty=item["difficulty"],
-                    estimated_seconds=item["estimated_seconds"],
                     stimulus_html=item["stimulus_html"],
                     stem_html=item["stem_html"],
                     stem_text=_plain(item["stem_html"]),
                     explanation_html=item["explanation_html"],
-                    source_type=item["source_type"],
-                    source_note=item["source_note"],
+                    source_type=src_map.get(item["source_type"], "ORIGINAL"),
+                    source_ref=item["source_note"],
                     tags=item["tags"],
                     author_id=guru_user.id,
                     submitted_at=now if status in {"IN_REVIEW", "REVISION_REQUIRED", "APPROVED", "PUBLISHED"} else None,
-                    approved_at=now if status in {"APPROVED", "PUBLISHED"} else None,
                     published_at=now if status == "PUBLISHED" else None,
                 )
                 db.add(ver)
@@ -870,7 +882,7 @@ def seed_initial_data() -> None:
                     )
                     db.add(opt)
                     db.flush()
-                    if item["question_type"] == "TRUE_FALSE_GROUP":
+                    if qtype == "TRUE_FALSE_GROUP":
                         tf_map[str(opt.id)] = bool(is_corr)
                     elif is_corr:
                         correct_ids.append(str(opt.id))
@@ -881,20 +893,19 @@ def seed_initial_data() -> None:
                         scoring_mode="EXACT_MATCH",
                         answer_spec=(
                             {"statement_truth": tf_map}
-                            if item["question_type"] == "TRUE_FALSE_GROUP"
+                            if qtype == "TRUE_FALSE_GROUP"
                             else {"correct_option_ids": correct_ids}
                         ),
                     )
                 )
 
                 if status == "PUBLISHED":
-                    qb.current_published_version_id = ver.id
                     db.add(
                         QuestionReview(
                             question_version_id=ver.id,
                             reviewer_id=admin_user.id,
                             decision="APPROVE",
-                            notes="Soal memenuhi standar numerasi dan kejelasan bahasa.",
+                            note="Soal memenuhi standar numerasi dan kejelasan bahasa.",
                         )
                     )
                 elif status == "APPROVED":
@@ -903,7 +914,7 @@ def seed_initial_data() -> None:
                             question_version_id=ver.id,
                             reviewer_id=admin_user.id,
                             decision="APPROVE",
-                            notes="Pembahasan sudah akurat, siap dipublikasikan.",
+                            note="Pembahasan sudah akurat, siap dipublikasikan.",
                         )
                     )
                 elif status == "REVISION_REQUIRED":
@@ -912,7 +923,7 @@ def seed_initial_data() -> None:
                             question_version_id=ver.id,
                             reviewer_id=admin_user.id,
                             decision="REQUEST_CHANGES",
-                            notes="Mohon tambahkan ilustrasi gambar segitiga siku-siku beserta keterangan panjang sisi agar lebih ramah siswa.",
+                            note="Mohon tambahkan ilustrasi gambar segitiga siku-siku beserta keterangan panjang sisi agar lebih ramah siswa.",
                         )
                     )
                 created_qb += 1
