@@ -1,0 +1,9 @@
+{
+  "virtual_machine_id": 2314514,
+  "ipv4": "201.58.252.124",
+  "domain": "srv2314514.hstgr.cloud",
+  "staging_domain": "staging.garudacerdas.id",
+  "deploy": "ssh",
+  "project_name": "garuda-cerdas",
+  "app_dir": "/opt/projects/garuda-cerdas"
+}

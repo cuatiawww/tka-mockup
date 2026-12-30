@@ -49,7 +49,6 @@ function CBTExamSession({ exam, questions, currentUser, subjectMap }: CBTExamSes
   const [showNavModal, setShowNavModal] = useState(false);
   const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
   const [analyzingStep, setAnalyzingStep] = useState<number>(0);
-  const [demoFillNotice, setDemoFillNotice] = useState<string | null>(null);
   const submittedRef = useRef(false);
 
   const currentQuestion = questions[currentIndex] ?? null;
@@ -83,51 +82,6 @@ function CBTExamSession({ exam, questions, currentUser, subjectMap }: CBTExamSes
     },
     [exam, recordAttempt, router, startedAt]
   );
-
-  const handleQuickDemoFill = () => {
-    const simulated: Record<string, UserAnswer> = {};
-    questions.forEach((q, idx) => {
-      const shouldBeCorrect = exam.isAdaptive ? idx !== questions.length - 1 : idx % 2 === 0;
-      const timeSec = shouldBeCorrect ? 42 + (idx % 3) * 12 : 115 + (idx % 3) * 20;
-
-      if (q.format === 'pg' && q.options && q.options.length > 0) {
-        const wrongOpt = q.options.find((o) => o.key !== q.correctKey)?.key ?? q.options[0].key;
-        simulated[q.id] = {
-          questionId: q.id,
-          selectedKey: shouldBeCorrect ? q.correctKey : wrongOpt,
-          flagged: !shouldBeCorrect && idx % 3 === 1,
-          timeSpentSeconds: timeSec,
-        };
-      } else if (q.format === 'pgk_mcma' && q.options && q.options.length > 0) {
-        const wrongOpt = q.options.find((o) => !(q.correctKeys ?? []).includes(o.key))?.key;
-        simulated[q.id] = {
-          questionId: q.id,
-          selectedKeys: shouldBeCorrect
-            ? [...(q.correctKeys ?? [])]
-            : wrongOpt
-            ? [wrongOpt]
-            : [q.options[0].key],
-          flagged: !shouldBeCorrect,
-          timeSpentSeconds: timeSec,
-        };
-      } else if (q.format === 'pgk_kategori' && q.statements) {
-        const map: Record<string, boolean> = {};
-        q.statements.forEach((st, sIdx) => {
-          map[st.id] = shouldBeCorrect ? st.isTrue : sIdx === 0 ? st.isTrue : !st.isTrue;
-        });
-        simulated[q.id] = {
-          questionId: q.id,
-          categoryAnswers: map,
-          flagged: !shouldBeCorrect,
-          timeSpentSeconds: timeSec,
-        };
-      }
-    });
-
-    setAnswers(simulated);
-    setDemoFillNotice('Jawaban simulasi demo terisi. Klik Selesai untuk melihat hasil & analisis AI.');
-    setTimeout(() => setDemoFillNotice(null), 4000);
-  };
 
   useEffect(() => {
     if (!currentQuestion) return;
@@ -286,15 +240,6 @@ function CBTExamSession({ exam, questions, currentUser, subjectMap }: CBTExamSes
 
             <button
               type="button"
-              onClick={handleQuickDemoFill}
-              title="Isi cepat untuk demo"
-              className="hidden sm:inline-flex min-h-[40px] items-center px-3 py-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#B91C1C] text-[11px] font-bold text-[#475569] cursor-pointer"
-            >
-              Demo Isi
-            </button>
-
-            <button
-              type="button"
               onClick={() => setShowSubmitModal(true)}
               className="tka-btn min-h-[40px] px-4 py-1.5 rounded-full bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-bold cursor-pointer"
             >
@@ -311,15 +256,6 @@ function CBTExamSession({ exam, questions, currentUser, subjectMap }: CBTExamSes
           />
         </div>
       </header>
-
-      {demoFillNotice && (
-        <div
-          role="status"
-          className="tka-enter bg-[#ECFDF5] border-b border-[#A7F3D0] text-[#0F766E] text-xs font-bold px-4 py-2 text-center"
-        >
-          {demoFillNotice}
-        </div>
-      )}
 
       {/* Centered Single-Page Distraction-Free Question Area */}
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">

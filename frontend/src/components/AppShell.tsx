@@ -14,7 +14,6 @@ import {
   IconPanelLeft,
   IconPanelRight,
   IconPlus,
-  IconRefresh,
   IconTarget,
   IconUsers,
 } from '@/components/Icons';
@@ -111,8 +110,7 @@ export function BrandMark({ size = 'md' }: { size?: 'sm' | 'md' }) {
 }
 
 export function AppShell({ allowedRoles, children }: AppShellProps) {
-  const { ready, currentUser, store, loginAsDemoUser, logout, resetDemoData, getStudentProfile } =
-    useTKA();
+  const { ready, currentUser, store, logout, getStudentProfile } = useTKA();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -122,7 +120,6 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
   const [activityOpen, setActivityOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [panelQuery, setPanelQuery] = useState('');
-  const [resetNotice, setResetNotice] = useState(false);
 
   useEffect(() => {
     if (!ready) return;
@@ -189,25 +186,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
   const isMurid = currentUser.role === 'murid';
   const myAttemptsCount = store.attempts.filter((a) => a.userId === currentUser.id).length;
   const publishedCount = store.exams.filter((e) => e.status === 'published' && !e.isAdaptive).length;
-  const demoUsers = store.users.filter((u) => u.isDemoSeed && u.active);
   const cleanName = currentUser.name.replace(/\(.*?\)/g, '').trim();
-
-  const handleDemoSwitch = (userId: string) => {
-    const nextUser = loginAsDemoUser(userId);
-    setAccountMenuOpen(false);
-    setMobileLeftOpen(false);
-    if (nextUser) {
-      router.push(nextUser.role === 'murid' ? '/lms' : '/cms');
-    }
-  };
-
-  const handleReset = () => {
-    resetDemoData();
-    setResetNotice(true);
-    setAccountMenuOpen(false);
-    setMobileLeftOpen(false);
-    setTimeout(() => setResetNotice(false), 3000);
-  };
 
   const handleLogout = () => {
     logout();
@@ -306,55 +285,20 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                   />
                   <div
                     role="menu"
-                    className="tka-modal-panel absolute right-0 top-full mt-2 w-64 bg-white border border-[#E2E8F0] rounded-2xl shadow-xl p-2.5 z-50 space-y-2"
+                    className="tka-modal-panel absolute right-0 top-full mt-2 w-60 bg-white border border-[#E2E8F0] rounded-2xl shadow-xl p-3 z-50 space-y-2.5"
                   >
-                    <div className="px-2.5 py-1.5 border-b border-[#F1F5F9]">
+                    <div className="px-2 py-1 border-b border-[#F1F5F9]">
                       <p className="text-xs font-extrabold text-[#0F172A] truncate">{cleanName}</p>
                       <p className="text-[11px] text-[#64748B] truncate">{currentUser.email}</p>
                     </div>
-                    <div className="space-y-1">
-                      <p className="px-2 text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">
-                        Ganti Peran Demo
-                      </p>
-                      {demoUsers.map((u) => {
-                        const isCur = u.id === currentUser.id;
-                        return (
-                          <button
-                            key={u.id}
-                            type="button"
-                            onClick={() => handleDemoSwitch(u.id)}
-                            className={`w-full text-left px-2.5 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
-                              isCur ? 'bg-[#B91C1C] text-white' : 'hover:bg-[#FEF2F2] text-[#0F172A]'
-                            }`}
-                          >
-                            <div className="font-bold truncate">
-                              {u.name.replace(/\(.*?\)/g, '').trim()}
-                            </div>
-                            <div className={`text-[11px] ${isCur ? 'text-[#FEE2E2]' : 'text-[#64748B]'}`}>
-                              {labelRole(u.role)}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <div className="pt-2 border-t border-[#F1F5F9] flex gap-1.5">
-                      <button
-                        type="button"
-                        onClick={handleReset}
-                        className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-[11px] font-bold text-[#B45309] bg-[#FFFBEB] cursor-pointer"
-                      >
-                        <IconRefresh className="w-3.5 h-3.5" />
-                        <span>Reset</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-[11px] font-bold text-[#0F172A] bg-[#F1F5F9] cursor-pointer"
-                      >
-                        <IconLogout className="w-3.5 h-3.5" />
-                        <span>Keluar</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#B91C1C] bg-[#FEF2F2] hover:bg-[#FEE2E2] cursor-pointer"
+                    >
+                      <IconLogout className="w-3.5 h-3.5" />
+                      <span>Keluar</span>
+                    </button>
                   </div>
                 </>
               )}
@@ -493,49 +437,20 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                 />
                 <div
                   role="menu"
-                  className="tka-modal-panel absolute bottom-full left-0 mb-2 w-60 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl p-2.5 z-50 space-y-1.5"
+                  className="tka-modal-panel absolute bottom-full left-0 mb-2 w-60 bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl p-3 z-50 space-y-2.5"
                 >
-                  <p className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">
-                    Ganti Peran Demo
-                  </p>
-                  {demoUsers.map((u) => {
-                    const isCur = u.id === currentUser.id;
-                    return (
-                      <button
-                        key={u.id}
-                        type="button"
-                        onClick={() => handleDemoSwitch(u.id)}
-                        className={`w-full text-left px-2.5 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
-                          isCur ? 'bg-[#B91C1C] text-white' : 'hover:bg-[#FEF2F2] text-[#0F172A]'
-                        }`}
-                      >
-                        <div className="font-bold truncate">
-                          {u.name.replace(/\(.*?\)/g, '').trim()}
-                        </div>
-                        <div className={`text-[11px] ${isCur ? 'text-[#FEE2E2]' : 'text-[#64748B]'}`}>
-                          {labelRole(u.role)}
-                        </div>
-                      </button>
-                    );
-                  })}
-                  <div className="pt-1.5 border-t border-[#F1F5F9] flex gap-1.5">
-                    <button
-                      type="button"
-                      onClick={handleReset}
-                      className="flex-1 min-h-[36px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-xl text-[11px] font-bold text-[#B45309] bg-[#FFFBEB] hover:bg-[#FEF3C7] cursor-pointer"
-                    >
-                      <IconRefresh className="w-3.5 h-3.5" />
-                      <span>Reset</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="flex-1 min-h-[36px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-xl text-[11px] font-bold text-[#0F172A] bg-[#F1F5F9] hover:bg-[#E2E8F0] cursor-pointer"
-                    >
-                      <IconLogout className="w-3.5 h-3.5" />
-                      <span>Keluar</span>
-                    </button>
+                  <div className="px-2 py-1 border-b border-[#F1F5F9]">
+                    <p className="text-xs font-extrabold text-[#0F172A] truncate">{cleanName}</p>
+                    <p className="text-[11px] text-[#64748B] truncate">{currentUser.email}</p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#B91C1C] bg-[#FEF2F2] hover:bg-[#FEE2E2] cursor-pointer"
+                  >
+                    <IconLogout className="w-3.5 h-3.5" />
+                    <span>Keluar</span>
+                  </button>
                 </div>
               </>
             )}
@@ -555,7 +470,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
               {!leftCollapsed && (
                 <div className="min-w-0 leading-tight">
                   <p className="text-xs font-extrabold text-[#0F172A] truncate">{cleanName}</p>
-                  <p className="text-[11px] text-[#64748B] truncate">Ganti Peran / Keluar</p>
+                  <p className="text-[11px] text-[#64748B] truncate">{currentUser.email}</p>
                 </div>
               )}
             </button>
@@ -564,15 +479,6 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
 
         {/* Main Student Content Area */}
         <div className="flex-1 min-w-0 lg:h-screen flex flex-col overflow-hidden">
-          {resetNotice && (
-            <div
-              role="status"
-              className="tka-enter bg-[#ECFDF5] border-b border-[#A7F3D0] text-[#0F766E] text-xs font-bold px-4 py-2 text-center shrink-0"
-            >
-              Data demo berhasil direset.
-            </div>
-          )}
-
           <div className="flex-1 min-h-0 lg:overflow-y-auto scroll-smooth tka-scroll">
             <main
               key={pathname}
@@ -763,41 +669,17 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                 })}
               </nav>
 
-              <div className="pt-3 border-t border-white/10 space-y-2">
-                <p className="text-[11px] font-bold text-slate-400 px-1">Ganti Peran Demo</p>
-                <div className="space-y-1.5">
-                  {demoUsers.map((u) => (
-                    <button
-                      key={u.id}
-                      type="button"
-                      onClick={() => handleDemoSwitch(u.id)}
-                      className={`w-full min-h-[42px] text-left px-3 py-2 rounded-xl text-xs border cursor-pointer ${
-                        u.id === currentUser.id
-                          ? 'bg-[#B91C1C] text-white border-[#B91C1C]'
-                          : 'bg-white/5 text-slate-200 border-white/10 hover:bg-white/10'
-                      }`}
-                    >
-                      <p className="font-bold truncate">{u.name.replace(/\(.*?\)/g, '').trim()}</p>
-                      <p className="text-[11px] text-slate-300">{labelRole(u.role)}</p>
-                    </button>
-                  ))}
-                </div>
+              <div className="pt-3 border-t border-white/10">
+                <p className="text-xs font-bold text-white truncate">{cleanName}</p>
+                <p className="text-[11px] text-slate-400 truncate">{currentUser.email}</p>
               </div>
             </div>
 
-            <div className="pt-4 mt-4 border-t border-white/10 flex gap-2">
-              <button
-                type="button"
-                onClick={handleReset}
-                className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/10 text-amber-300 hover:bg-white/15"
-              >
-                <IconRefresh className="w-3.5 h-3.5" />
-                <span>Reset</span>
-              </button>
+            <div className="pt-4 mt-4 border-t border-white/10">
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/15"
+                className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/15 cursor-pointer"
               >
                 <IconLogout className="w-3.5 h-3.5" />
                 <span>Keluar</span>
@@ -893,7 +775,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
           )}
         </div>
 
-        {/* Bottom Profile & Demo Switcher */}
+        {/* Bottom Account Menu */}
         <div className="relative pt-3 border-t border-white/10">
           {accountMenuOpen && (
             <>
@@ -904,47 +786,21 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
               />
               <div
                 role="menu"
-                className="tka-modal-panel absolute bottom-full left-0 mb-2 w-60 bg-white text-[#0F172A] border border-[#E2E8F0] rounded-2xl shadow-2xl p-2.5 z-50 space-y-1.5"
+                className="tka-modal-panel absolute bottom-full left-0 mb-2 w-60 bg-white text-[#0F172A] border border-[#E2E8F0] rounded-2xl shadow-2xl p-3 z-50 space-y-2.5"
               >
-                <p className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#64748B]">
-                  Ganti Peran Demo
-                </p>
-                {demoUsers.map((u) => {
-                  const isCur = u.id === currentUser.id;
-                  return (
-                    <button
-                      key={u.id}
-                      type="button"
-                      onClick={() => handleDemoSwitch(u.id)}
-                      className={`w-full text-left px-2.5 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
-                        isCur ? 'bg-[#B91C1C] text-white' : 'hover:bg-[#FEF2F2] text-[#0F172A]'
-                      }`}
-                    >
-                      <div className="font-bold truncate">{u.name.replace(/\(.*?\)/g, '').trim()}</div>
-                      <div className={`text-[11px] ${isCur ? 'text-[#FEE2E2]' : 'text-[#64748B]'}`}>
-                        {labelRole(u.role)}
-                      </div>
-                    </button>
-                  );
-                })}
-                <div className="pt-1.5 border-t border-[#F1F5F9] flex gap-1.5">
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="flex-1 min-h-[36px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-xl text-[11px] font-bold text-[#B45309] bg-[#FFFBEB] hover:bg-[#FEF3C7] cursor-pointer"
-                  >
-                    <IconRefresh className="w-3.5 h-3.5" />
-                    <span>Reset</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="flex-1 min-h-[36px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-xl text-[11px] font-bold text-[#0F172A] bg-[#F1F5F9] hover:bg-[#E2E8F0] cursor-pointer"
-                  >
-                    <IconLogout className="w-3.5 h-3.5" />
-                    <span>Keluar</span>
-                  </button>
+                <div className="px-2 py-1 border-b border-[#F1F5F9]">
+                  <p className="text-xs font-extrabold text-[#0F172A] truncate">{cleanName}</p>
+                  <p className="text-[11px] text-[#64748B] truncate">{currentUser.email}</p>
+                  <p className="text-[11px] font-bold text-[#B91C1C] mt-0.5">{labelRole(currentUser.role)}</p>
                 </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#B91C1C] bg-[#FEF2F2] hover:bg-[#FEE2E2] cursor-pointer"
+                >
+                  <IconLogout className="w-3.5 h-3.5" />
+                  <span>Keluar</span>
+                </button>
               </div>
             </>
           )}
@@ -991,15 +847,6 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
             </span>
           </button>
         </div>
-
-        {resetNotice && (
-          <div
-            role="status"
-            className="tka-enter bg-[#ECFDF5] border-b border-[#A7F3D0] text-[#0F766E] text-xs font-bold px-6 py-2 text-center shrink-0"
-          >
-            Data demo berhasil direset.
-          </div>
-        )}
 
         <div className="flex-1 min-h-0 lg:overflow-y-auto scroll-smooth tka-scroll">
           <main

@@ -5,12 +5,12 @@ import { useSearchParams } from 'next/navigation';
 import { AppShell } from '@/components/AppShell';
 import { PaginationBar } from '@/components/PaginationBar';
 import { useTKA } from '@/components/TKAProvider';
-import { IconAlert, IconPlus, IconRefresh } from '@/components/Icons';
+import { IconAlert, IconPlus } from '@/components/Icons';
 import { formatDateTimeID, labelJenjang, labelRole } from '@/lib/formatters';
 import type { Jenjang, UserRole } from '@/types/tka';
 
 function CMSUsersContent() {
-  const { store, currentUser, patchUser, createStaffOrStudent, resetDemoData } = useTKA();
+  const { store, currentUser, patchUser, createStaffOrStudent } = useTKA();
   const searchParams = useSearchParams();
   const initialRoleParam = searchParams.get('role');
   const [roleFilter, setRoleFilter] = useState<'all' | UserRole>(
@@ -102,18 +102,6 @@ function CMSUsersContent() {
             >
               <IconPlus className="w-4 h-4" />
               <span>Tambah Siswa</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                resetDemoData();
-                setNotice('Data demo berhasil direset.');
-                setTimeout(() => setNotice(null), 4000);
-              }}
-              className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#CBD5E1] hover:border-[#0F172A] text-[#0F172A] text-xs sm:text-sm font-bold cursor-pointer"
-            >
-              <IconRefresh className="w-4 h-4" />
-              <span>Reset Demo</span>
             </button>
           </div>
         </div>
