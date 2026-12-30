@@ -193,6 +193,10 @@ export function TKAProvider({ children }: { children: React.ReactNode }) {
       if (res.kind === 'ok') {
         syncContextToLocalStore(res.data);
       } else if (res.kind === 'http_error' && res.status === 401) {
+        // Real backend is online and rejected stale/expired session -> clear local ghost session
+        saveAuthToken(null);
+        saveSessionUserId(null);
+        updateClientSnapshot({ sessionUserId: null });
         setAuthContext(null);
       }
     });

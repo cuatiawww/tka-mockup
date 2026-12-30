@@ -32,6 +32,7 @@ from app.services.school_sync import (
     rollback_school_import_batch,
     stage_school_import_batch,
 )
+from app.services.sync_public_schools import run_bulk_sync
 
 router = APIRouter(tags=["master-data"])
 
@@ -114,6 +115,15 @@ class SchoolImportCreateIn(BaseModel):
     per_page: int = Field(default=20, ge=1, le=50)
     rows: list[dict[str, Any]] | None = None
     auto_approve_and_apply: bool = False
+
+
+class BulkSyncIn(BaseModel):
+    levels: list[Literal["SD", "SMP", "SMA", "SMK"]] = Field(
+        default_factory=lambda: ["SD", "SMP", "SMA", "SMK"]
+    )
+    pages_per_level: int = Field(default=3, ge=1, le=10)
+    per_page: int = Field(default=50, ge=10, le=50)
+    start_page: int = Field(default=1, ge=1, le=100)
 
 
 class SchoolRequestReviewIn(BaseModel):
@@ -770,6 +780,28 @@ def admin_create_import_batch(
         "idempotent_reused": was_duplicate,
         "summary": batch.summary,
     }
+
+
+@router.post("/admin/master/schools/bulk-sync")
+def admin_bulk_sync_schools(
+    payload: BulkSyncIn,
+    request: Request,
+    actor: User = Depends(_require_super_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Pull multiple pages across SD/SMP/SMA/SMK from external public API directly into PostgreSQL."""
+    try:
+        return run_bulk_sync(
+            db,
+            actor_user_id=actor.id,
+            levels=list(payload.levels),
+            pages_per_level=payload.pages_per_level,
+            per_page=payload.per_page,
+            start_page=payload.start_page,
+            request_id=_req_id(request),
+        )
+    except ExternalSchoolApiError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 @router.post("/admin/school-imports/{batch_id}/approve")

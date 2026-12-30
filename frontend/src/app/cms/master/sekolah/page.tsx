@@ -18,6 +18,7 @@ import { ModalPortal } from '@/components/ModalPortal';
 import { PaginationBar } from '@/components/PaginationBar';
 import { useTKA } from '@/components/TKAProvider';
 import {
+  apiAdminBulkSyncSchools,
   apiAdminCreateImportBatch,
   apiAdminCreateSchool,
   apiAdminExternalPreview,
@@ -25,6 +26,7 @@ import {
   apiAdminListSchools,
   apiAdminReviewSchoolRequest,
   apiAdminUpdateSchool,
+  apiPublicListSchools,
   type ExternalSchoolPreviewItem,
   type MasterSchoolDTO,
   type MasterSchoolRequestDTO,
@@ -108,6 +110,7 @@ export default function MasterDataSekolahPage() {
   const [extPerPage, setExtPerPage] = useState(15);
   const [extLoading, setExtLoading] = useState(false);
   const [extImporting, setExtImporting] = useState(false);
+  const [bulkSyncing, setBulkSyncing] = useState(false);
   const [extItems, setExtItems] = useState<ExternalSchoolPreviewItem[]>([]);
   const [extError, setExtError] = useState<string | null>(null);
 
@@ -135,6 +138,26 @@ export default function MasterDataSekolahPage() {
       setTotal(res.data.total);
       setProvinces(res.data.provinces);
       setCities(res.data.cities);
+    } else if (res.status === 401 || res.status === 403) {
+      // Fall back to public master list so user still sees actual DB schools + prompt re-login
+      const pubRes = await apiPublicListSchools({
+        query: debouncedQuery || undefined,
+        level_code: levelFilter || undefined,
+        province: provinceFilter || undefined,
+        city: cityFilter || undefined,
+        page,
+        limit: Math.min(pageSize, 20),
+      });
+      if (pubRes.ok) {
+        setSchools(pubRes.data.items);
+        setTotal(pubRes.data.total);
+        setProvinces(pubRes.data.provinces);
+        setCities(pubRes.data.cities);
+      }
+      setBanner({
+        tone: 'err',
+        text: 'Sesi admin pada server sudah kedaluwarsa. Silakan keluar lalu masuk kembali dengan akun Super Admin untuk menarik/mengubah data.',
+      });
     } else if (res.unreachable) {
       // Client-side filter fallback when backend API is offline
       const filtered = OFFLINE_FALLBACK_SCHOOLS.filter((s) => {
@@ -297,6 +320,26 @@ export default function MasterDataSekolahPage() {
     }
   };
 
+  const handleBulkSyncAll = async (pagesPerLevel = 3) => {
+    setBulkSyncing(true);
+    setBanner(null);
+    const res = await apiAdminBulkSyncSchools({
+      levels: ['SD', 'SMP', 'SMA', 'SMK'],
+      pages_per_level: pagesPerLevel,
+      per_page: 50,
+    });
+    setBulkSyncing(false);
+    if (res.ok) {
+      setBanner({
+        tone: 'ok',
+        text: `Sinkronisasi massal selesai! Berhasil menarik ${res.data.fetched_total} sekolah (${res.data.applied_new} baru, ${res.data.applied_update} diperbarui). Total di database sekarang: ${res.data.total_schools_in_db.toLocaleString('id-ID')} sekolah.`,
+      });
+      void loadSchools();
+    } else {
+      setBanner({ tone: 'err', text: res.detail });
+    }
+  };
+
   const handleReviewRequest = async (req: MasterSchoolRequestDTO, decision: 'APPROVE' | 'REJECT') => {
     const res = await apiAdminReviewSchoolRequest(
       req.id,
@@ -350,6 +393,15 @@ export default function MasterDataSekolahPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             {isSuperAdmin && (
               <>
+                <button
+                  type="button"
+                  disabled={bulkSyncing}
+                  onClick={() => void handleBulkSyncAll(3)}
+                  className="tka-btn min-h-[44px] px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                >
+                  <IconRefresh className={`w-4 h-4 ${bulkSyncing ? 'animate-spin' : ''}`} />
+                  <span>{bulkSyncing ? 'Menyinkronkan...' : 'Sinkron Massal API'}</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => {

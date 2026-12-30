@@ -204,6 +204,43 @@ export interface MasterSchoolRequestDTO {
   reviewed_at: string | null;
 }
 
+export async function apiPublicListSchools(params: {
+  query?: string;
+  level_code?: string;
+  province?: string;
+  city?: string;
+  page?: number;
+  limit?: number;
+}) {
+  const sp = new URLSearchParams();
+  if (params.query) sp.set('query', params.query);
+  if (params.level_code) sp.set('level_code', params.level_code);
+  if (params.province) sp.set('province', params.province);
+  if (params.city) sp.set('city', params.city);
+  sp.set('page', String(params.page ?? 1));
+  sp.set('limit', String(Math.min(params.limit ?? 20, 20)));
+  return callMasterApi<MasterSchoolListDTO>(`/master/schools?${sp.toString()}`);
+}
+
+export async function apiAdminBulkSyncSchools(payload: {
+  levels?: Array<'SD' | 'SMP' | 'SMA' | 'SMK'>;
+  pages_per_level?: number;
+  per_page?: number;
+  start_page?: number;
+}) {
+  return callMasterApi<{
+    fetched_total: number;
+    applied_new: number;
+    applied_update: number;
+    total_schools_in_db: number;
+    errors: string[];
+  }>('/admin/master/schools/bulk-sync', {
+    method: 'POST',
+    body: payload,
+    timeoutMs: 60000,
+  });
+}
+
 export async function apiAdminListSchools(params: {
   query?: string;
   level_code?: string;
