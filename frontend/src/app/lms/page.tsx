@@ -21,6 +21,21 @@ import {
 } from '@/components/Icons';
 import { useTKA } from '@/components/TKAProvider';
 import { apiGetStudentDashboard, type StudentDashboardDTO } from '@/lib/api';
+import {
+  apiMeListResults,
+  loadLocalCanonicalResults,
+  type CanonicalResultDTO,
+} from '@/lib/results-api';
+import {
+  apiMeGetStudyPlanner,
+  loadLocalStudyPlannerDashboard,
+  type StudyPlannerDashboardDTO,
+} from '@/lib/study-planner-api';
+import {
+  apiMePackageGrants,
+  loadLocalGrants,
+  type StudentGrantDTO,
+} from '@/lib/tryout-packages-api';
 import { formatDateTimeID, labelJenjang } from '@/lib/formatters';
 import type { ExamPackage } from '@/types/tka';
 
@@ -127,6 +142,9 @@ export default function LMSHomePage() {
   const router = useRouter();
 
   const [remoteDashboard, setRemoteDashboard] = useState<StudentDashboardDTO | null>(null);
+  const [plannerSummary, setPlannerSummary] = useState<StudyPlannerDashboardDTO | null>(null);
+  const [canonicalResults, setCanonicalResults] = useState<CanonicalResultDTO[]>([]);
+  const [activeGrants, setActiveGrants] = useState<StudentGrantDTO[]>([]);
   const [loadingRemote, setLoadingRemote] = useState(false);
   const [remoteError, setRemoteError] = useState<string | null>(null);
   const [generatedAdaptive, setGeneratedAdaptive] = useState<ExamPackage | null>(null);
@@ -152,6 +170,22 @@ export default function LMSHomePage() {
     if (authContext && active) {
       void loadRemoteDashboard();
     }
+    (async () => {
+      const [pRes, rRes, gRes] = await Promise.all([
+        apiMeGetStudyPlanner(),
+        apiMeListResults(1, 10),
+        apiMePackageGrants(),
+      ]);
+      if (!active) return;
+      if (pRes.ok) setPlannerSummary(pRes.data);
+      else if (pRes.unreachable) setPlannerSummary(loadLocalStudyPlannerDashboard());
+
+      if (rRes.ok) setCanonicalResults(rRes.data.items);
+      else if (rRes.unreachable) setCanonicalResults(loadLocalCanonicalResults());
+
+      if (gRes.ok) setActiveGrants(gRes.data.filter((g) => g.is_eligible));
+      else if (gRes.unreachable) setActiveGrants(loadLocalGrants().filter((g) => g.is_eligible));
+    })();
     return () => {
       active = false;
     };
@@ -176,20 +210,39 @@ export default function LMSHomePage() {
     );
   }, [currentUser?.jenjang, store.exams]);
 
-  const completedCount = myAttempts.length;
+  const readyCanonical = useMemo(
+    () => canonicalResults.filter((r) => r.state === 'READY' && r.score !== null),
+    [canonicalResults]
+  );
+
+  const completedCount = Math.max(readyCanonical.length, myAttempts.length);
   const activePackagesCount = Math.max(
+    activeGrants.length,
     eligiblePackages.length,
     remoteDashboard?.stats.active_packages_count ?? 0
   );
 
   // GC-03 strict rule: NEVER show fake "0" average score when there are no final results
   const averageScore: number | null = useMemo(() => {
+    if (readyCanonical.length > 0) {
+      const sum = readyCanonical.reduce((acc, r) => acc + (r.score ?? 0), 0);
+      return Math.round(sum / readyCanonical.length);
+    }
     if (myAttempts.length === 0) return remoteDashboard?.stats.average_score ?? null;
     const sum = myAttempts.reduce((acc, a) => acc + a.evaluation.weightedScorePct, 0);
     return Math.round(sum / myAttempts.length);
-  }, [myAttempts, remoteDashboard?.stats.average_score]);
+  }, [myAttempts, readyCanonical, remoteDashboard?.stats.average_score]);
 
   const progressPoints: ProgressPoint[] = useMemo(() => {
+    if (readyCanonical.length >= 2) {
+      return [...readyCanonical]
+        .reverse()
+        .slice(-5)
+        .map((r, idx) => ({
+          label: `Tes ${idx + 1}`,
+          score: r.score ?? 0,
+        }));
+    }
     if (myAttempts.length >= 2) {
       return [...myAttempts]
         .reverse()
@@ -206,7 +259,7 @@ export default function LMSHomePage() {
       }));
     }
     return [];
-  }, [myAttempts, remoteDashboard]);
+  }, [myAttempts, readyCanonical, remoteDashboard]);
 
   const isBrandNewEmpty =
     completedCount === 0 &&
@@ -266,6 +319,44 @@ export default function LMSHomePage() {
           >
             {remoteError}
           </div>
+        )}
+
+        {/* SMA Flowchart Entry Strip: Isi Profil & Minat -> Target Kuliah / Eksplorasi */}
+        {plannerSummary && (
+          <section className="rounded-3xl bg-white shadow-[0_8px_24px_rgba(23,32,51,0.04)] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5 min-w-0">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#B91C1C]">
+                {plannerSummary.goal.exploration_mode === 'TARGETED' &&
+                plannerSummary.goal.target_program_label
+                  ? 'Target Kuliah Aktif'
+                  : 'Profil Minat & Target Kuliah'}
+              </p>
+              <p className="text-sm font-extrabold text-[#0F172A] truncate">
+                {plannerSummary.goal.exploration_mode === 'TARGETED' &&
+                plannerSummary.goal.target_program_label
+                  ? `${plannerSummary.goal.target_program_label}${
+                      plannerSummary.goal.target_institution_name
+                        ? ` — ${plannerSummary.goal.target_institution_name}`
+                        : ''
+                    } (Target skor ${plannerSummary.goal.target_score ?? 80}/100)`
+                  : 'Sudah punya target kuliah atau ingin eksplorasi minat jurusan?'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Link
+                href="/lms/minat-target"
+                className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#FFF5F5] hover:bg-[#FEE2E2] text-[#B91C1C] text-xs font-extrabold inline-flex items-center"
+              >
+                {plannerSummary.goal.updated_at ? 'Ubah Target & Minat' : 'Isi Profil & Minat →'}
+              </Link>
+              <Link
+                href="/lms/profil-ai"
+                className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-bold inline-flex items-center"
+              >
+                Evaluasi Target &amp; Rekomendasi
+              </Link>
+            </div>
+          </section>
         )}
 
         {/* ============================================================
@@ -349,28 +440,18 @@ export default function LMSHomePage() {
                     Ukur kesiapanmu, latih strategi, dan lihat progres belajarmu bersama Garuda Cerdas.
                   </p>
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-1">
-                    {primaryPackage ? (
-                      <Link
-                        href={`/lms/ujian/${primaryPackage.id}`}
-                        className="tka-btn min-h-[46px] px-6 py-2.5 rounded-2xl bg-[#C41920] hover:bg-[#94151A] text-white text-sm font-extrabold inline-flex items-center gap-2 shadow-[0_8px_20px_rgba(196,25,32,0.22)]"
-                      >
-                        <span>Mulai try out</span>
-                        <IconArrowRight className="w-4 h-4" />
-                      </Link>
-                    ) : (
-                      <Link
-                        href="/lms/paket"
-                        className="tka-btn min-h-[46px] px-6 py-2.5 rounded-2xl bg-[#C41920] hover:bg-[#94151A] text-white text-sm font-extrabold inline-flex items-center gap-2"
-                      >
-                        <span>Lihat paket try out</span>
-                        <IconArrowRight className="w-4 h-4" />
-                      </Link>
-                    )}
                     <Link
                       href="/lms/paket"
+                      className="tka-btn min-h-[46px] px-6 py-2.5 rounded-2xl bg-[#C41920] hover:bg-[#94151A] text-white text-sm font-extrabold inline-flex items-center gap-2 shadow-[0_8px_20px_rgba(196,25,32,0.22)]"
+                    >
+                      <span>{activeGrants.length > 0 ? 'Mulai try out' : 'Pilih paket try out'}</span>
+                      <IconArrowRight className="w-4 h-4" />
+                    </Link>
+                    <Link
+                      href="/lms/latihan-ai?auto=1"
                       className="text-xs sm:text-sm font-extrabold text-[#C41920] hover:underline"
                     >
-                      Semua paket
+                      Latihan Variasi Baru
                     </Link>
                   </div>
                 </div>
@@ -451,7 +532,39 @@ export default function LMSHomePage() {
                   </Link>
                 </div>
 
-                {eligiblePackages.length === 0 ? (
+                {activeGrants.length > 0 ? (
+                  <div className="divide-y divide-[#F1F5F9]">
+                    {activeGrants.slice(0, 2).map((grant) => (
+                      <div
+                        key={grant.id}
+                        className="py-3.5 first:pt-1 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      >
+                        <div className="flex items-start gap-3 min-w-0">
+                          <span className="w-10 h-10 rounded-xl bg-[#FFF5F5] text-[#C41920] inline-flex items-center justify-center shrink-0 mt-0.5">
+                            <IconClipboard className="w-5 h-5" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-extrabold text-[#172033] leading-snug">
+                              {grant.package_title}
+                            </p>
+                            <p className="text-xs text-[#64748B] mt-0.5 inline-flex items-center gap-1.5 tabular-nums-mono">
+                              <IconClock className="w-3.5 h-3.5 text-[#94A3B8]" />
+                              {grant.package_duration_minutes} menit • Sisa {grant.remaining_attempts}x akses
+                            </p>
+                          </div>
+                        </div>
+
+                        <Link
+                          href="/lms/paket"
+                          className="tka-btn min-h-[40px] px-4 py-2 rounded-xl bg-[#C41920] hover:bg-[#94151A] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap"
+                        >
+                          <span>Buka CBT</span>
+                          <IconArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
+                    ))}
+                  </div>
+                ) : eligiblePackages.length === 0 ? (
                   <div className="py-6 text-center space-y-3">
                     <p className="text-sm text-[#64748B]">
                       Belum ada paket aktif untuk jenjangmu.
@@ -539,7 +652,7 @@ export default function LMSHomePage() {
                   <span>Rekomendasi latihan</span>
                 </h2>
 
-                {weakestSubtopic ? (
+                {plannerSummary?.competency_gaps[0] || weakestSubtopic ? (
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
                     <div className="flex items-start gap-3.5 min-w-0">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -550,22 +663,27 @@ export default function LMSHomePage() {
                       />
                       <div className="min-w-0">
                         <p className="text-sm font-extrabold text-[#172033]">
-                          {weakestSubtopic.subtopic}
+                          {plannerSummary?.competency_gaps[0]?.competency_name ??
+                            weakestSubtopic?.subtopic}
                         </p>
                         <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">
-                          Penguasaan saat ini {weakestSubtopic.masteryIndex}%. Latihan soal sesuai
-                          levelmu untuk memperkuat pemahaman.
+                          Penguasaan saat ini{' '}
+                          {Math.round(
+                            plannerSummary?.competency_gaps[0]?.score ??
+                              weakestSubtopic?.masteryIndex ??
+                              0
+                          )}
+                          %. Latih ulang dengan variasi angka &amp; bacaan baru agar konsep benar-benar dikuasai.
                         </p>
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={handleGenerateAdaptive}
-                      className="min-h-[40px] px-4 py-2 rounded-xl border border-[#C41920] text-[#C41920] hover:bg-[#C41920] hover:text-white text-xs font-extrabold transition-colors shrink-0 cursor-pointer"
+                    <Link
+                      href="/lms/latihan-ai?auto=1"
+                      className="min-h-[40px] px-4 py-2 rounded-xl border border-[#C41920] text-[#C41920] hover:bg-[#C41920] hover:text-white text-xs font-extrabold transition-colors shrink-0 inline-flex items-center justify-center"
                     >
-                      Lihat latihan
-                    </button>
+                      Latih Variasi Baru
+                    </Link>
                   </div>
                 ) : (
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
@@ -607,7 +725,32 @@ export default function LMSHomePage() {
                   )}
                 </div>
 
-                {myAttempts.length === 0 ? (
+                {readyCanonical.length > 0 ? (
+                  <div className="divide-y divide-[#F1F5F9]">
+                    {readyCanonical.slice(0, 4).map((res) => (
+                      <Link
+                        key={res.attempt_id}
+                        href={`/lms/hasil/cbt/${encodeURIComponent(res.attempt_id)}`}
+                        className="py-3 first:pt-1 last:pb-0 flex items-center justify-between gap-3 group"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-extrabold text-[#172033] group-hover:text-[#C41920] transition-colors truncate">
+                            {res.package_title}
+                          </p>
+                          <p className="text-xs text-[#64748B] mt-0.5">
+                            Selesai: {res.submitted_at ? formatDateTimeID(res.submitted_at) : '—'}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="px-2.5 py-1 rounded-full bg-[#FFF5F5] text-[#C41920] text-xs font-extrabold tabular-nums-mono">
+                            {Math.round(res.score ?? 0)}
+                          </span>
+                          <IconArrowRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#C41920] transition-colors" />
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ) : myAttempts.length === 0 ? (
                   <p className="text-sm text-[#64748B] py-2">
                     Belum ada try out yang diselesaikan.
                   </p>

@@ -75,6 +75,12 @@ from app.models.results_evaluation import (
     ResultQuestionItem,
     ResultRegradeRequest,
 )
+from app.models.study_planner import (
+    AdaptivePracticeSession,
+    StudentGoal,
+    StudyInterestProfile,
+    StudyProgram,
+)
 from app.models.tryout_packages import (
     PackagePublicationLog,
     PackageQuestionItem,
@@ -156,4 +162,8 @@ __all__ = [
     "PaymentWebhookEvent",
     "PaymentRefund",
     "MentoringRequest",
+    "StudyProgram",
+    "StudentGoal",
+    "StudyInterestProfile",
+    "AdaptivePracticeSession",
 ]

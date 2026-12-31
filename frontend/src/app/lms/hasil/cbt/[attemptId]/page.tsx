@@ -27,8 +27,15 @@ import {
   loadLocalMentoring,
   saveLocalMentoring,
 } from '@/lib/payments-api';
+import {
+  apiMeGetStudyPlanner,
+  apiMeUpdateStudyPlannerProfile,
+  loadLocalStudyPlannerDashboard,
+  saveLocalStudyPlannerProfile,
+  type StudyPlannerDashboardDTO,
+} from '@/lib/study-planner-api';
 
-type ResultTab = 'ringkasan' | 'kompetensi' | 'pembahasan' | 'riwayat';
+type ResultTab = 'ringkasan' | 'kompetensi' | 'pembahasan' | 'target_prodi' | 'riwayat';
 
 function CanonicalResultContent() {
   const params = useParams<{ attemptId: string }>();
@@ -45,6 +52,18 @@ function CanonicalResultContent() {
   const [errorText, setErrorText] = useState<string | null>(null);
   const [reviewFilter, setReviewFilter] = useState<'ALL' | QuestionOutcome>('ALL');
 
+  // Section 7: AI Career & Study Planner state
+  const [planner, setPlanner] = useState<StudyPlannerDashboardDTO | null>(null);
+  const [explorationMode, setExplorationMode] = useState<'UNDECIDED' | 'TARGETED'>('UNDECIDED');
+  const [targetProgramId, setTargetProgramId] = useState<string>('');
+  const [targetInstitution, setTargetInstitution] = useState<string>('');
+  const [targetYear, setTargetYear] = useState<number>(2027);
+  const [targetScore, setTargetScore] = useState<number>(80);
+  const [weeklyHours, setWeeklyHours] = useState<number>(4);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [savingPlanner, setSavingPlanner] = useState(false);
+  const [plannerNotice, setPlannerNotice] = useState<string | null>(null);
+
   // Voluntary Mentoring Modal (End-to-End SMA Step 9 — E2E-07)
   const [mentoringOpen, setMentoringOpen] = useState(false);
   const [mentorType, setMentorType] = useState<'TEACHER' | 'PSYCHOLOGIST'>('TEACHER');
@@ -54,13 +73,25 @@ function CanonicalResultContent() {
   const [savingMentoring, setSavingMentoring] = useState(false);
   const [mentoringNotice, setMentoringNotice] = useState<string | null>(null);
 
+  const hydratePlannerForm = useCallback((data: StudyPlannerDashboardDTO) => {
+    setPlanner(data);
+    setExplorationMode(data.goal.exploration_mode);
+    setTargetProgramId(data.goal.target_program_id ?? '');
+    setTargetInstitution(data.goal.target_institution_name ?? '');
+    setTargetYear(data.goal.target_year ?? 2027);
+    setTargetScore(data.goal.target_score ?? 80);
+    setWeeklyHours(data.goal.weekly_study_hours ?? 4);
+    setSelectedInterests(data.interest_profile.interest_tags ?? []);
+  }, []);
+
   const loadData = useCallback(async () => {
     if (!attemptId) return;
     setLoading(true);
     setErrorText(null);
-    const [resApi, histApi] = await Promise.all([
+    const [resApi, histApi, plannerApi] = await Promise.all([
       apiMeGetAttemptResult(attemptId),
       apiMeListResults(1, 20),
+      apiMeGetStudyPlanner(),
     ]);
     if (resApi.ok) {
       setResult(resApi.data);
@@ -82,8 +113,14 @@ function CanonicalResultContent() {
     } else if (histApi.unreachable) {
       setHistory(loadLocalCanonicalResults());
     }
+
+    if (plannerApi.ok) {
+      hydratePlannerForm(plannerApi.data);
+    } else if (plannerApi.unreachable) {
+      hydratePlannerForm(loadLocalStudyPlannerDashboard());
+    }
     setLoading(false);
-  }, [attemptId]);
+  }, [attemptId, hydratePlannerForm]);
 
   useEffect(() => {
     loadData();
@@ -115,6 +152,55 @@ function CanonicalResultContent() {
     if (reviewFilter === 'ALL') return review.items;
     return review.items.filter((it) => it.outcome === reviewFilter);
   }, [review, reviewFilter]);
+
+  const strengthsAndGaps = useMemo(() => {
+    const comps = result?.competency_breakdowns ?? [];
+    const sorted = [...comps].sort((a, b) => b.score - a.score);
+    const strengths = sorted.filter((c) => c.score >= 70).slice(0, 3);
+    const weaknesses = [...comps].sort((a, b) => a.score - b.score).filter((c) => c.score < 70).slice(0, 3);
+    return { strengths, weaknesses };
+  }, [result?.competency_breakdowns]);
+
+  const toggleInterestTag = (tag: string) => {
+    setSelectedInterests((prev) => {
+      if (prev.includes(tag)) return prev.filter((t) => t !== tag);
+      if (prev.length >= 4) return prev;
+      return [...prev, tag];
+    });
+  };
+
+  const handleSavePlannerProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingPlanner(true);
+    setPlannerNotice(null);
+    const chosenProg = planner?.programs_catalog.find((p) => p.id === targetProgramId) ?? null;
+    const payload = {
+      exploration_mode: explorationMode,
+      target_program_id: explorationMode === 'TARGETED' && chosenProg ? chosenProg.id : null,
+      target_program_label: explorationMode === 'TARGETED' ? chosenProg?.name ?? null : null,
+      target_institution_name:
+        explorationMode === 'TARGETED' && targetInstitution.trim()
+          ? targetInstitution.trim()
+          : null,
+      target_year: targetYear,
+      target_score: targetScore,
+      weekly_study_hours: weeklyHours,
+      interest_tags: selectedInterests,
+      learning_style: 'LATIHAN_BERTAHAP',
+    };
+    const res = await apiMeUpdateStudyPlannerProfile(payload);
+    if (res.ok) {
+      hydratePlannerForm(res.data);
+      setPlannerNotice('Preferensi belajar & minat studi tersimpan. Opsi eksplorasi diperbarui.');
+    } else if (res.unreachable) {
+      const updated = saveLocalStudyPlannerProfile(payload);
+      hydratePlannerForm(updated);
+      setPlannerNotice('Preferensi belajar & minat studi tersimpan. Opsi eksplorasi diperbarui.');
+    } else {
+      setPlannerNotice(res.detail);
+    }
+    setSavingPlanner(false);
+  };
 
   const handleSubmitMentoring = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -252,7 +338,7 @@ function CanonicalResultContent() {
           </div>
         ) : (
           <>
-            {/* 4 Clean Horizontal Tabs matching Gambar 1 */}
+            {/* 5 Clean Horizontal Tabs */}
             <div
               role="tablist"
               aria-label="Bagian hasil try out"
@@ -260,9 +346,10 @@ function CanonicalResultContent() {
             >
               {(
                 [
-                  { id: 'ringkasan', label: 'Ringkasan' },
+                  { id: 'ringkasan', label: 'Ringkasan & Analisis' },
                   { id: 'kompetensi', label: 'Kompetensi' },
                   { id: 'pembahasan', label: 'Pembahasan' },
+                  { id: 'target_prodi', label: 'Target & Prodi' },
                   { id: 'riwayat', label: `Riwayat (${history.length})` },
                 ] as const
               ).map((tab) => (
@@ -387,22 +474,113 @@ function CanonicalResultContent() {
                   </div>
                 </div>
 
-                {/* Primary CTA Row matching Gambar 1 */}
+                {/* Primary CTA Row */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <Link
+                    href={`/lms/latihan-ai?fromAttempt=${encodeURIComponent(attemptId)}&auto=1`}
+                    className="min-h-[48px] px-6 py-3 rounded-2xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_6px_18px_rgba(185,28,28,0.22)]"
+                  >
+                    <span>Latihan Variasi Soal Baru (Salah → Angka Baru) →</span>
+                  </Link>
                   <button
                     type="button"
                     onClick={() => setActiveTab('pembahasan')}
-                    className="min-h-[48px] px-6 py-3 rounded-2xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-[0_6px_18px_rgba(185,28,28,0.22)] cursor-pointer"
+                    className="min-h-[48px] px-6 py-3 rounded-2xl bg-white hover:bg-[#FFF5F5] border-2 border-[#B91C1C] text-[#B91C1C] text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <span>Lihat Pembahasan →</span>
+                    <span>Lihat Pembahasan Lengkap</span>
                   </button>
-                  <Link
-                    href="/lms/latihan-ai"
-                    className="min-h-[48px] px-6 py-3 rounded-2xl bg-white hover:bg-[#FFF5F5] border-2 border-[#B91C1C] text-[#B91C1C] text-sm font-extrabold inline-flex items-center justify-center gap-2"
-                  >
-                    <span>Latihan Rekomendasi</span>
-                  </Link>
                 </div>
+
+                {/* Analisis Terperinci: Kekuatan, Fokus Penguatan & Strategi Pengerjaan (Non-Klinis) */}
+                <section className="bg-white rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#F1F5F9]">
+                    <div>
+                      <h2 className="text-lg font-extrabold text-[#0F172A]">
+                        Analisis Terperinci &amp; Strategi Pengerjaan
+                      </h2>
+                      <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
+                        Peta kekuatan akademik, topik prioritas, dan saran strategi belajar dari hasil try out ini.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('target_prodi')}
+                      className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#FFF5F5] hover:bg-[#FEF2F2] text-[#B91C1C] text-xs font-extrabold cursor-pointer self-start sm:self-auto"
+                    >
+                      Eksplorasi Target &amp; Prodi →
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div className="space-y-2.5">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#047857]">
+                        Kompetensi Terkuat
+                      </p>
+                      {strengthsAndGaps.strengths.length > 0 ? (
+                        <ul className="divide-y divide-[#F1F5F9] text-sm">
+                          {strengthsAndGaps.strengths.map((c) => (
+                            <li key={c.dimension_id} className="py-2 flex items-center justify-between gap-2">
+                              <span className="font-bold text-[#0F172A]">{c.label}</span>
+                              <span className="font-extrabold text-[#047857] tabular-nums-mono shrink-0">
+                                {formatScoreDecimal(c.score)}%
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-xs text-[#64748B]">
+                          Terus bangun penguasaan bertahap melalui latihan variasi soal baru.
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-2.5">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#B91C1C]">
+                        Perlu Latihan Variasi Baru
+                      </p>
+                      {strengthsAndGaps.weaknesses.length > 0 ? (
+                        <ul className="divide-y divide-[#F1F5F9] text-sm">
+                          {strengthsAndGaps.weaknesses.map((c) => (
+                            <li key={c.dimension_id} className="py-2 flex items-center justify-between gap-2">
+                              <span className="font-bold text-[#0F172A]">{c.label}</span>
+                              <span className="font-extrabold text-[#B91C1C] tabular-nums-mono shrink-0">
+                                {formatScoreDecimal(c.score)}%
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-xs text-[#047857] font-semibold">
+                          Seluruh kompetensi pada sesi ini sudah mencapai target ≥ 70%.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {planner && planner.study_strategy_notes.length > 0 && (
+                    <div className="pt-4 border-t border-[#F1F5F9] space-y-3">
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#475569]">
+                        Observasi Pola Pengerjaan &amp; Rencana Aksi
+                      </p>
+                      <div className="divide-y divide-[#F1F5F9]">
+                        {planner.study_strategy_notes.map((note, idx) => (
+                          <div key={idx} className="py-3 first:pt-0 last:pb-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#334155] text-[11px] font-bold">
+                                {note.category}
+                              </span>
+                              <p className="text-sm font-extrabold text-[#0F172A]">{note.title}</p>
+                            </div>
+                            <p className="text-xs text-[#475569]">{note.observation}</p>
+                            <p className="text-xs font-semibold text-[#0F766E]">
+                              Langkah disarankan: {note.action}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </section>
 
                 {/* Prioritas Topik Akademik (Zero psychological conclusions — RES-012) */}
                 <section className="bg-white rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-4">
@@ -719,7 +897,284 @@ function CanonicalResultContent() {
               </div>
             )}
 
-            {/* TAB 4: RIWAYAT */}
+            {/* TAB 4: TARGET & PRODI (Section 7 — AI Career & Study Planner SMA ke Perguruan Tinggi) */}
+            {activeTab === 'target_prodi' && planner && (
+              <div className="space-y-6">
+                {/* Guardrail Notice (E2E-14: Non-diagnostic, non-exclusionary) */}
+                <div className="rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-[#1E3A8A]">
+                  <span className="font-extrabold shrink-0">ⓘ</span>
+                  <p className="font-medium">{planner.evidence_summary.disclaimer}</p>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  {/* Left: Target Saya & Minat Belajar (Optional, Reversible) */}
+                  <form
+                    onSubmit={handleSavePlannerProfile}
+                    className="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-5"
+                  >
+                    <div>
+                      <h2 className="text-base font-extrabold text-[#0F172A]">
+                        Target Studi &amp; Minat Belajar
+                      </h2>
+                      <p className="text-xs text-[#64748B] mt-0.5">
+                        Opsional dan dapat diubah kapan saja. Kamu tetap bebas memilih mode eksplorasi jika belum menentukan jurusan.
+                      </p>
+                    </div>
+
+                    {/* Mode Toggle */}
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setExplorationMode('UNDECIDED')}
+                        className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer border ${
+                          explorationMode === 'UNDECIDED'
+                            ? 'bg-[#B91C1C] text-white border-[#B91C1C]'
+                            : 'bg-white text-[#334155] border-[#CBD5E1] hover:bg-[#FFF5F5]'
+                        }`}
+                      >
+                        Belum Tahu / Eksplorasi
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setExplorationMode('TARGETED')}
+                        className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer border ${
+                          explorationMode === 'TARGETED'
+                            ? 'bg-[#B91C1C] text-white border-[#B91C1C]'
+                            : 'bg-white text-[#334155] border-[#CBD5E1] hover:bg-[#FFF5F5]'
+                        }`}
+                      >
+                        Sudah Punya Target
+                      </button>
+                    </div>
+
+                    {explorationMode === 'TARGETED' && (
+                      <div className="space-y-3">
+                        <div>
+                          <label
+                            htmlFor="planner-prog"
+                            className="block text-xs font-bold text-[#334155] mb-1"
+                          >
+                            Program Studi Tujuan
+                          </label>
+                          <select
+                            id="planner-prog"
+                            value={targetProgramId}
+                            onChange={(e) => setTargetProgramId(e.target.value)}
+                            className="w-full min-h-[42px] rounded-xl border border-[#CBD5E1] px-3 text-sm bg-white"
+                          >
+                            <option value="">Pilih program studi...</option>
+                            {planner.programs_catalog.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name} ({p.field})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="planner-inst"
+                            className="block text-xs font-bold text-[#334155] mb-1"
+                          >
+                            Kampus Incaran (Opsional)
+                          </label>
+                          <input
+                            id="planner-inst"
+                            type="text"
+                            value={targetInstitution}
+                            onChange={(e) => setTargetInstitution(e.target.value)}
+                            placeholder="Contoh: ITB, UI, UGM, ITS, atau lainnya"
+                            className="w-full min-h-[42px] rounded-xl border border-[#CBD5E1] px-3 text-sm"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-3 gap-2.5">
+                      <div>
+                        <label
+                          htmlFor="planner-year"
+                          className="block text-[11px] font-bold text-[#334155] mb-1"
+                        >
+                          Tahun Masuk
+                        </label>
+                        <input
+                          id="planner-year"
+                          type="number"
+                          min={2025}
+                          max={2032}
+                          value={targetYear}
+                          onChange={(e) => setTargetYear(Number(e.target.value) || 2027)}
+                          className="w-full min-h-[40px] rounded-xl border border-[#CBD5E1] px-2.5 text-sm tabular-nums-mono"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="planner-score"
+                          className="block text-[11px] font-bold text-[#334155] mb-1"
+                        >
+                          Target Skor
+                        </label>
+                        <input
+                          id="planner-score"
+                          type="number"
+                          min={50}
+                          max={100}
+                          value={targetScore}
+                          onChange={(e) => setTargetScore(Number(e.target.value) || 80)}
+                          className="w-full min-h-[40px] rounded-xl border border-[#CBD5E1] px-2.5 text-sm tabular-nums-mono"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="planner-hours"
+                          className="block text-[11px] font-bold text-[#334155] mb-1"
+                        >
+                          Jam/Minggu
+                        </label>
+                        <input
+                          id="planner-hours"
+                          type="number"
+                          min={1}
+                          max={30}
+                          value={weeklyHours}
+                          onChange={(e) => setWeeklyHours(Number(e.target.value) || 4)}
+                          className="w-full min-h-[40px] rounded-xl border border-[#CBD5E1] px-2.5 text-sm tabular-nums-mono"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <p className="text-xs font-bold text-[#334155]">
+                        Minat Belajar (pilih hingga 4 topik)
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {planner.interest_tag_options.map((tag) => {
+                          const active = selectedInterests.includes(tag);
+                          return (
+                            <button
+                              key={tag}
+                              type="button"
+                              onClick={() => toggleInterestTag(tag)}
+                              className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+                                active
+                                  ? 'bg-[#0F172A] text-white'
+                                  : 'bg-[#F8FAFC] text-[#475569] hover:bg-[#FEF2F2] hover:text-[#B91C1C]'
+                              }`}
+                            >
+                              {active ? `✓ ${tag}` : tag}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {plannerNotice && (
+                      <p className="text-xs font-semibold text-[#047857] bg-[#ECFDF5] rounded-xl px-3 py-2">
+                        {plannerNotice}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={savingPlanner}
+                      className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-extrabold cursor-pointer disabled:opacity-50"
+                    >
+                      {savingPlanner ? 'Menyimpan...' : 'Simpan & Perbarui Eksplorasi'}
+                    </button>
+                  </form>
+
+                  {/* Right: Explainable Exploration Options & Weekly Plan */}
+                  <div className="lg:col-span-7 space-y-5">
+                    <section className="bg-white rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-4">
+                      <div className="pb-3 border-b border-[#F1F5F9]">
+                        <h2 className="text-base font-extrabold text-[#0F172A]">
+                          Opsi Eksplorasi Program Studi
+                        </h2>
+                        <p className="text-xs text-[#64748B] mt-0.5">
+                          Disusun transparan dari minat yang kamu pilih dan penguatan mata pelajaran terkait — bukan penentu kelulusan.
+                        </p>
+                      </div>
+
+                      <div className="divide-y divide-[#F1F5F9]">
+                        {planner.recommended_programs.map((prog) => (
+                          <div key={prog.program_id} className="py-4 first:pt-0 last:pb-0 space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div>
+                                <p className="text-sm sm:text-base font-extrabold text-[#0F172A]">
+                                  {prog.name}
+                                </p>
+                                <p className="text-xs font-semibold text-[#B91C1C]">{prog.field}</p>
+                              </div>
+                              <a
+                                href={prog.source_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs font-bold text-[#0F766E] hover:underline"
+                              >
+                                Referensi PDDIKTI ↗
+                              </a>
+                            </div>
+
+                            <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                              {prog.description}
+                            </p>
+
+                            <ul className="space-y-1 text-xs text-[#334155]">
+                              {prog.match_reasons.map((r, idx) => (
+                                <li key={idx} className="flex items-start gap-1.5">
+                                  <span className="text-[#047857] font-extrabold">•</span>
+                                  <span>{r}</span>
+                                </li>
+                              ))}
+                            </ul>
+
+                            <p className="text-[11px] text-[#64748B] italic">{prog.limitation_note}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+
+                    {/* Weekly Study Plan */}
+                    <section className="bg-white rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#F1F5F9]">
+                        <div>
+                          <h3 className="text-base font-extrabold text-[#0F172A]">
+                            Rencana Belajar Minggu Ini ({weeklyHours} jam/minggu)
+                          </h3>
+                          <p className="text-xs text-[#64748B]">
+                            Fokus pada topik prioritas dari hasil try out terakhirmu.
+                          </p>
+                        </div>
+                        <Link
+                          href={`/lms/latihan-ai?fromAttempt=${encodeURIComponent(attemptId)}&auto=1`}
+                          className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-extrabold inline-flex items-center"
+                        >
+                          Mulai Latihan Variasi →
+                        </Link>
+                      </div>
+
+                      <div className="divide-y divide-[#F1F5F9]">
+                        {planner.learning_plan.map((item) => (
+                          <div key={item.step} className="py-3 first:pt-0 last:pb-0 flex items-start gap-3">
+                            <span className="w-6 h-6 rounded-full bg-[#FEF2F2] text-[#B91C1C] text-xs font-extrabold inline-flex items-center justify-center shrink-0 mt-0.5 tabular-nums-mono">
+                              {item.step}
+                            </span>
+                            <div className="space-y-0.5">
+                              <p className="text-sm font-extrabold text-[#0F172A]">{item.task}</p>
+                              <p className="text-xs text-[#64748B]">
+                                {item.subject_name} • {item.reason}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 5: RIWAYAT */}
             {activeTab === 'riwayat' && (
               <section className="bg-white rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-4">
                 <div className="pb-3 border-b border-[#F1F5F9]">

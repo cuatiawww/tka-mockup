@@ -44,6 +44,7 @@ from app.models import (
     School,
     StudentPackageGrant,
     StudentProfile,
+    StudyProgram,
     Subject,
     SubjectCodeAlias,
     Topic,
@@ -1733,6 +1734,107 @@ def seed_initial_data() -> None:
                             created_by=admin_user.id,
                         )
                     )
+
+        # 12. GC-10 Curated Study Program Reference Catalog (Section 7 — source attributed, no fake cutoffs)
+        study_programs_seed = [
+            (
+                "IF-01",
+                "Teknik Informatika / Ilmu Komputer",
+                "Teknologi & Komputasi",
+                "Mempelajari algoritma, rekayasa perangkat lunak, kecerdasan buatan, dan sistem komputasi modern.",
+                ["Merancang algoritma & pemrograman", "Membangun aplikasi web & mobile", "Eksperimen sistem cerdas"],
+                ["matematika-wajib", "bahasa-inggris"],
+                ["Pemrograman & Teknologi", "Analisis Data & Matematika"],
+                "https://pddikti.kemdiktisaintek.go.id/",
+            ),
+            (
+                "SI-01",
+                "Sistem Informasi",
+                "Teknologi & Manajemen",
+                "Memadukan pemahaman teknologi informasi dengan analisis proses bisnis dan manajemen organisasi.",
+                ["Analisis kebutuhan sistem bisnis", "Perancangan basis data", "Manajemen proyek digital"],
+                ["matematika-wajib", "bahasa-indonesia", "bahasa-inggris"],
+                ["Pemrograman & Teknologi", "Ekonomi & Bisnis"],
+                "https://pddikti.kemdiktisaintek.go.id/",
+            ),
+            (
+                "STAT-01",
+                "Statistika & Sains Data",
+                "Matematika & Data",
+                "Berfokus pada pemodelan statistik, analisis data skala besar, dan pengambilan keputusan berbasis bukti.",
+                ["Pengolahan data kuantitatif", "Pemodelan peluang & prediksi", "Visualisasi data"],
+                ["matematika-wajib", "bahasa-inggris"],
+                ["Analisis Data & Matematika", "Pemrograman & Teknologi"],
+                "https://pddikti.kemdiktisaintek.go.id/",
+            ),
+            (
+                "TI-01",
+                "Teknik Industri",
+                "Teknik & Sistem",
+                "Mengoptimalkan sistem manusia, material, teknologi, dan manajemen operasional di berbagai industri.",
+                ["Optimasi proses produksi", "Analisis rantai pasok", "Ergonomi & manajemen mutu"],
+                ["matematika-wajib", "fisika", "ekonomi"],
+                ["Teknik & Rekayasa", "Ekonomi & Bisnis"],
+                "https://pddikti.kemdiktisaintek.go.id/",
+            ),
+            (
+                "KED-01",
+                "Pendidikan Dokter",
+                "Kesehatan",
+                "Mempelajari ilmu biomedis, klinis, serta pelayanan kesehatan promotif, preventif, dan kuratif.",
+                ["Praktikum anatomi & biologi", "Studi kasus klinis", "Komunikasi layanan kesehatan"],
+                ["biologi", "bahasa-inggris", "bahasa-indonesia"],
+                ["Kesehatan & Kedokteran"],
+                "https://pddikti.kemdiktisaintek.go.id/",
+            ),
+            (
+                "MAN-01",
+                "Manajemen & Bisnis",
+                "Ekonomi & Bisnis",
+                "Mempelajari strategi bisnis, keuangan, pemasaran, operasional, dan kepemimpinan organisasi.",
+                ["Studi kasus strategi usaha", "Analisis keuangan dasar", "Presentasi & kolaborasi tim"],
+                ["matematika-wajib", "bahasa-indonesia", "ekonomi"],
+                ["Ekonomi & Bisnis", "Komunikasi & Bahasa"],
+                "https://pddikti.kemdiktisaintek.go.id/",
+            ),
+            (
+                "IKOM-01",
+                "Ilmu Komunikasi",
+                "Sosial & Humaniora",
+                "Mengkaji komunikasi massa, jurnalisme digital, hubungan masyarakat, dan strategi narasi publik.",
+                ["Penulisan & analisis wacana", "Produksi konten media", "Riset audiens & kampanye"],
+                ["bahasa-indonesia", "bahasa-inggris"],
+                ["Komunikasi & Bahasa"],
+                "https://pddikti.kemdiktisaintek.go.id/",
+            ),
+            (
+                "ARS-01",
+                "Arsitektur",
+                "Desain & Rekayasa",
+                "Menggabungkan seni perancangan ruang, struktur bangunan, dan keberlanjutan lingkungan binaan.",
+                ["Perancangan studio & sketsa", "Pemodelan struktur ruang", "Analisis tata lingkungan"],
+                ["matematika-wajib", "fisika"],
+                ["Desain & Arsitektur", "Teknik & Rekayasa"],
+                "https://pddikti.kemdiktisaintek.go.id/",
+            ),
+        ]
+        for p_code, p_name, p_field, p_desc, p_acts, p_subjs, p_tags, p_url in study_programs_seed:
+            if not db.scalar(select(StudyProgram.id).where(StudyProgram.code == p_code)):
+                db.add(
+                    StudyProgram(
+                        code=p_code,
+                        name=p_name,
+                        field=p_field,
+                        description=p_desc,
+                        typical_activities=p_acts,
+                        related_subjects=p_subjs,
+                        interest_tags=p_tags,
+                        source_url=p_url,
+                        source_updated_at=now,
+                        verified=True,
+                        status="ACTIVE",
+                    )
+                )
 
         db.commit()
         print(

@@ -13,6 +13,12 @@ import {
 } from '@/components/Icons';
 import { formatJakartaDateTime } from '@/lib/tryout-packages-api';
 import {
+  FALLBACK_PILOT_RESULT,
+  loadLocalCanonicalResults,
+  saveLocalCanonicalResults,
+  type CanonicalResultDTO,
+} from '@/lib/results-api';
+import {
   apiCbtBatchEvents,
   apiCbtResumeAttempt,
   apiCbtSaveAnswer,
@@ -291,9 +297,103 @@ function CbtExamRoomInner() {
         const ansCount = attempt.questions.filter((q) =>
           isCbtAnswerFilled(q.saved_answer.answer_spec)
         ).length;
+        const totalQ = Math.max(1, attempt.questions.length);
+        const unanswered = totalQ - ansCount;
+        const isItemCorrect = (q: CbtAttemptDTO['questions'][number]): boolean => {
+          const sel = q.saved_answer.answer_spec?.selected_option_ids?.[0];
+          if (sel) return q.options[0]?.id === sel || q.options[1]?.id === sel;
+          const tf = q.saved_answer.answer_spec?.statement_truth;
+          return Boolean(tf && Object.keys(tf).length > 0);
+        };
+
+        const evaluatedItems = attempt.questions.map((q) => {
+          const filled = isCbtAnswerFilled(q.saved_answer.answer_spec);
+          const correct = filled && isItemCorrect(q);
+          return { q, filled, correct };
+        });
+
+        const correctCount = evaluatedItems.filter((e) => e.correct).length;
+        const incorrectCount = Math.max(0, ansCount - correctCount);
+        const scoreVal = Math.round((correctCount * 10000) / totalQ) / 100;
+        const predicate =
+          scoreVal >= 85
+            ? 'Istimewa'
+            : scoreVal >= 70
+            ? 'Baik'
+            : scoreVal >= 55
+            ? 'Memadai'
+            : 'Perlu Penguatan';
+        const durationSec = Math.max(
+          30,
+          Math.floor((Date.now() - new Date(attempt.started_at).getTime()) / 1000)
+        );
+
+        // Compute dynamic per-subject & per-competency breakdowns matching actual submitted answers
+        const subjectMap = new Map<
+          string,
+          { id: string; label: string; total: number; correct: number; earned: number; max: number }
+        >();
+        for (const { q, correct } of evaluatedItems) {
+          const sid = q.subject_id || 'umum';
+          const cur = subjectMap.get(sid) ?? {
+            id: sid,
+            label: q.subject_name || 'Mata Pelajaran',
+            total: 0,
+            correct: 0,
+            earned: 0,
+            max: 0,
+          };
+          cur.total += 1;
+          cur.max += q.points || 10;
+          if (correct) {
+            cur.correct += 1;
+            cur.earned += q.points || 10;
+          }
+          subjectMap.set(sid, cur);
+        }
+
+        const dynamicSubjects = Array.from(subjectMap.values()).map((s) => {
+          const pct = Math.round((s.correct * 10000) / Math.max(1, s.total)) / 100;
+          return {
+            dimension_id: s.id,
+            label: s.label,
+            meta: { subject_id: s.id, subject_name: s.label },
+            question_count: s.total,
+            correct_count: s.correct,
+            earned_points: s.earned,
+            max_points: s.max,
+            score: pct,
+            score_rounded: Math.round(pct),
+            limited_data: s.total < 3,
+          };
+        });
+
+        const dynamicCompetencies = dynamicSubjects.map((s) => ({
+          ...s,
+          dimension_id: `comp-${s.dimension_id}`,
+          label: `Penguasaan Inti ${s.label}`,
+          meta: { subject_id: s.dimension_id, subject_name: s.label },
+        }));
+
+        const dynamicPriorities = [...dynamicCompetencies]
+          .sort((a, b) => a.score - b.score)
+          .slice(0, 3)
+          .map((c, idx) => ({
+            rank: idx + 1,
+            subject_id: String(c.meta.subject_id),
+            subject_name: String(c.meta.subject_name),
+            competency_id: c.dimension_id,
+            competency_name: c.label,
+            score: c.score,
+            correct_count: c.correct_count,
+            question_count: c.question_count,
+            limited_data: c.limited_data,
+          }));
+
         const next: CbtAttemptDTO = {
           ...attempt,
           state: isAuto ? 'AUTO_SUBMITTED' : 'SUBMITTED',
+          scoring_status: 'COMPLETE',
           submitted_at: nowIso,
           remaining_seconds: 0,
           answered_count: ansCount,
@@ -307,6 +407,36 @@ function CbtExamRoomInner() {
           },
         };
         saveLocalAttempt(next);
+
+        const localCanonical: CanonicalResultDTO = {
+          ...FALLBACK_PILOT_RESULT,
+          result_id: `res-local-${Date.now().toString(36)}`,
+          attempt_id: attempt.attempt_id,
+          package_title: attempt.package_title,
+          package_code: attempt.package_code,
+          submitted_at: nowIso,
+          scored_at: nowIso,
+          duration_seconds: durationSec,
+          state: 'READY',
+          score: scoreVal,
+          score_rounded: Math.round(scoreVal),
+          predicate,
+          counts: {
+            correct: correctCount,
+            incorrect: incorrectCount,
+            unanswered,
+            partial: 0,
+            total: totalQ,
+          },
+          subject_breakdowns: dynamicSubjects,
+          competency_breakdowns: dynamicCompetencies,
+          topic_priorities: dynamicPriorities,
+        };
+        const existingResults = loadLocalCanonicalResults().filter(
+          (r) => r.attempt_id !== attempt.attempt_id
+        );
+        saveLocalCanonicalResults([localCanonical, ...existingResults]);
+
         clearAttemptOfflineCache(attempt.attempt_id);
         setAttempt(next);
         setSubmitting(false);

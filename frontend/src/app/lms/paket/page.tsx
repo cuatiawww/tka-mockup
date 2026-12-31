@@ -292,7 +292,7 @@ function StudentPackagesInner() {
                 type="text"
                 value={voucherCode}
                 onChange={(e) => setVoucherCode(e.target.value)}
-                placeholder="Contoh: PILOT-SMA-2026"
+                placeholder="Contoh: SMA20 atau GRATIS100"
                 aria-label="Kode voucher"
                 className="min-h-[44px] px-4 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] focus:border-[#C41920] focus:bg-white outline-none text-sm font-semibold uppercase sm:w-56"
               />

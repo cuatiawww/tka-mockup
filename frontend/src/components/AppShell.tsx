@@ -274,8 +274,8 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
       },
       {
         href: '/lms/profil-ai',
-        label: 'Profil Kemampuan',
-        shortLabel: 'Profil',
+        label: 'Target & Karier',
+        shortLabel: 'Target',
         icon: <IconGradCap className="w-4 h-4" />,
       },
       {

@@ -12,6 +12,7 @@ from app.api.v1.endpoints import (
     registration,
     results_evaluation,
     student_dashboard,
+    study_planner,
     tryout_packages,
     users,
 )
@@ -29,5 +30,6 @@ api_router.include_router(tryout_packages.router)
 api_router.include_router(cbt_attempts.router)
 api_router.include_router(results_evaluation.router)
 api_router.include_router(payments.router)
+api_router.include_router(study_planner.router)
 api_router.include_router(integration.router)
 api_router.include_router(users.router)

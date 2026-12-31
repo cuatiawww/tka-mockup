@@ -2,7 +2,7 @@
   "users": [
     {
       "id": "user-superadmin-1",
-      "name": "Nadia Kusuma (Super Admin Demo)",
+      "name": "Nadia Kusuma",
       "email": "superadmin@tkamockup.id",
       "password": "admin123",
       "role": "super_admin",
@@ -12,7 +12,7 @@
     },
     {
       "id": "user-guru-1",
-      "name": "Bapak Hendra Wijaya (Guru Demo)",
+      "name": "Bapak Hendra Wijaya",
       "email": "guru@tkamockup.id",
       "password": "guru123",
       "role": "guru",
@@ -22,7 +22,7 @@
     },
     {
       "id": "user-siswa-1",
-      "name": "Alya Pratama (Murid Demo)",
+      "name": "Alya Pratama",
       "email": "siswa@tkamockup.id",
       "password": "siswa123",
       "role": "murid",
@@ -36,7 +36,7 @@
     },
     {
       "id": "user-siswa-2",
-      "name": "Dimas Saputra (Murid Baru Demo)",
+      "name": "Dimas Saputra",
       "email": "dimas@tkamockup.id",
       "password": "siswa123",
       "role": "murid",

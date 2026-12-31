@@ -201,7 +201,7 @@ function CheckoutPackageInner() {
         expires_at: new Date(now.getTime() + 30 * 60 * 1000).toISOString(),
         paid_at: isZero ? now.toISOString() : null,
         created_at: now.toISOString(),
-        student_name: currentUser?.name ?? 'Alya Pratama',
+        student_name: (currentUser?.name ?? 'Alya Pratama').replace(/\s*\([^)]*Demo[^)]*\)/gi, '').trim(),
         student_email: currentUser?.email ?? 'siswa@garudacerdas.id',
         transaction: isZero
           ? null
@@ -230,7 +230,7 @@ function CheckoutPackageInner() {
           {
             id: grantId,
             student_id: 'stu-alya-sma',
-            student_name: currentUser?.name ?? 'Alya Pratama',
+            student_name: (currentUser?.name ?? 'Alya Pratama').replace(/\s*\([^)]*Demo[^)]*\)/gi, '').trim(),
             student_email: currentUser?.email ?? 'siswa@garudacerdas.id',
             student_level_code: info.level_code,
             student_grade_name: info.grade_name,

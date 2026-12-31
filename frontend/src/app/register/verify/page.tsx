@@ -125,10 +125,12 @@ function VerifyEmailContent() {
 
               <div className="pt-2 flex flex-col sm:flex-row gap-3">
                 <Link
-                  href="/lms"
+                  href={result.requires_guardian_consent ? '/lms' : '/lms/minat-target'}
                   className="tka-btn min-h-[46px] flex-1 inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-[#B91C1C] hover:bg-[#991B1B] text-white font-extrabold text-sm"
                 >
-                  Masuk ke Dashboard →
+                  {result.requires_guardian_consent
+                    ? 'Masuk ke Dashboard →'
+                    : 'Lanjut Isi Profil & Minat →'}
                 </Link>
               </div>
             </>
