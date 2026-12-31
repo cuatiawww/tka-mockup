@@ -31,6 +31,16 @@ from app.models.master_data import (
     SchoolImportBatch,
     SchoolImportRow,
 )
+from app.models.payments import (
+    MentoringRequest,
+    Order,
+    PaymentRefund,
+    PaymentTransaction,
+    PaymentVoucher,
+    PaymentWebhookEvent,
+    VoucherPackageScope,
+    VoucherRedemption,
+)
 from app.models.question_bank import (
     Competency,
     QuestionBankItem,
@@ -138,4 +148,12 @@ __all__ = [
     "ResultBreakdown",
     "AttemptBehaviorSummary",
     "ResultRegradeRequest",
+    "PaymentVoucher",
+    "VoucherPackageScope",
+    "Order",
+    "VoucherRedemption",
+    "PaymentTransaction",
+    "PaymentWebhookEvent",
+    "PaymentRefund",
+    "MentoringRequest",
 ]

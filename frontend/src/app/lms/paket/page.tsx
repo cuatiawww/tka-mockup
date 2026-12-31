@@ -117,9 +117,17 @@ function StudentPackagesInner() {
       });
       return;
     }
+    const targetPkg =
+      catalogPackages.find((p) => p.price_idr > 0) ?? catalogPackages[0];
+    if (targetPkg) {
+      router.push(
+        `/lms/checkout/${encodeURIComponent(targetPkg.package_id)}?voucher=${encodeURIComponent(cleaned)}`
+      );
+      return;
+    }
     setVoucherFeedback({
       tone: 'info',
-      text: `Kode "${cleaned}" akan divalidasi secara otomatis pada tahap aktivasi paket untuk memastikan kuota dan masa berlaku.`,
+      text: `Kode "${cleaned}" siap digunakan saat memilih paket try out di bawah.`,
     });
   };
 
@@ -382,9 +390,13 @@ function StudentPackagesInner() {
                           <IconArrowRight className="w-3.5 h-3.5" />
                         </button>
                       ) : (
-                        <span className="text-[11px] font-bold text-[#64748B]">
-                          Perlu aktivasi akses
-                        </span>
+                        <Link
+                          href={`/lms/checkout/${encodeURIComponent(pkg.package_id)}`}
+                          className="tka-btn min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#B91C1C] text-white text-xs font-extrabold transition-colors"
+                        >
+                          <span>{pkg.price_idr > 0 ? 'Beli Paket' : 'Aktifkan'}</span>
+                          <IconArrowRight className="w-3.5 h-3.5" />
+                        </Link>
                       )}
                     </div>
                   </article>

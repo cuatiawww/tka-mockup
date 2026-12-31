@@ -261,6 +261,12 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
         badge: myAttemptsCount || undefined,
       },
       {
+        href: '/lms/transaksi',
+        label: 'Transaksi',
+        shortLabel: 'Transaksi',
+        icon: <IconLayers className="w-4 h-4" />,
+      },
+      {
         href: '/lms/latihan-ai',
         label: 'Latihan AI',
         shortLabel: 'Latihan AI',
@@ -719,6 +725,11 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
       label: 'Paket Try Out',
       icon: <IconClipboard className="w-4 h-4" />,
       children: paketTryOutSubNav,
+    },
+    {
+      href: '/cms/pembayaran',
+      label: 'Pembayaran & Voucher',
+      icon: <IconLayers className="w-4 h-4" />,
     },
     {
       href: '/cms/integrasi',

@@ -32,6 +32,7 @@ from app.models import (
     PackagePublicationLog,
     PackageQuestionItem,
     PackageSection,
+    PaymentVoucher,
     Permission,
     QuestionBankItem,
     QuestionKey,
@@ -1614,6 +1615,124 @@ def seed_initial_data() -> None:
                     db.flush()
                     if pos > 0:
                         score_cbt_attempt(db, att.id)
+
+        # 11. GC-07 Published Paid SMA Package (Rp25.000) & Canonical Vouchers (SMA20, GRATIS100, HEMAT5000)
+        if admin_user and default_ay and sma_level and sma_grade12:
+            prem_pkg = db.scalar(
+                select(TryoutPackage).where(TryoutPackage.code == "PKG-SMA-PREM-01")
+            )
+            if not prem_pkg:
+                prem_pkg = TryoutPackage(
+                    code="PKG-SMA-PREM-01",
+                    slug="paket-tryout-diagnostik-sma-berbayar",
+                    created_by=admin_user.id,
+                )
+                db.add(prem_pkg)
+                db.flush()
+
+                prem_ver = TryoutPackageVersion(
+                    package_id=prem_pkg.id,
+                    version_no=1,
+                    revision_no=1,
+                    status="PUBLISHED",
+                    title="Paket Try Out Diagnostik SMA",
+                    description="Simulasi lengkap TKA Wajib SMA Kelas 12 (Matematika Wajib, Bahasa Indonesia, Bahasa Inggris) dengan skor deterministik dan pembahasan lengkap.",
+                    level_id=sma_level.id,
+                    grade_id=sma_grade12.id,
+                    academic_year_id=default_ay.id,
+                    access_type="PAID",
+                    price_idr=25000,
+                    duration_seconds=1500,
+                    max_attempts=1,
+                    opens_at=now - timedelta(days=1),
+                    closes_at=now + timedelta(days=180),
+                    access_days=30,
+                    selection_mode="FIXED",
+                    scoring_policy="EXACT_MATCH_V1",
+                    release_policy={
+                        "show_score_immediately": True,
+                        "show_explanation_after_submit": True,
+                        "hide_key_during_exam": True,
+                    },
+                    published_at=now,
+                )
+                db.add(prem_ver)
+                db.flush()
+
+                for sec_pos, (subj_id, target_cnt, q_codes) in enumerate(
+                    [
+                        ("matematika-wajib", 4, ["MAT-SMA-001", "MAT-SMA-002", "MAT-SMA-003", "MAT-SMA-004"]),
+                        ("bahasa-indonesia", 3, ["BIN-SMA-001", "BIN-SMA-002", "BIN-SMA-003"]),
+                        ("bahasa-inggris", 3, ["ING-SMA-001", "ING-SMA-002", "ING-SMA-003"]),
+                    ],
+                    start=1,
+                ):
+                    sec = PackageSection(
+                        package_version_id=prem_ver.id,
+                        subject_id=subj_id,
+                        section_type="REQUIRED",
+                        position=sec_pos,
+                        target_count=target_cnt,
+                    )
+                    db.add(sec)
+                    db.flush()
+                    for q_pos, q_code in enumerate(q_codes, start=1):
+                        q_item = db.scalar(
+                            select(QuestionBankItem).where(QuestionBankItem.code == q_code)
+                        )
+                        if not q_item:
+                            continue
+                        q_ver = db.scalar(
+                            select(QuestionVersion).where(
+                                QuestionVersion.question_id == q_item.id,
+                                QuestionVersion.status == "PUBLISHED",
+                            )
+                        )
+                        if q_ver:
+                            db.add(
+                                PackageQuestionItem(
+                                    section_id=sec.id,
+                                    question_version_id=q_ver.id,
+                                    position=q_pos,
+                                    points=Decimal("10.00"),
+                                )
+                            )
+
+                db.add(
+                    PackagePublicationLog(
+                        version_id=prem_ver.id,
+                        actor_id=admin_user.id,
+                        action="PUBLISHED",
+                        note="Publikasi paket Try Out Diagnostik SMA berbayar (Rp25.000, 10 soal).",
+                    )
+                )
+                created_pkgs += 1
+
+            gc07_vouchers = [
+                ("SMA20", "Diskon 20% Try Out SMA", "PERCENT", 20, 10000, 0, 200, 3),
+                ("GRATIS100", "Voucher Gratis 100% Try Out SMA", "PERCENT", 100, None, 0, 50, 1),
+                ("HEMAT5000", "Potongan Langsung Rp5.000", "FIXED", 5000, None, 15000, 150, 2),
+            ]
+            for v_code, v_title, v_type, v_val, v_max, v_min, v_quota, v_per_stu in gc07_vouchers:
+                if not db.scalar(
+                    select(PaymentVoucher.id).where(PaymentVoucher.code_normalized == v_code)
+                ):
+                    db.add(
+                        PaymentVoucher(
+                            code_normalized=v_code,
+                            title=v_title,
+                            discount_type=v_type,
+                            value=v_val,
+                            max_discount_idr=v_max,
+                            min_order_idr=v_min,
+                            starts_at=now - timedelta(days=1),
+                            ends_at=now + timedelta(days=180),
+                            quota=v_quota,
+                            per_student_limit=v_per_stu,
+                            active=True,
+                            created_by=admin_user.id,
+                        )
+                    )
 
         db.commit()
         print(

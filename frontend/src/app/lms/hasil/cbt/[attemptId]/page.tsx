@@ -22,6 +22,11 @@ import {
   type QuestionOutcome,
   type ResultReviewResponse,
 } from '@/lib/results-api';
+import {
+  apiMeCreateMentoring,
+  loadLocalMentoring,
+  saveLocalMentoring,
+} from '@/lib/payments-api';
 
 type ResultTab = 'ringkasan' | 'kompetensi' | 'pembahasan' | 'riwayat';
 
@@ -39,6 +44,15 @@ function CanonicalResultContent() {
   const [loadingReview, setLoadingReview] = useState(false);
   const [errorText, setErrorText] = useState<string | null>(null);
   const [reviewFilter, setReviewFilter] = useState<'ALL' | QuestionOutcome>('ALL');
+
+  // Voluntary Mentoring Modal (End-to-End SMA Step 9 — E2E-07)
+  const [mentoringOpen, setMentoringOpen] = useState(false);
+  const [mentorType, setMentorType] = useState<'TEACHER' | 'PSYCHOLOGIST'>('TEACHER');
+  const [mentorSchedule, setMentorSchedule] = useState('Sabtu, 10:00 WIB');
+  const [mentorTopic, setMentorTopic] = useState('');
+  const [mentorConsent, setMentorConsent] = useState(false);
+  const [savingMentoring, setSavingMentoring] = useState(false);
+  const [mentoringNotice, setMentoringNotice] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     if (!attemptId) return;
@@ -101,6 +115,54 @@ function CanonicalResultContent() {
     if (reviewFilter === 'ALL') return review.items;
     return review.items.filter((it) => it.outcome === reviewFilter);
   }, [review, reviewFilter]);
+
+  const handleSubmitMentoring = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!mentorConsent || mentorTopic.trim().length < 5) return;
+    setSavingMentoring(true);
+    const res = await apiMeCreateMentoring({
+      result_id: result?.result_id ?? null,
+      mentor_type: mentorType,
+      preferred_schedule: mentorSchedule.trim() || 'Jadwal fleksibel',
+      topic_note: mentorTopic.trim(),
+      consent_accepted: mentorConsent,
+    });
+    if (res.ok) {
+      setMentoringNotice(
+        `Permintaan bimbingan dengan ${
+          mentorType === 'PSYCHOLOGIST' ? 'Psikolog Pendidikan' : 'Guru Pembimbing'
+        } telah dicatat. Tim akan mengonfirmasi jadwalmu.`
+      );
+      setMentoringOpen(false);
+      setMentorTopic('');
+      setMentorConsent(false);
+    } else if (res.unreachable) {
+      const existing = loadLocalMentoring();
+      saveLocalMentoring([
+        {
+          id: `mnt-${Date.now()}`,
+          student_name: 'Alya Pratama',
+          result_id: result?.result_id ?? null,
+          mentor_type: mentorType,
+          preferred_schedule: mentorSchedule.trim() || 'Jadwal fleksibel',
+          topic_note: mentorTopic.trim(),
+          consent_accepted: true,
+          status: 'PENDING',
+          created_at: new Date().toISOString(),
+        },
+        ...existing,
+      ]);
+      setMentoringNotice(
+        `Permintaan bimbingan dengan ${
+          mentorType === 'PSYCHOLOGIST' ? 'Psikolog Pendidikan' : 'Guru Pembimbing'
+        } telah dicatat.`
+      );
+      setMentoringOpen(false);
+      setMentorTopic('');
+      setMentorConsent(false);
+    }
+    setSavingMentoring(false);
+  };
 
   return (
     <AppShell allowedRoles={['murid']} hideRightPanel>
@@ -392,6 +454,42 @@ function CanonicalResultContent() {
                     </div>
                   )}
                 </section>
+
+                {/* Optional Mentoring & Next Try Out Strip (End-to-End SMA Steps 9 & 10 — E2E-07, E2E-08) */}
+                <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-2 pt-1">
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-extrabold text-[#0F172A]">
+                      Ingin berdiskusi lebih lanjut atau lanjut try out berikutnya?
+                    </p>
+                    <p className="text-xs text-[#64748B]">
+                      Bimbingan bersifat sukarela dan tidak memengaruhi akses try out kamu.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setMentoringOpen(true)}
+                      className="min-h-[42px] px-4 py-2 rounded-xl bg-white hover:bg-[#FEF2F2] border border-[#CBD5E1] hover:border-[#FECACA] text-xs sm:text-sm font-bold text-[#0F172A] hover:text-[#B91C1C] cursor-pointer"
+                    >
+                      Minta Bimbingan (Opsional)
+                    </button>
+                    <Link
+                      href="/lms/paket"
+                      className="min-h-[42px] px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs sm:text-sm font-bold inline-flex items-center"
+                    >
+                      Try Out Berikutnya →
+                    </Link>
+                  </div>
+                </section>
+
+                {mentoringNotice && (
+                  <div
+                    role="status"
+                    className="rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-3 text-xs sm:text-sm font-semibold text-[#047857]"
+                  >
+                    {mentoringNotice}
+                  </div>
+                )}
               </div>
             )}
 
@@ -666,6 +764,120 @@ function CanonicalResultContent() {
               </section>
             )}
           </>
+        )}
+
+        {/* Voluntary Consent-Gated Mentoring Modal (E2E-07) */}
+        {mentoringOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              className="fixed inset-0 bg-[#0F172A]/50"
+              onClick={() => setMentoringOpen(false)}
+              aria-hidden="true"
+            />
+            <form
+              onSubmit={handleSubmitMentoring}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Ajukan bimbingan sukarela"
+              className="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 space-y-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-lg font-extrabold text-[#0F172A]">
+                    Permintaan Bimbingan (Opsional)
+                  </h3>
+                  <p className="text-xs text-[#64748B] mt-0.5">
+                    Pilih pendamping akademik atau psikolog pendidikan secara sukarela.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMentoringOpen(false)}
+                  className="min-h-[34px] min-w-[34px] rounded-xl bg-[#F1F5F9] text-[#475569] font-bold cursor-pointer"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="space-y-3 text-sm">
+                <div>
+                  <label htmlFor="mentor-type" className="block text-xs font-bold text-[#334155] mb-1">
+                    Pilih Pendamping
+                  </label>
+                  <select
+                    id="mentor-type"
+                    value={mentorType}
+                    onChange={(e) => setMentorType(e.target.value as 'TEACHER' | 'PSYCHOLOGIST')}
+                    className="w-full min-h-[42px] rounded-xl border border-[#CBD5E1] px-3 text-sm"
+                  >
+                    <option value="TEACHER">Guru Pembimbing Akademik</option>
+                    <option value="PSYCHOLOGIST">Psikolog Pendidikan (Konsultasi Belajar)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="mentor-schedule" className="block text-xs font-bold text-[#334155] mb-1">
+                    Preferensi Jadwal
+                  </label>
+                  <input
+                    id="mentor-schedule"
+                    type="text"
+                    required
+                    value={mentorSchedule}
+                    onChange={(e) => setMentorSchedule(e.target.value)}
+                    placeholder="Contoh: Sabtu, 10:00 WIB"
+                    className="w-full min-h-[42px] rounded-xl border border-[#CBD5E1] px-3 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="mentor-topic" className="block text-xs font-bold text-[#334155] mb-1">
+                    Topik yang Ingin Dibahas
+                  </label>
+                  <textarea
+                    id="mentor-topic"
+                    required
+                    minLength={5}
+                    rows={3}
+                    value={mentorTopic}
+                    onChange={(e) => setMentorTopic(e.target.value)}
+                    placeholder="Contoh: Ingin membahas strategi soal Persamaan Linear & manajemen waktu."
+                    className="w-full rounded-xl border border-[#CBD5E1] p-3 text-sm"
+                  />
+                </div>
+
+                <label className="flex items-start gap-2.5 text-xs text-[#334155] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={mentorConsent}
+                    onChange={(e) => setMentorConsent(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-[#B91C1C] shrink-0"
+                  />
+                  <span>
+                    Saya menyetujui secara sukarela agar ringkasan capaian akademik try out ini dibagikan secara terbatas kepada pendamping yang saya pilih.
+                  </span>
+                </label>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setMentoringOpen(false)}
+                  className="min-h-[40px] px-4 rounded-xl bg-[#F1F5F9] text-xs font-bold text-[#334155] cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingMentoring || !mentorConsent || mentorTopic.trim().length < 5}
+                  className="min-h-[40px] px-5 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {savingMentoring ? 'Mengirim...' : 'Kirim Permintaan'}
+                </button>
+              </div>
+            </form>
+          </div>
         )}
       </div>
     </AppShell>

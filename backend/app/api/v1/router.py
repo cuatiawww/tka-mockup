@@ -6,6 +6,7 @@ from app.api.v1.endpoints import (
     health,
     integration,
     master_data,
+    payments,
     public_landing,
     question_bank,
     registration,
@@ -27,5 +28,6 @@ api_router.include_router(student_dashboard.router)
 api_router.include_router(tryout_packages.router)
 api_router.include_router(cbt_attempts.router)
 api_router.include_router(results_evaluation.router)
+api_router.include_router(payments.router)
 api_router.include_router(integration.router)
 api_router.include_router(users.router)
