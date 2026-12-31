@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -386,13 +386,17 @@ def admin_create_subject_alias(
     }
 
 
-@router.delete("/admin/integration/subject-aliases/{alias_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/admin/integration/subject-aliases/{alias_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+)
 def admin_delete_subject_alias(
     alias_id: UUID,
     request: Request,
     actor: User = Depends(_require_admin_integrator),
     db: Session = Depends(get_db),
-) -> None:
+) -> Response:
     alias = db.get(SubjectCodeAlias, alias_id)
     if not alias:
         raise HTTPException(status_code=404, detail="Alias kode mapel tidak ditemukan.")
@@ -408,6 +412,7 @@ def admin_delete_subject_alias(
     )
     db.delete(alias)
     db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ---------------------------------------------------------------------------
