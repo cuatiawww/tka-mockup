@@ -9,6 +9,20 @@ from app.models.auth_access import (
     Permission,
     RolePermission,
 )
+from app.models.cbt_attempts import (
+    CbtAttempt,
+    CbtAttemptAnswer,
+    CbtAttemptAnswerRevision,
+    CbtAttemptEvent,
+    CbtAttemptQuestion,
+    CbtAttemptSession,
+    CbtAttemptSubmission,
+)
+from app.models.integration import (
+    PackageValidationRun,
+    QuestionLegacyMapping,
+    SubjectCodeAlias,
+)
 from app.models.master_data import (
     AcademicYear,
     GradeSubject,
@@ -43,6 +57,21 @@ from app.models.registration import (
     SchoolRequest,
     StudentProfile,
     UserRole,
+)
+from app.models.results_evaluation import (
+    AttemptBehaviorSummary,
+    AttemptResult,
+    ResultBreakdown,
+    ResultQuestionItem,
+    ResultRegradeRequest,
+)
+from app.models.tryout_packages import (
+    PackagePublicationLog,
+    PackageQuestionItem,
+    PackageSection,
+    StudentPackageGrant,
+    TryoutPackage,
+    TryoutPackageVersion,
 )
 from app.models.user import User
 
@@ -88,4 +117,25 @@ __all__ = [
     "ExamPackage",
     "Attempt",
     "Voucher",
+    "TryoutPackage",
+    "TryoutPackageVersion",
+    "PackageSection",
+    "PackageQuestionItem",
+    "StudentPackageGrant",
+    "PackagePublicationLog",
+    "CbtAttempt",
+    "CbtAttemptQuestion",
+    "CbtAttemptAnswer",
+    "CbtAttemptAnswerRevision",
+    "CbtAttemptEvent",
+    "CbtAttemptSession",
+    "CbtAttemptSubmission",
+    "QuestionLegacyMapping",
+    "SubjectCodeAlias",
+    "PackageValidationRun",
+    "AttemptResult",
+    "ResultQuestionItem",
+    "ResultBreakdown",
+    "AttemptBehaviorSummary",
+    "ResultRegradeRequest",
 ]

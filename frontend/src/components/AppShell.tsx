@@ -129,6 +129,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     'Master Data': true,
     'Bank Soal': true,
+    'Paket Try Out': true,
   });
 
   const toggleMenuGroup = (label: string) => {
@@ -661,6 +662,15 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
     { href: '/cms/bank-soal/impor', label: 'Impor Soal' },
   ];
 
+  const paketTryOutSubNav: SubNavItem[] = [
+    { href: '/cms/paket-ujian', label: 'Daftar Paket' },
+    { href: '/cms/paket-ujian/editor', label: 'Buat Paket' },
+    { href: '/cms/paket-ujian/validasi', label: 'Validasi & Publikasi' },
+    { href: '/cms/paket-ujian/akses', label: 'Hak Akses Peserta' },
+    { href: '/cms/paket-ujian/aktivitas', label: 'Log Aktivitas CBT' },
+    { href: '/cms/paket-ujian/hasil', label: 'Hasil & Evaluasi' },
+  ];
+
   const isSubNavActive = (href: string) => {
     if (href === '/cms/bank-soal') {
       return (
@@ -669,6 +679,17 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
         (pathname.startsWith('/cms/bank-soal/') &&
           !pathname.startsWith('/cms/bank-soal/tambah') &&
           !pathname.startsWith('/cms/bank-soal/impor'))
+      );
+    }
+    if (href === '/cms/paket-ujian') {
+      return (
+        pathname === '/cms/paket-ujian' ||
+        (pathname.startsWith('/cms/paket-ujian/') &&
+          !pathname.startsWith('/cms/paket-ujian/editor') &&
+          !pathname.startsWith('/cms/paket-ujian/validasi') &&
+          !pathname.startsWith('/cms/paket-ujian/akses') &&
+          !pathname.startsWith('/cms/paket-ujian/aktivitas') &&
+          !pathname.startsWith('/cms/paket-ujian/hasil'))
       );
     }
     return isNavActive(href);
@@ -695,9 +716,14 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
     },
     {
       href: '/cms/paket-ujian',
-      label: 'Paket Ujian',
+      label: 'Paket Try Out',
       icon: <IconClipboard className="w-4 h-4" />,
-      badge: publishedCount,
+      children: paketTryOutSubNav,
+    },
+    {
+      href: '/cms/integrasi',
+      label: 'Audit Integrasi',
+      icon: <IconSparkles className="w-4 h-4" />,
     },
     { href: '/cms/siswa', label: 'Analitik Siswa', icon: <IconTarget className="w-4 h-4" /> },
     ...(currentUser.role === 'super_admin'
@@ -722,6 +748,8 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
     if (matchedMaster) return `Master Data / ${matchedMaster.label}`;
     const matchedBank = bankSoalSubNav.find((s) => isSubNavActive(s.href));
     if (matchedBank) return `Bank Soal / ${matchedBank.label}`;
+    const matchedPkg = paketTryOutSubNav.find((s) => isSubNavActive(s.href));
+    if (matchedPkg) return `Paket Try Out / ${matchedPkg.label}`;
     return adminNav.find((n) => !n.children && isNavActive(n.href))?.label ?? 'Manajemen CMS';
   })();
 

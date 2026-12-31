@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from app.api.v1.deps import AuthBundle, get_full_scope_bundle
 from app.db.session import get_db
 from app.models.academic import Subject
+from app.models.integration import SubjectCodeAlias
 from app.models.master_data import GradeSubject
 from app.models.question_bank import (
     Competency,
@@ -1110,11 +1111,16 @@ def admin_clone_new_version(
 @router.get("/admin/published-question-versions")
 def admin_list_published_versions(
     level_id: UUID | None = Query(default=None),
+    grade_id: UUID | None = Query(default=None),
     subject_id: str | None = Query(default=None),
+    competency_id: UUID | None = Query(default=None),
     difficulty: str | None = Query(default=None),
+    query: str | None = Query(default=None, max_length=150),
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=25, ge=1, le=100),
     _: User = Depends(_require_qb_author),
     db: Session = Depends(get_db),
-) -> list[dict[str, Any]]:
+) -> dict[str, Any]:
     stmt = (
         select(QuestionVersion, QuestionBankItem)
         .join(QuestionBankItem, QuestionBankItem.id == QuestionVersion.question_id)
@@ -1122,12 +1128,36 @@ def admin_list_published_versions(
     )
     if level_id:
         stmt = stmt.where(QuestionVersion.level_id == level_id)
+    if grade_id:
+        stmt = stmt.where(QuestionVersion.grade_id == grade_id)
     if subject_id:
         stmt = stmt.where(QuestionVersion.subject_id == subject_id)
+    if competency_id:
+        stmt = stmt.where(QuestionVersion.competency_id == competency_id)
     if difficulty in {"EASY", "MEDIUM", "HARD"}:
         stmt = stmt.where(QuestionVersion.difficulty == difficulty)
-    rows = list(db.execute(stmt.order_by(QuestionVersion.published_at.desc()).limit(100)).all())
-    return [_serialize_version_detail(db, q, v) for v, q in rows]
+    if query and query.strip():
+        pat = f"%{query.strip()}%"
+        stmt = stmt.where(
+            or_(
+                QuestionBankItem.code.ilike(pat),
+                QuestionVersion.stem_text.ilike(pat),
+            )
+        )
+    total = int(db.scalar(select(func.count()).select_from(stmt.subquery())) or 0)
+    rows = list(
+        db.execute(
+            stmt.order_by(QuestionVersion.published_at.desc())
+            .offset((page - 1) * limit)
+            .limit(limit)
+        ).all()
+    )
+    return {
+        "items": [_serialize_version_detail(db, q, v) for v, q in rows],
+        "total": total,
+        "page": page,
+        "limit": limit,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -1298,7 +1328,15 @@ def admin_stage_question_import(
     grades = {
         (g.level_id, g.grade_no): g for g in db.scalars(select(Grade)).all()
     }
-    subjects_by_code = {s.code.upper(): s for s in db.scalars(select(Subject)).all()}
+    all_subjects = list(db.scalars(select(Subject)).all())
+    subjects_by_id = {s.id: s for s in all_subjects}
+    subjects_by_code = {s.code.upper(): s for s in all_subjects}
+    alias_rows = list(db.scalars(select(SubjectCodeAlias)).all())
+    subject_aliases: dict[str, Subject] = {}
+    for al in alias_rows:
+        target_s = subjects_by_id.get(al.subject_id)
+        if target_s:
+            subject_aliases[al.legacy_code.upper()] = target_s
     comps = list(db.scalars(select(Competency)).all())
     comp_by_key = {(c.subject_id, c.level_id, c.code.upper()): c for c in comps}
     comp_fallback = {(c.subject_id, c.level_id): c for c in comps}
@@ -1341,9 +1379,9 @@ def admin_stage_question_import(
             errs.append(f"Kelas '{grade_no_raw or '-'}' tidak sesuai jenjang {lv_code or '-'}.")
 
         subj_code = str(raw.get("subject_code") or "").strip().upper()
-        subj = subjects_by_code.get(subj_code)
+        subj = subjects_by_code.get(subj_code) or subject_aliases.get(subj_code)
         if not subj:
-            errs.append(f"Kode mapel '{subj_code or '-'}' tidak ditemukan di Master Data.")
+            errs.append(f"Kode mapel '{subj_code or '-'}' tidak ditemukan di Master Data atau Alias Mapel.")
 
         comp_code = str(raw.get("competency_code") or "").strip().upper()
         comp = None

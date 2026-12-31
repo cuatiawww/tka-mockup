@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AppShell } from '@/components/AppShell';
 import {
@@ -15,17 +15,36 @@ import { useTKA } from '@/components/TKAProvider';
 import { IconPlus, IconUsers } from '@/components/Icons';
 import { COGNITIVE_LABELS } from '@/lib/ai-engine';
 import { labelJenjang } from '@/lib/formatters';
-import type { CognitiveLevel } from '@/types/tka';
+import {
+  apiIntegrationSummary,
+  FALLBACK_INTEGRATION_SUMMARY,
+  type IntegrationSummaryDTO,
+} from '@/lib/integration-api';
+import type { CognitiveLevel, Jenjang } from '@/types/tka';
 
 export default function CMSDashboardPage() {
   const { store, currentUser } = useTKA();
   const isSuperAdmin = currentUser?.role === 'super_admin';
 
+  const [canonical, setCanonical] = useState<IntegrationSummaryDTO>(FALLBACK_INTEGRATION_SUMMARY);
+  const [loadingSummary, setLoadingSummary] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const res = await apiIntegrationSummary();
+      if (!active) return;
+      if (res.ok) {
+        setCanonical(res.data);
+      }
+      setLoadingSummary(false);
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const stats = useMemo(() => {
-    const superAdminCount = store.users.filter((u) => u.role === 'super_admin').length;
-    const guruCount = store.users.filter((u) => u.role === 'guru').length;
-    const muridCount = store.users.filter((u) => u.role === 'murid').length;
-    const publishedExams = store.exams.filter((e) => e.status === 'published' && !e.isAdaptive).length;
     const classroomCount = store.classrooms?.length ?? 0;
     const activeVouchers = (store.vouchers ?? []).filter((v) => v.active).length;
 
@@ -77,43 +96,23 @@ export default function CMSDashboardPage() {
       })
     );
 
-    const formatTotals = {
-      pg: store.questions.filter((q) => q.format === 'pg').length,
-      mcma: store.questions.filter((q) => q.format === 'pgk_mcma').length,
-      kategori: store.questions.filter((q) => q.format === 'pgk_kategori').length,
-    };
-
-    const bankBySubject = store.subjects
-      .map((subj) => {
-        const qs = store.questions.filter((q) => q.subjectId === subj.id);
-        return {
-          id: subj.id,
-          name: subj.name,
-          jenjang: subj.jenjang[0],
-          total: qs.length,
-          pg: qs.filter((q) => q.format === 'pg').length,
-          mcma: qs.filter((q) => q.format === 'pgk_mcma').length,
-          kategori: qs.filter((q) => q.format === 'pgk_kategori').length,
-        };
-      })
-      .filter((row) => row.total > 0);
-
     return {
-      superAdminCount,
-      guruCount,
-      muridCount,
-      publishedExams,
       classroomCount,
       activeVouchers,
       subtopicChartItems,
       cognitiveItems,
-      formatTotals,
-      bankBySubject,
     };
   }, [store]);
 
   const firstName =
     currentUser?.name.replace(/\(.*?\)/g, '').trim().split(/\s+/)[0] ?? 'Admin';
+
+  const qbTotal = canonical.bank_soal.total;
+  const qbPublished = canonical.bank_soal.published;
+  const pkgPublished = canonical.tryout_packages.published;
+  const pkgTotal = canonical.tryout_packages.total;
+  const cbtTotal = canonical.cbt_attempts.total;
+  const cbtSubmitted = canonical.cbt_attempts.submitted;
 
   return (
     <AppShell allowedRoles={['super_admin', 'guru']}>
@@ -132,10 +131,19 @@ export default function CMSDashboardPage() {
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A] mt-0.5">
                   Halo, {firstName}!
                 </h1>
+                <p className="text-xs sm:text-sm text-[#475569] mt-0.5">
+                  Ringkasan terpadu Bank Soal, Paket Try Out, dan aktivitas peserta aktual.
+                </p>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-2 shrink-0">
+              <Link
+                href="/cms/paket-ujian/validasi"
+                className="tka-btn min-h-[42px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-[#FEF2F2] text-[#0F172A] border border-[#E2E8F0] text-xs sm:text-sm font-bold"
+              >
+                <span>Validasi Paket</span>
+              </Link>
               {isSuperAdmin && (
                 <Link
                   href="/cms/pengguna"
@@ -146,17 +154,17 @@ export default function CMSDashboardPage() {
                 </Link>
               )}
               <Link
-                href="/cms/bank-soal?new=1"
+                href="/cms/bank-soal/tambah"
                 className="tka-btn min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-bold"
               >
                 <IconPlus className="w-4 h-4" />
-                <span>Input Soal</span>
+                <span>Tambah Soal</span>
               </Link>
             </div>
           </div>
         </section>
 
-        {/* 4 KPI Summary Cards */}
+        {/* 4 Canonical KPI Summary Cards (Single Source of Truth — INT-001 & INT-009) */}
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
           <Link
             href="/cms/bank-soal"
@@ -165,10 +173,10 @@ export default function CMSDashboardPage() {
             <LottieBadge name="books" className="w-11 h-11" />
             <div className="min-w-0">
               <p className="text-2xl font-extrabold text-[#B91C1C] tabular-nums-mono">
-                {store.questions.length}
+                {loadingSummary ? '—' : qbTotal}
               </p>
               <p className="text-xs font-bold text-[#0F172A] group-hover:text-[#B91C1C] truncate">
-                Bank Soal
+                Bank Soal ({qbPublished} Terbit)
               </p>
             </div>
           </Link>
@@ -180,41 +188,41 @@ export default function CMSDashboardPage() {
             <LottieBadge name="laptop" className="w-11 h-11" />
             <div className="min-w-0">
               <p className="text-2xl font-extrabold text-[#D97706] tabular-nums-mono">
-                {stats.publishedExams}
+                {loadingSummary ? '—' : pkgPublished}
               </p>
               <p className="text-xs font-bold text-[#0F172A] group-hover:text-[#B91C1C] truncate">
-                Paket Try Out
+                Paket Terbit (dari {pkgTotal})
               </p>
             </div>
           </Link>
 
           <Link
-            href="/cms/siswa"
+            href="/cms/paket-ujian/aktivitas"
             className="tka-card tka-card-interactive p-4 sm:p-5 flex items-center gap-3.5 group"
           >
             <LottieBadge name="grad-cap" className="w-11 h-11" />
             <div className="min-w-0">
               <p className="text-2xl font-extrabold text-[#0F766E] tabular-nums-mono">
-                {stats.muridCount}
+                {loadingSummary ? '—' : canonical.accounts.students}
               </p>
               <p className="text-xs font-bold text-[#0F172A] group-hover:text-[#B91C1C] truncate">
-                Siswa ({store.attempts.length} sesi)
+                Siswa • {cbtTotal} Sesi ({cbtSubmitted} selesai)
               </p>
             </div>
           </Link>
 
           {isSuperAdmin ? (
             <Link
-              href="/cms/kelas"
+              href="/cms/integrasi"
               className="tka-card tka-card-interactive p-4 sm:p-5 flex items-center gap-3.5 group"
             >
               <LottieBadge name="trophy" className="w-11 h-11" />
               <div className="min-w-0">
                 <p className="text-2xl font-extrabold text-[#0F172A] tabular-nums-mono">
-                  {stats.classroomCount}
+                  {loadingSummary ? '—' : canonical.grants.active}
                 </p>
                 <p className="text-xs font-bold text-[#0F172A] group-hover:text-[#B91C1C] truncate">
-                  Kelas • {stats.activeVouchers} Voucher
+                  Akses Aktif • {canonical.legacy_audit.aliases_count} Alias
                 </p>
               </div>
             </Link>
@@ -241,28 +249,28 @@ export default function CMSDashboardPage() {
           <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
             {[
               {
-                href: '/cms/pengguna?role=guru',
-                title: 'Manajemen Guru',
-                sub: `${stats.guruCount} akun pengajar aktif`,
-                badge: 'Staff',
+                href: '/cms/paket-ujian/validasi',
+                title: 'Validasi & Publikasi Paket',
+                sub: `${canonical.tryout_packages.draft} draft siap diperiksa`,
+                badge: 'Kontrak',
               },
               {
-                href: '/cms/pengguna?role=murid',
-                title: 'Manajemen Akun Siswa',
-                sub: `${stats.muridCount} peserta terdaftar`,
-                badge: 'Peserta',
+                href: '/cms/integrasi',
+                title: 'Audit Integrasi & Alias',
+                sub: `${canonical.legacy_audit.aliases_count} alias mapel • ${canonical.legacy_audit.validation_runs_count} riwayat`,
+                badge: 'Integrasi',
+              },
+              {
+                href: '/cms/pengguna?role=guru',
+                title: 'Manajemen Akun & Guru',
+                sub: `${canonical.accounts.teachers} guru • ${canonical.accounts.students} siswa`,
+                badge: 'Pengguna',
               },
               {
                 href: '/cms/kelas',
-                title: 'Manajemen Kelas & Mapel',
-                sub: `${stats.classroomCount} rombel • ${store.subjects.length} mapel`,
+                title: 'Kelas & Voucher',
+                sub: `${stats.classroomCount} rombel • ${stats.activeVouchers} voucher aktif`,
                 badge: 'Master',
-              },
-              {
-                href: '/cms/kelas?tab=vouchers',
-                title: 'Manajemen Voucher',
-                sub: `${stats.activeVouchers} kode aktif`,
-                badge: 'Akses',
               },
             ].map((item) => (
               <Link
@@ -316,7 +324,7 @@ export default function CMSDashboardPage() {
                 </h2>
                 <p className="text-[11px] text-[#64748B]">
                   {isSuperAdmin
-                    ? `Total ${store.users.length} akun terdaftar`
+                    ? `Total ${canonical.accounts.total_users} akun terdaftar`
                     : 'Pemahaman, Aplikasi & Penalaran (HOTS)'}
                 </p>
               </div>
@@ -329,9 +337,9 @@ export default function CMSDashboardPage() {
             </div>
             {isSuperAdmin ? (
               <RoleDistributionDoughnutChart
-                superAdmins={stats.superAdminCount}
-                teachers={stats.guruCount}
-                students={stats.muridCount}
+                superAdmins={canonical.accounts.super_admins}
+                teachers={canonical.accounts.teachers}
+                students={canonical.accounts.students}
               />
             ) : (
               <CognitiveBarChart items={stats.cognitiveItems} />
@@ -339,28 +347,38 @@ export default function CMSDashboardPage() {
           </div>
         </section>
 
-        {/* Second Analytics Row: Question Format Doughnut + Subject Bank Matrix */}
+        {/* Second Analytics Row: Canonical Question Format Doughnut + Canonical Subject Bank Matrix */}
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-5">
           <div className="xl:col-span-4 tka-card p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3">
-              <h2 className="text-base font-extrabold text-[#0F172A]">Format Bank Soal</h2>
+              <div>
+                <h2 className="text-base font-extrabold text-[#0F172A]">Format Bank Soal</h2>
+                <p className="text-[11px] text-[#64748B]">
+                  {qbTotal} soal aktif ({qbPublished} terbit)
+                </p>
+              </div>
               <Link href="/cms/bank-soal" className="text-xs font-bold text-[#B91C1C] hover:underline">
                 Matriks →
               </Link>
             </div>
             <QuestionFormatDoughnutChart
-              pg={stats.formatTotals.pg}
-              mcma={stats.formatTotals.mcma}
-              kategori={stats.formatTotals.kategori}
+              pg={canonical.bank_soal.by_type.SINGLE_CHOICE}
+              mcma={canonical.bank_soal.by_type.MULTIPLE_CHOICE}
+              kategori={canonical.bank_soal.by_type.TRUE_FALSE_GROUP}
             />
           </div>
 
           <div className="xl:col-span-8 tka-card p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3">
-              <h2 className="text-base font-extrabold text-[#0F172A]">
-                {isSuperAdmin ? 'Akurasi Kognitif & Sebaran Mapel' : 'Sebaran Bank Soal per Mapel'}
-              </h2>
-              <Link href="/cms/bank-soal" className="text-xs font-bold text-[#B91C1C] hover:underline">
+              <div>
+                <h2 className="text-base font-extrabold text-[#0F172A]">
+                  Sebaran Bank Soal per Mata Pelajaran
+                </h2>
+                <p className="text-[11px] text-[#64748B]">
+                  Menampilkan jumlah soal aktif dan status terbit dari sumber Bank Soal utama.
+                </p>
+              </div>
+              <Link href="/cms/bank-soal" className="text-xs font-bold text-[#B91C1C] hover:underline shrink-0">
                 Kelola Bank Soal →
               </Link>
             </div>
@@ -374,22 +392,43 @@ export default function CMSDashboardPage() {
                     <th className="py-2.5 pr-4 font-extrabold text-right">PG</th>
                     <th className="py-2.5 pr-4 font-extrabold text-right">Multi</th>
                     <th className="py-2.5 pr-4 font-extrabold text-right">B/S</th>
+                    <th className="py-2.5 pr-4 font-extrabold text-right">Terbit</th>
                     <th className="py-2.5 font-extrabold text-right">Total</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1F5F9] text-xs sm:text-sm">
-                  {stats.bankBySubject.map((row) => (
-                    <tr key={row.id} className="hover:bg-[#F8FAFC]">
-                      <td className="py-2.5 pr-4 font-bold text-[#0F172A]">{row.name}</td>
-                      <td className="py-2.5 pr-4 text-[#64748B]">{labelJenjang(row.jenjang)}</td>
-                      <td className="py-2.5 pr-4 text-right tabular-nums-mono">{row.pg}</td>
-                      <td className="py-2.5 pr-4 text-right tabular-nums-mono">{row.mcma}</td>
-                      <td className="py-2.5 pr-4 text-right tabular-nums-mono">{row.kategori}</td>
-                      <td className="py-2.5 text-right font-extrabold tabular-nums-mono text-[#0F172A]">
-                        {row.total}
+                  {canonical.bank_soal.by_subject.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-6 text-center text-[#64748B]">
+                        Belum ada soal di Bank Soal. Mulai tambahkan soal atau impor template CSV.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    canonical.bank_soal.by_subject.map((row) => (
+                      <tr key={row.subject_id} className="hover:bg-[#F8FAFC]">
+                        <td className="py-2.5 pr-4 font-bold text-[#0F172A]">
+                          <span>{row.subject_name}</span>
+                          <span className="ml-2 text-[11px] font-semibold text-[#64748B]">
+                            {row.subject_code}
+                          </span>
+                        </td>
+                        <td className="py-2.5 pr-4 text-[#64748B]">
+                          {labelJenjang(
+                            (row.jenjang === 'SMA' ? 'SMA_SMK' : row.jenjang) as Jenjang
+                          )}
+                        </td>
+                        <td className="py-2.5 pr-4 text-right tabular-nums-mono">{row.pg}</td>
+                        <td className="py-2.5 pr-4 text-right tabular-nums-mono">{row.mcma}</td>
+                        <td className="py-2.5 pr-4 text-right tabular-nums-mono">{row.kategori}</td>
+                        <td className="py-2.5 pr-4 text-right font-bold text-[#047857] tabular-nums-mono">
+                          {row.published}
+                        </td>
+                        <td className="py-2.5 text-right font-extrabold tabular-nums-mono text-[#0F172A]">
+                          {row.total}
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

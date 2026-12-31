@@ -1,7 +1,10 @@
 """Idempotent initial database seeder for Garuda Cerdas master data, RBAC, accounts & vouchers."""
 
-from datetime import date, datetime, timezone
-from uuid import UUID
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
+import hashlib
+import json
+from uuid import UUID, uuid4
 
 from sqlalchemy import select
 
@@ -11,6 +14,13 @@ from app.db.session import SessionLocal
 from app.models import (
     AcademicYear,
     AccountConsent,
+    AttemptResult,
+    CbtAttempt,
+    CbtAttemptAnswer,
+    CbtAttemptAnswerRevision,
+    CbtAttemptEvent,
+    CbtAttemptQuestion,
+    CbtAttemptSubmission,
     Competency,
     ConsentRecord,
     Grade,
@@ -19,6 +29,9 @@ from app.models import (
     GuardianProfile,
     Level,
     MasterDataSource,
+    PackagePublicationLog,
+    PackageQuestionItem,
+    PackageSection,
     Permission,
     QuestionBankItem,
     QuestionKey,
@@ -28,9 +41,13 @@ from app.models import (
     Role,
     RolePermission,
     School,
+    StudentPackageGrant,
     StudentProfile,
     Subject,
+    SubjectCodeAlias,
     Topic,
+    TryoutPackage,
+    TryoutPackageVersion,
     User,
     UserRole,
     Voucher,
@@ -478,6 +495,257 @@ GC05_STARTER_QUESTIONS = [
             ("B", "<p>10 cm</p>", True),
             ("C", "<p>12 cm</p>", False),
             ("D", "<p>14 cm</p>", False),
+        ],
+    },
+    # 10 PUBLISHED SMA XII questions for GC-06 Pilot SMA Diagnostik (4 MTK Wajib, 3 B. Indonesia, 3 B. Inggris)
+    {
+        "code": "MAT-SMA-001",
+        "level_code": "SMA",
+        "grade_no": 12,
+        "subject_id": "matematika-wajib",
+        "comp_code": "MTK-SMA-ALJ",
+        "topic_code": "MTK-SMA-ALJ-01",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "MEDIUM",
+        "status": "PUBLISHED",
+        "estimated_seconds": 150,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Penyusun Matematika SMA Garuda Cerdas",
+        "tags": ["spldv", "pilot-sma"],
+        "stimulus_html": "<p>Di sebuah toko alat tulis, harga 3 buku dan 2 pulpen adalah Rp31.000, sedangkan harga 2 buku dan 5 pulpen adalah Rp39.000.</p>",
+        "stem_html": "<p>Berapakah harga <strong>1 buku dan 1 pulpen</strong> di toko tersebut?</p>",
+        "explanation_html": "<p>Dari 3b + 2p = 31.000 dan 2b + 5p = 39.000 diperoleh b = 7.000 dan p = 5.000, sehingga b + p = <strong>Rp12.000</strong>.</p>",
+        "options": [
+            ("A", "<p>Rp10.000</p>", False),
+            ("B", "<p>Rp11.000</p>", False),
+            ("C", "<p>Rp12.000</p>", True),
+            ("D", "<p>Rp13.000</p>", False),
+            ("E", "<p>Rp14.000</p>", False),
+        ],
+    },
+    {
+        "code": "MAT-SMA-002",
+        "level_code": "SMA",
+        "grade_no": 12,
+        "subject_id": "matematika-wajib",
+        "comp_code": "MTK-SMA-ALJ",
+        "topic_code": "MTK-SMA-ALJ-02",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "EASY",
+        "status": "PUBLISHED",
+        "estimated_seconds": 120,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Penyusun Matematika SMA Garuda Cerdas",
+        "tags": ["fungsi-kuadrat", "pilot-sma"],
+        "stimulus_html": None,
+        "stem_html": "<p>Nilai minimum dari fungsi kuadrat <strong>f(x) = x<sup>2</sup> − 6x + 14</strong> adalah ...</p>",
+        "explanation_html": "<p>Sumbu simetri x = 6/2 = 3. Substitusikan ke f(3) = 9 − 18 + 14 = <strong>5</strong>.</p>",
+        "options": [
+            ("A", "<p>3</p>", False),
+            ("B", "<p>5</p>", True),
+            ("C", "<p>8</p>", False),
+            ("D", "<p>11</p>", False),
+            ("E", "<p>14</p>", False),
+        ],
+    },
+    {
+        "code": "MAT-SMA-003",
+        "level_code": "SMA",
+        "grade_no": 12,
+        "subject_id": "matematika-wajib",
+        "comp_code": "MTK-SMA-STA",
+        "topic_code": "MTK-SMA-STA-01",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "HARD",
+        "status": "PUBLISHED",
+        "estimated_seconds": 180,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Penyusun Matematika SMA Garuda Cerdas",
+        "tags": ["statistika", "rata-rata", "pilot-sma"],
+        "stimulus_html": "<p>Rata-rata nilai try out 15 siswa kelas XII adalah 78. Ketika nilai 1 siswa baru digabungkan, rata-rata kelas menjadi 79.</p>",
+        "stem_html": "<p>Berapakah nilai try out siswa baru tersebut?</p>",
+        "explanation_html": "<p>Total awal = 15 × 78 = 1.170. Total baru = 16 × 79 = 1.264. Nilai siswa baru = 1.264 − 1.170 = <strong>94</strong>.</p>",
+        "options": [
+            ("A", "<p>88</p>", False),
+            ("B", "<p>90</p>", False),
+            ("C", "<p>92</p>", False),
+            ("D", "<p>94</p>", True),
+            ("E", "<p>96</p>", False),
+        ],
+    },
+    {
+        "code": "MAT-SMA-004",
+        "level_code": "SMA",
+        "grade_no": 12,
+        "subject_id": "matematika-wajib",
+        "comp_code": "MTK-SMA-STA",
+        "topic_code": "MTK-SMA-STA-02",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "MEDIUM",
+        "status": "PUBLISHED",
+        "estimated_seconds": 150,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Penyusun Matematika SMA Garuda Cerdas",
+        "tags": ["peluang", "pilot-sma"],
+        "stimulus_html": "<p>Dalam sebuah kotak terdapat 4 bola merah dan 6 bola biru yang berukuran sama.</p>",
+        "stem_html": "<p>Jika diambil 1 bola secara acak, peluang terambilnya bola berwarna merah adalah ...</p>",
+        "explanation_html": "<p>Peluang = jumlah bola merah / total bola = 4 / 10 = <strong>2/5</strong>.</p>",
+        "options": [
+            ("A", "<p>1/5</p>", False),
+            ("B", "<p>2/5</p>", True),
+            ("C", "<p>1/2</p>", False),
+            ("D", "<p>3/5</p>", False),
+            ("E", "<p>2/3</p>", False),
+        ],
+    },
+    {
+        "code": "BIN-SMA-001",
+        "level_code": "SMA",
+        "grade_no": 12,
+        "subject_id": "bahasa-indonesia",
+        "comp_code": "BIN-SMA-LIT",
+        "topic_code": "BIN-SMA-LIT-01",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "EASY",
+        "status": "PUBLISHED",
+        "estimated_seconds": 120,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Literasi Bahasa Indonesia Garuda Cerdas",
+        "tags": ["literasi", "pilot-sma"],
+        "stimulus_html": "<p>Transportasi publik berbasis listrik tidak hanya menekan emisi karbon di kawasan perkotaan, tetapi juga mengurangi polusi suara secara signifikan sehingga meningkatkan kenyamanan warga.</p>",
+        "stem_html": "<p>Simpulan yang paling tepat berdasarkan paragraf tersebut adalah ...</p>",
+        "explanation_html": "<p>Paragraf menegaskan dua manfaat utama transportasi listrik: menekan emisi karbon dan mengurangi kebisingan demi kenyamanan warga.</p>",
+        "options": [
+            ("A", "<p>Transportasi listrik sepenuhnya bebas biaya perawatan</p>", False),
+            ("B", "<p>Transportasi listrik membawa manfaat lingkungan dan kenyamanan kota</p>", True),
+            ("C", "<p>Polusi suara hanya disebabkan kendaraan pribadi</p>", False),
+            ("D", "<p>Emisi karbon perkotaan sudah mencapai titik nol</p>", False),
+            ("E", "<p>Warga kota menolak penggunaan transportasi umum</p>", False),
+        ],
+    },
+    {
+        "code": "BIN-SMA-002",
+        "level_code": "SMA",
+        "grade_no": 12,
+        "subject_id": "bahasa-indonesia",
+        "comp_code": "BIN-SMA-LIT",
+        "topic_code": "BIN-SMA-LIT-02",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "MEDIUM",
+        "status": "PUBLISHED",
+        "estimated_seconds": 140,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Literasi Bahasa Indonesia Garuda Cerdas",
+        "tags": ["kalimat-efektif", "pilot-sma"],
+        "stimulus_html": None,
+        "stem_html": "<p>Manakah kalimat berikut yang <strong>paling efektif</strong> sesuai kaidah Bahasa Indonesia baku?</p>",
+        "explanation_html": "<p>Pilihan B ringkas, logis, serta tidak mengandung pleonasme (seperti 'para hadirin sekalian' atau 'agar supaya').</p>",
+        "options": [
+            ("A", "<p>Para hadirin sekalian dimohon untuk dapat segera memasuki aula.</p>", False),
+            ("B", "<p>Hadirin dimohon segera memasuki aula.</p>", True),
+            ("C", "<p>Kepada seluruh hadirin dimohon agar supaya masuk ke dalam aula.</p>", False),
+            ("D", "<p>Bagi para hadirin semuanya diharapkan untuk memasuki aula.</p>", False),
+            ("E", "<p>Semua para hadirin dimohon masuk ke aula sekarang juga.</p>", False),
+        ],
+    },
+    {
+        "code": "BIN-SMA-003",
+        "level_code": "SMA",
+        "grade_no": 12,
+        "subject_id": "bahasa-indonesia",
+        "comp_code": "BIN-SMA-LIT",
+        "topic_code": "BIN-SMA-LIT-01",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "HARD",
+        "status": "PUBLISHED",
+        "estimated_seconds": 160,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Literasi Bahasa Indonesia Garuda Cerdas",
+        "tags": ["makna-tersirat", "pilot-sma"],
+        "stimulus_html": "<p>Meski akses informasi digital kini terbuka luas, rendahnya kebiasaan memverifikasi sumber membuat sebagian pembaca masih mudah terpengaruh kabar yang belum teruji.</p>",
+        "stem_html": "<p>Pesan tersirat yang disampaikan penulis pada kutipan tersebut adalah ...</p>",
+        "explanation_html": "<p>Penulis menekankan bahwa keterbukaan informasi harus diimbangi kemampuan literasi digital dan verifikasi sumber.</p>",
+        "options": [
+            ("A", "<p>Akses informasi digital sebaiknya dibatasi seluruhnya</p>", False),
+            ("B", "<p>Pembaca perlu membiasakan verifikasi sumber di era digital</p>", True),
+            ("C", "<p>Media cetak selalu lebih cepat dibanding media digital</p>", False),
+            ("D", "<p>Semua kabar di internet pasti tidak akurat</p>", False),
+            ("E", "<p>Ketersediaan internet menurunkan minat baca siswa</p>", False),
+        ],
+    },
+    {
+        "code": "ING-SMA-001",
+        "level_code": "SMA",
+        "grade_no": 12,
+        "subject_id": "bahasa-inggris",
+        "comp_code": "BIG-SMA-RDG",
+        "topic_code": "BIG-SMA-RDG-01",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "EASY",
+        "status": "PUBLISHED",
+        "estimated_seconds": 120,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Bahasa Inggris Garuda Cerdas",
+        "tags": ["reading", "pilot-sma"],
+        "stimulus_html": "<p>Regular short breaks during study sessions allow the brain to consolidate new concepts and maintain steady concentration over longer periods.</p>",
+        "stem_html": "<p>According to the sentence, why are short study breaks beneficial?</p>",
+        "explanation_html": "<p>The text explicitly states that short breaks help the brain consolidate concepts and sustain concentration.</p>",
+        "options": [
+            ("A", "<p>They eliminate the need to review notes</p>", False),
+            ("B", "<p>They help consolidate concepts and sustain focus</p>", True),
+            ("C", "<p>They shorten the school calendar</p>", False),
+            ("D", "<p>They replace classroom discussions</p>", False),
+            ("E", "<p>They prevent students from reading textbooks</p>", False),
+        ],
+    },
+    {
+        "code": "ING-SMA-002",
+        "level_code": "SMA",
+        "grade_no": 12,
+        "subject_id": "bahasa-inggris",
+        "comp_code": "BIG-SMA-RDG",
+        "topic_code": "BIG-SMA-RDG-02",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "MEDIUM",
+        "status": "PUBLISHED",
+        "estimated_seconds": 140,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Bahasa Inggris Garuda Cerdas",
+        "tags": ["vocabulary", "pilot-sma"],
+        "stimulus_html": "<p>Community libraries remain vital hubs because they provide <em>equitable</em> access to books and digital learning tools for every resident.</p>",
+        "stem_html": "<p>The word <em>equitable</em> in the sentence is closest in meaning to ...</p>",
+        "explanation_html": "<p>'Equitable' means fair and impartial access for all people.</p>",
+        "options": [
+            ("A", "<p>Expensive</p>", False),
+            ("B", "<p>Temporary</p>", False),
+            ("C", "<p>Fair and inclusive</p>", True),
+            ("D", "<p>Restricted</p>", False),
+            ("E", "<p>Complicated</p>", False),
+        ],
+    },
+    {
+        "code": "ING-SMA-003",
+        "level_code": "SMA",
+        "grade_no": 12,
+        "subject_id": "bahasa-inggris",
+        "comp_code": "BIG-SMA-RDG",
+        "topic_code": "BIG-SMA-RDG-01",
+        "question_type": "MCQ_SINGLE",
+        "difficulty": "MEDIUM",
+        "status": "PUBLISHED",
+        "estimated_seconds": 150,
+        "source_type": "ORIGINAL",
+        "source_note": "Tim Bahasa Inggris Garuda Cerdas",
+        "tags": ["inference", "pilot-sma"],
+        "stimulus_html": "<p>When coastal villages restored mangrove belts along the shoreline, seasonal tidal flooding declined by nearly half within five years.</p>",
+        "stem_html": "<p>What can be inferred from the passage?</p>",
+        "explanation_html": "<p>Restoring mangroves significantly reduced tidal flooding, showing their value as natural coastal protection.</p>",
+        "options": [
+            ("A", "<p>Mangroves act as an effective natural barrier against tidal floods</p>", True),
+            ("B", "<p>Tidal flooding increased after mangrove restoration</p>", False),
+            ("C", "<p>Coastal villages relocated inland permanently</p>", False),
+            ("D", "<p>Mangroves only grow in mountain regions</p>", False),
+            ("E", "<p>Five years was too short for any noticeable change</p>", False),
         ],
     },
 ]
@@ -928,12 +1196,432 @@ def seed_initial_data() -> None:
                     )
                 created_qb += 1
 
+        # 8. GC-06 Starter Try Out Packages (Pilot SMA Diagnostik 4/3/3 PUBLISHED + Full SMA DRAFT) & Pilot Grant
+        created_pkgs = 0
+        default_ay = db.scalar(select(AcademicYear).where(AcademicYear.is_default.is_(True))) or db.scalar(
+            select(AcademicYear).limit(1)
+        )
+        sma_level = level_map.get("SMA")
+        sma_grade12 = grade_map.get(("SMA", 12))
+        if admin_user and default_ay and sma_level and sma_grade12:
+            pilot_pkg = db.scalar(
+                select(TryoutPackage).where(TryoutPackage.code == "PKG-SMA-PILOT-01")
+            )
+            if not pilot_pkg:
+                pilot_pkg = TryoutPackage(
+                    code="PKG-SMA-PILOT-01",
+                    slug="pilot-sma-diagnostik",
+                    created_by=admin_user.id,
+                )
+                db.add(pilot_pkg)
+                db.flush()
+
+                pilot_ver = TryoutPackageVersion(
+                    package_id=pilot_pkg.id,
+                    version_no=1,
+                    revision_no=1,
+                    status="PUBLISHED",
+                    title="Pilot SMA Diagnostik",
+                    description="Paket evaluasi instrumen dan alur pelaksanaan try out SMA Kelas 12 mencakup 3 mata pelajaran wajib (Matematika Wajib, Bahasa Indonesia, Bahasa Inggris).",
+                    level_id=sma_level.id,
+                    grade_id=sma_grade12.id,
+                    academic_year_id=default_ay.id,
+                    access_type="PILOT_FREE",
+                    price_idr=0,
+                    duration_seconds=1500,
+                    max_attempts=1,
+                    opens_at=now - timedelta(days=1),
+                    closes_at=now + timedelta(days=90),
+                    access_days=30,
+                    selection_mode="FIXED",
+                    scoring_policy="EXACT_MATCH_V1",
+                    release_policy={
+                        "show_score_immediately": True,
+                        "show_explanation_after_submit": True,
+                        "hide_key_during_exam": True,
+                    },
+                    published_at=now,
+                )
+                db.add(pilot_ver)
+                db.flush()
+
+                pilot_sections_cfg = [
+                    ("matematika-wajib", 4, ["MAT-SMA-001", "MAT-SMA-002", "MAT-SMA-003", "MAT-SMA-004"]),
+                    ("bahasa-indonesia", 3, ["BIN-SMA-001", "BIN-SMA-002", "BIN-SMA-003"]),
+                    ("bahasa-inggris", 3, ["ING-SMA-001", "ING-SMA-002", "ING-SMA-003"]),
+                ]
+                for sec_pos, (subj_id, target_cnt, q_codes) in enumerate(pilot_sections_cfg, start=1):
+                    sec = PackageSection(
+                        package_version_id=pilot_ver.id,
+                        subject_id=subj_id,
+                        section_type="REQUIRED",
+                        position=sec_pos,
+                        target_count=target_cnt,
+                    )
+                    db.add(sec)
+                    db.flush()
+
+                    for q_pos, q_code in enumerate(q_codes, start=1):
+                        q_item = db.scalar(
+                            select(QuestionBankItem).where(QuestionBankItem.code == q_code)
+                        )
+                        if not q_item:
+                            continue
+                        q_ver = db.scalar(
+                            select(QuestionVersion).where(
+                                QuestionVersion.question_id == q_item.id,
+                                QuestionVersion.status == "PUBLISHED",
+                            )
+                        )
+                        if q_ver:
+                            db.add(
+                                PackageQuestionItem(
+                                    section_id=sec.id,
+                                    question_version_id=q_ver.id,
+                                    position=q_pos,
+                                    points=Decimal("10.00"),
+                                )
+                            )
+
+                db.add(
+                    PackagePublicationLog(
+                        version_id=pilot_ver.id,
+                        actor_id=admin_user.id,
+                        action="PUBLISHED",
+                        note="Publikasi awal paket Pilot SMA Diagnostik (10 soal, 25 menit).",
+                    )
+                )
+
+                # Seed idempotent PILOT_ADMIN grant for Alya Pratama (SMA XII)
+                if student_profile:
+                    exists_grant = db.scalar(
+                        select(StudentPackageGrant).where(
+                            StudentPackageGrant.source_type == "PILOT_ADMIN",
+                            StudentPackageGrant.source_ref == "PILOT-SMA-2026",
+                            StudentPackageGrant.student_id == student_profile.id,
+                            StudentPackageGrant.package_version_id == pilot_ver.id,
+                        )
+                    )
+                    if not exists_grant:
+                        db.add(
+                            StudentPackageGrant(
+                                student_id=student_profile.id,
+                                package_version_id=pilot_ver.id,
+                                source_type="PILOT_ADMIN",
+                                source_ref="PILOT-SMA-2026",
+                                status="ACTIVE",
+                                granted_at=now,
+                                expires_at=now + timedelta(days=30),
+                                max_attempts=3,
+                                used_attempts=0,
+                                price_snapshot_idr=0,
+                                note="Akses gratis peserta pilot SMA Kelas 12.",
+                                created_by=admin_user.id,
+                            )
+                        )
+                created_pkgs += 1
+
+            # Seed a second DRAFT commercial/full package for admin testing
+            full_pkg = db.scalar(
+                select(TryoutPackage).where(TryoutPackage.code == "PKG-SMA-FULL-01")
+            )
+            if not full_pkg:
+                full_pkg = TryoutPackage(
+                    code="PKG-SMA-FULL-01",
+                    slug="tryout-tka-sma-lengkap",
+                    created_by=admin_user.id,
+                )
+                db.add(full_pkg)
+                db.flush()
+
+                full_ver = TryoutPackageVersion(
+                    package_id=full_pkg.id,
+                    version_no=1,
+                    revision_no=1,
+                    status="DRAFT",
+                    title="Try Out TKA SMA Lengkap (3 Wajib + 2 Pilihan)",
+                    description="Rancangan paket lengkap mencakup 3 mata pelajaran wajib dan 2 mata pelajaran pilihan untuk persiapan TKA SMA Kelas 12.",
+                    level_id=sma_level.id,
+                    grade_id=sma_grade12.id,
+                    academic_year_id=default_ay.id,
+                    access_type="PAID",
+                    price_idr=25000,
+                    duration_seconds=3600,
+                    max_attempts=2,
+                    access_days=30,
+                    selection_mode="FIXED",
+                    scoring_policy="EXACT_MATCH_V1",
+                    release_policy={
+                        "show_score_immediately": True,
+                        "show_explanation_after_submit": True,
+                        "hide_key_during_exam": True,
+                    },
+                )
+                db.add(full_ver)
+                db.flush()
+
+                for sec_pos, (subj_id, stype, target_cnt) in enumerate(
+                    [
+                        ("matematika-wajib", "REQUIRED", 4),
+                        ("bahasa-indonesia", "REQUIRED", 3),
+                        ("bahasa-inggris", "REQUIRED", 3),
+                        ("fisika", "ELECTIVE", 2),
+                        ("ekonomi", "ELECTIVE", 2),
+                    ],
+                    start=1,
+                ):
+                    db.add(
+                        PackageSection(
+                            package_version_id=full_ver.id,
+                            subject_id=subj_id,
+                            section_type=stype,
+                            position=sec_pos,
+                            target_count=target_cnt,
+                        )
+                    )
+                created_pkgs += 1
+
+        # 9. GC-05-06 Canonical Subject Code Aliases (INT-002)
+        alias_seed = [
+            ("IMPORT_CSV", "MTK-W", "matematika-wajib"),
+            ("IMPORT_CSV", "MAT-SMA", "matematika-wajib"),
+            ("IMPORT_CSV", "MTK-SMA", "matematika-wajib"),
+            ("IMPORT_CSV", "BIN-W", "bahasa-indonesia"),
+            ("IMPORT_CSV", "BIN-SMA", "bahasa-indonesia"),
+            ("IMPORT_CSV", "BIG-W", "bahasa-inggris"),
+            ("IMPORT_CSV", "ING-SMA", "bahasa-inggris"),
+            ("IMPORT_CSV", "BIG-SMA", "bahasa-inggris"),
+            ("IMPORT_CSV", "MAT-SMP", "matematika-smp"),
+            ("IMPORT_CSV", "MTK-SMP", "matematika-smp"),
+            ("IMPORT_CSV", "MAT-SD", "matematika-sd"),
+            ("IMPORT_CSV", "MTK-SD", "matematika-sd"),
+            ("IMPORT_CSV", "FIS", "fisika"),
+            ("IMPORT_CSV", "EKO", "ekonomi"),
+            ("IMPORT_CSV", "BIO", "biologi"),
+            ("LEGACY_STORE", "MTK-W", "matematika-wajib"),
+            ("LEGACY_STORE", "BIN-W", "bahasa-indonesia"),
+            ("LEGACY_STORE", "BIG-W", "bahasa-inggris"),
+        ]
+        for ns, lcode, sid in alias_seed:
+            exists_alias = db.scalar(
+                select(SubjectCodeAlias).where(
+                    SubjectCodeAlias.source_namespace == ns,
+                    SubjectCodeAlias.legacy_code == lcode,
+                )
+            )
+            if not exists_alias and db.get(Subject, sid):
+                db.add(
+                    SubjectCodeAlias(
+                        source_namespace=ns,
+                        legacy_code=lcode,
+                        subject_id=sid,
+                    )
+                )
+
+        # 10. GC-09 Deterministic Pilot Attempt & Scored Result (Alya Pratama: 6/10 = 60.00)
+        if student_profile:
+            pilot_pkg_row = db.scalar(
+                select(TryoutPackage).where(TryoutPackage.code == "PKG-SMA-PILOT-01")
+            )
+            pilot_ver_row = (
+                db.scalar(
+                    select(TryoutPackageVersion)
+                    .where(
+                        TryoutPackageVersion.package_id == pilot_pkg_row.id,
+                        TryoutPackageVersion.status == "PUBLISHED",
+                    )
+                    .order_by(TryoutPackageVersion.version_no.desc())
+                    .limit(1)
+                )
+                if pilot_pkg_row
+                else None
+            )
+            pilot_grant = (
+                db.scalar(
+                    select(StudentPackageGrant).where(
+                        StudentPackageGrant.student_id == student_profile.id,
+                        StudentPackageGrant.package_version_id == pilot_ver_row.id,
+                    )
+                )
+                if pilot_ver_row
+                else None
+            )
+            if pilot_ver_row and pilot_grant:
+                if pilot_grant.max_attempts < 3:
+                    pilot_grant.max_attempts = 3
+                existing_seed_att = db.scalar(
+                    select(CbtAttempt).where(
+                        CbtAttempt.student_id == student_profile.id,
+                        CbtAttempt.idempotency_key == "SEED-PILOT-SMA-ALYA-01",
+                    )
+                )
+                if not existing_seed_att:
+                    from app.services.scoring_engine import score_cbt_attempt
+
+                    started_ts = now - timedelta(hours=2)
+                    submitted_ts = started_ts + timedelta(seconds=1120)  # 18:40
+                    deadline_ts = started_ts + timedelta(seconds=pilot_ver_row.duration_seconds)
+
+                    att = CbtAttempt(
+                        student_id=student_profile.id,
+                        grant_id=pilot_grant.id,
+                        package_version_id=pilot_ver_row.id,
+                        state="SUBMITTED",
+                        attempt_no=max(1, pilot_grant.used_attempts + 1),
+                        started_at=started_ts,
+                        deadline_at=deadline_ts,
+                        submitted_at=submitted_ts,
+                        scoring_status="PENDING",
+                        idempotency_key="SEED-PILOT-SMA-ALYA-01",
+                    )
+                    db.add(att)
+                    db.flush()
+                    pilot_grant.used_attempts = max(pilot_grant.used_attempts, att.attempt_no)
+
+                    # Pattern matching RES-001/002: 2/4 Matematika, 2/3 B.Indo, 2/3 B.Inggris -> 6/10 = 60.00
+                    correct_positions = {1, 2, 5, 6, 8, 9}
+                    secs = list(
+                        db.scalars(
+                            select(PackageSection)
+                            .where(PackageSection.package_version_id == pilot_ver_row.id)
+                            .order_by(PackageSection.position.asc())
+                        ).all()
+                    )
+                    pos = 0
+                    digest_rows: list[dict[str, object]] = []
+                    for sec in secs:
+                        subj = db.get(Subject, sec.subject_id)
+                        items = list(
+                            db.scalars(
+                                select(PackageQuestionItem)
+                                .where(PackageQuestionItem.section_id == sec.id)
+                                .order_by(PackageQuestionItem.position.asc())
+                            ).all()
+                        )
+                        for pitem in items:
+                            pos += 1
+                            opts = list(
+                                db.scalars(
+                                    select(QuestionOption)
+                                    .where(QuestionOption.question_version_id == pitem.question_version_id)
+                                    .order_by(QuestionOption.position.asc())
+                                ).all()
+                            )
+                            qkey = db.get(QuestionKey, pitem.question_version_id)
+                            qv = db.get(QuestionVersion, pitem.question_version_id)
+                            opt_ids = [str(o.id) for o in opts]
+                            aq = CbtAttemptQuestion(
+                                attempt_id=att.id,
+                                question_version_id=pitem.question_version_id,
+                                package_item_id=pitem.id,
+                                subject_id=sec.subject_id,
+                                subject_name=subj.name if subj else sec.subject_id,
+                                position=pos,
+                                points=pitem.points,
+                                option_order=opt_ids,
+                            )
+                            db.add(aq)
+                            db.flush()
+
+                            want_correct = pos in correct_positions
+                            ans_spec: dict[str, object] | None = None
+                            if qv and qkey and isinstance(qkey.answer_spec, dict) and opts:
+                                if qv.question_type == "TRUE_FALSE_GROUP":
+                                    tf = dict(qkey.answer_spec.get("statement_truth") or {})
+                                    if not want_correct and tf:
+                                        first_k = next(iter(tf.keys()))
+                                        tf[first_k] = not bool(tf[first_k])
+                                    ans_spec = {"statement_truth": tf}
+                                else:
+                                    corr = [str(x) for x in (qkey.answer_spec.get("correct_option_ids") or [])]
+                                    if want_correct and corr:
+                                        ans_spec = {"selected_option_ids": corr}
+                                    else:
+                                        wrong_opt = next((oid for oid in opt_ids if oid not in set(corr)), opt_ids[0])
+                                        ans_spec = {"selected_option_ids": [wrong_opt]}
+
+                            saved_ts = started_ts + timedelta(seconds=pos * 100)
+                            db.add(
+                                CbtAttemptAnswer(
+                                    attempt_question_id=aq.id,
+                                    answer_spec=ans_spec,
+                                    revision_no=1,
+                                    flagged=(pos in {3, 4}),
+                                    saved_at=saved_ts,
+                                )
+                            )
+                            ev_id = uuid4()
+                            db.add(
+                                CbtAttemptAnswerRevision(
+                                    attempt_question_id=aq.id,
+                                    revision_no=1,
+                                    answer_spec=ans_spec,
+                                    flagged=(pos in {3, 4}),
+                                    event_id=ev_id,
+                                    server_saved_at=saved_ts,
+                                )
+                            )
+                            db.add(
+                                CbtAttemptEvent(
+                                    attempt_id=att.id,
+                                    event_id=uuid4(),
+                                    attempt_question_id=aq.id,
+                                    event_type="QUESTION_VIEWED",
+                                    seq=pos * 2 - 1,
+                                    server_received_at=saved_ts - timedelta(seconds=40),
+                                    payload={"position": pos},
+                                    late=False,
+                                )
+                            )
+                            db.add(
+                                CbtAttemptEvent(
+                                    attempt_id=att.id,
+                                    event_id=ev_id,
+                                    attempt_question_id=aq.id,
+                                    event_type="ANSWER_SAVED",
+                                    seq=pos * 2,
+                                    server_received_at=saved_ts,
+                                    payload={"revision_no": 1, "has_answer": True},
+                                    late=False,
+                                )
+                            )
+                            digest_rows.append({"aq_id": str(aq.id), "rev": 1, "spec": ans_spec})
+
+                    digest = hashlib.sha256(
+                        json.dumps(digest_rows, sort_keys=True, ensure_ascii=False).encode("utf-8")
+                    ).hexdigest()
+                    db.add(
+                        CbtAttemptSubmission(
+                            attempt_id=att.id,
+                            final_answers_digest=digest,
+                            answered_count=pos,
+                            total_questions=pos,
+                            submitted_at=submitted_ts,
+                            reason="MANUAL_SUBMIT",
+                        )
+                    )
+                    db.add(
+                        CbtAttemptEvent(
+                            attempt_id=att.id,
+                            event_id=uuid4(),
+                            event_type="ATTEMPT_SUBMITTED",
+                            seq=99,
+                            server_received_at=submitted_ts,
+                            payload={"answered_count": pos, "total_questions": pos},
+                            late=False,
+                        )
+                    )
+                    db.flush()
+                    if pos > 0:
+                        score_cbt_attempt(db, att.id)
+
         db.commit()
         print(
             f"[seed] Complete (roles={len(role_map)}, permissions={len(perm_map)}, "
             f"levels={len(level_map)}, grades={len(grade_map)}, "
             f"new_schools={created_schools}, new_users={created_users}, "
-            f"competencies={len(comp_map)}, new_qb_questions={created_qb})"
+            f"competencies={len(comp_map)}, new_qb_questions={created_qb}, "
+            f"new_tryout_packages={created_pkgs})"
         )
     finally:
         db.close()

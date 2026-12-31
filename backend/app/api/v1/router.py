@@ -2,12 +2,16 @@ from fastapi import APIRouter
 
 from app.api.v1.endpoints import (
     auth,
+    cbt_attempts,
     health,
+    integration,
     master_data,
     public_landing,
     question_bank,
     registration,
+    results_evaluation,
     student_dashboard,
+    tryout_packages,
     users,
 )
 
@@ -20,4 +24,8 @@ api_router.include_router(master_data.router)
 api_router.include_router(public_landing.router)
 api_router.include_router(question_bank.router)
 api_router.include_router(student_dashboard.router)
+api_router.include_router(tryout_packages.router)
+api_router.include_router(cbt_attempts.router)
+api_router.include_router(results_evaluation.router)
+api_router.include_router(integration.router)
 api_router.include_router(users.router)
