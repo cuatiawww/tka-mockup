@@ -192,6 +192,32 @@ export interface RemediationSessionDTO {
   questions: RemediationQuestionDTO[];
 }
 
+export interface TargetEvaluationInsightDTO {
+  strongest_subject: {
+    subject_id: string;
+    subject_name: string;
+    score: number;
+  } | null;
+  weakest_subject: {
+    subject_id: string;
+    subject_name: string;
+    score: number;
+  } | null;
+  below_target: boolean;
+  score_gap: number | null;
+  headline: string;
+  target_path_summary: string;
+  strength_based_alternatives: Array<{
+    program_id: string;
+    name: string;
+    field: string;
+    strength_badge: string;
+    why_it_fits: string;
+    source_url: string;
+  }>;
+  non_exclusion_note: string;
+}
+
 export interface StudyPlannerDashboardDTO {
   interest_tag_options: string[];
   goal: StudentGoalDTO;
@@ -210,6 +236,7 @@ export interface StudyPlannerDashboardDTO {
   learning_plan: LearningPlanItemDTO[];
   programs_catalog: StudyProgramDTO[];
   recommended_programs: RecommendedProgramDTO[];
+  target_evaluation_insight?: TargetEvaluationInsightDTO;
   remediation_sessions: RemediationSessionDTO[];
 }
 
@@ -297,6 +324,23 @@ export function apiAdminListStudentsAnalytics(query?: string) {
 // =========================================================================
 // Client-side Isomorphic Math Generator & Parallel TKA Pool (Offline Mirror)
 // =========================================================================
+
+export const INDONESIAN_CAMPUS_OPTIONS: string[] = [
+  'Universitas Indonesia (UI)',
+  'Institut Teknologi Bandung (ITB)',
+  'Universitas Gadjah Mada (UGM)',
+  'Institut Teknologi Sepuluh Nopember (ITS)',
+  'IPB University',
+  'Universitas Airlangga (Unair)',
+  'Universitas Padjadjaran (Unpad)',
+  'Universitas Diponegoro (Undip)',
+  'Universitas Brawijaya (UB)',
+  'Universitas Sebelas Maret (UNS)',
+  'Universitas Hasanuddin (Unhas)',
+  'Telkom University',
+  'BINUS University',
+  'Universitas Muhammadiyah Yogyakarta (UMY)',
+];
 
 export const INTEREST_TAG_OPTIONS: string[] = [
   'Pemrograman & Teknologi',
@@ -1287,6 +1331,64 @@ export function loadLocalStudyPlannerDashboard(): StudyPlannerDashboardDTO {
           }))
       : defaultGaps;
 
+  const subjectScoreList = (latestRes?.subject_breakdowns ?? []).map((s) => ({
+    subject_id: s.dimension_id,
+    subject_name: s.label,
+    score: s.score,
+  }));
+  const sortedSubjs = [...subjectScoreList].sort((a, b) => b.score - a.score);
+  const strongestSubj = sortedSubjs[0] ?? {
+    subject_id: 'bahasa-inggris',
+    subject_name: 'Bahasa Inggris',
+    score: 75,
+  };
+  const weakestSubj = sortedSubjs[sortedSubjs.length - 1] ?? {
+    subject_id: 'matematika-wajib',
+    subject_name: 'Matematika Wajib',
+    score: 50,
+  };
+  const latestScoreVal = latestRes?.score ?? 60;
+  const targetScoreVal = savedGoal.target_score ?? 80;
+  const scoreGapVal = Math.round((targetScoreVal - latestScoreVal) * 10) / 10;
+  const targetDisp =
+    savedGoal.exploration_mode === 'TARGETED' && savedGoal.target_program_label
+      ? savedGoal.target_institution_name
+        ? `${savedGoal.target_program_label} — ${savedGoal.target_institution_name}`
+        : savedGoal.target_program_label
+      : 'Eksplorasi Jurusan';
+
+  const strengthAlternatives = CURATED_STUDY_PROGRAMS.filter(
+    (p) =>
+      p.id !== savedGoal.target_program_id &&
+      p.related_subjects.some(
+        (rs) => rs.toLowerCase() === strongestSubj.subject_name.toLowerCase()
+      )
+  )
+    .slice(0, 3)
+    .map((p) => ({
+      program_id: p.id,
+      name: p.name,
+      field: p.field,
+      strength_badge: `Selaras kekuatan ${strongestSubj.subject_name} (${Math.round(strongestSubj.score)}%)`,
+      why_it_fits: `Program studi ${p.name} banyak bertumpu pada ${strongestSubj.subject_name}, yang saat ini menjadi capaian terkuatmu pada hasil try out.`,
+      source_url: p.source_url,
+    }));
+
+  const targetEvaluationInsight: TargetEvaluationInsightDTO = {
+    strongest_subject: strongestSubj,
+    weakest_subject: weakestSubj,
+    below_target: scoreGapVal > 0,
+    score_gap: scoreGapVal,
+    headline:
+      savedGoal.exploration_mode === 'TARGETED' && savedGoal.target_program_label && scoreGapVal > 0
+        ? `Skor try out terakhirmu (${Math.round(latestScoreVal * 10) / 10}/100) masih terpaut +${scoreGapVal} poin dari target pribadi (${targetScoreVal}/100) untuk ${targetDisp}. Kekuatan terbesarmu saat ini ada di ${strongestSubj.subject_name} (${Math.round(strongestSubj.score)}%), sedangkan area penguatan utama ada di ${weakestSubj.subject_name} (${Math.round(weakestSubj.score)}%).`
+        : `Kekuatan utamamu saat ini menonjol di ${strongestSubj.subject_name} (${Math.round(strongestSubj.score)}%). Capaian terakhirmu (${Math.round(latestScoreVal * 10) / 10}/100) dapat menjadi pijakan untuk mengejar ${targetDisp}.`,
+    target_path_summary: `Target ${targetDisp} tetap sepenuhnya terbuka untuk diperjuangkan. Fokuskan latihan variasi soal pada ${weakestSubj.subject_name} tiap minggu lalu uji ulang pada try out berikutnya.`,
+    strength_based_alternatives: strengthAlternatives,
+    non_exclusion_note:
+      'Rekomendasi alternatif ini membantu memperluas pilihan berdasarkan kekuatan terkuatmu saat ini — bukan berarti target utamamu tertutup. Keputusan akhir sepenuhnya milikmu.',
+  };
+
   const sessions = loadLocalRemediationSessions();
   return {
     interest_tag_options: INTEREST_TAG_OPTIONS,
@@ -1335,6 +1437,7 @@ export function loadLocalStudyPlannerDashboard(): StudyPlannerDashboardDTO {
       attemptsCount,
       totalQuestionsSeen
     ),
+    target_evaluation_insight: targetEvaluationInsight,
     remediation_sessions: sessions,
   };
 }

@@ -8,6 +8,7 @@ import { MASCOT_POSES } from '@/components/BrandLogo';
 import {
   apiMeGetStudyPlanner,
   apiMeUpdateStudyPlannerProfile,
+  INDONESIAN_CAMPUS_OPTIONS,
   loadLocalStudyPlannerDashboard,
   saveLocalStudyPlannerProfile,
   type StudyPlannerDashboardDTO,
@@ -22,6 +23,7 @@ export default function StudentInterestAndTargetPage() {
   const [hasTarget, setHasTarget] = useState<'TARGETED' | 'UNDECIDED' | null>(null);
   const [targetProgramId, setTargetProgramId] = useState('');
   const [targetInstitution, setTargetInstitution] = useState('');
+  const [customCampusMode, setCustomCampusMode] = useState(false);
   const [targetYear, setTargetYear] = useState(2027);
   const [targetScore, setTargetScore] = useState(80);
   const [weeklyHours, setWeeklyHours] = useState(4);
@@ -35,7 +37,9 @@ export default function StudentInterestAndTargetPage() {
     setPlanner(data);
     setHasTarget(data.goal.updated_at ? data.goal.exploration_mode : null);
     setTargetProgramId(data.goal.target_program_id ?? '');
-    setTargetInstitution(data.goal.target_institution_name ?? '');
+    const inst = data.goal.target_institution_name ?? '';
+    setTargetInstitution(inst);
+    setCustomCampusMode(Boolean(inst && !INDONESIAN_CAMPUS_OPTIONS.includes(inst)));
     setTargetYear(data.goal.target_year ?? 2027);
     setTargetScore(data.goal.target_score ?? 80);
     setWeeklyHours(data.goal.weekly_study_hours ?? 4);
@@ -244,19 +248,53 @@ export default function StudentInterestAndTargetPage() {
 
                     <div>
                       <label
-                        htmlFor="onb-campus"
+                        htmlFor="onb-campus-select"
                         className="block text-xs font-bold text-[#334155] mb-1.5"
                       >
-                        Kampus Target (Opsional)
+                        Perguruan Tinggi / Kampus Impian (Opsional)
                       </label>
-                      <input
-                        id="onb-campus"
-                        type="text"
-                        value={targetInstitution}
-                        onChange={(e) => setTargetInstitution(e.target.value)}
-                        placeholder="Contoh: ITB, UI, UGM, ITS, Unpad"
-                        className="w-full min-h-[44px] rounded-xl border border-[#CBD5E1] px-3 text-sm"
-                      />
+                      <select
+                        id="onb-campus-select"
+                        value={
+                          customCampusMode
+                            ? '__OTHER__'
+                            : INDONESIAN_CAMPUS_OPTIONS.includes(targetInstitution)
+                            ? targetInstitution
+                            : ''
+                        }
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          if (v === '__OTHER__') {
+                            setCustomCampusMode(true);
+                            setTargetInstitution('');
+                          } else {
+                            setCustomCampusMode(false);
+                            setTargetInstitution(v);
+                          }
+                        }}
+                        className="w-full min-h-[44px] rounded-xl border border-[#CBD5E1] px-3 text-sm bg-white"
+                      >
+                        <option value="">Belum memilih universitas tertentu</option>
+                        {INDONESIAN_CAMPUS_OPTIONS.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                        <option value="__OTHER__">Kampus lainnya (ketik nama universitas)...</option>
+                      </select>
+                      {customCampusMode && (
+                        <input
+                          id="onb-campus"
+                          type="text"
+                          value={targetInstitution}
+                          onChange={(e) => setTargetInstitution(e.target.value)}
+                          placeholder="Ketik nama universitas / politeknik tujuanmu..."
+                          className="mt-2 w-full min-h-[42px] rounded-xl border border-[#CBD5E1] px-3 text-sm"
+                        />
+                      )}
+                      <p className="text-[11px] text-[#64748B] mt-1">
+                        Nama universitas atau perguruan tinggi tujuan kuliah (contoh: UI, ITB, UGM), bukan nilai skor.
+                      </p>
                     </div>
                   </div>
                 </div>

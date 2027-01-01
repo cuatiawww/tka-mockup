@@ -161,7 +161,10 @@ class MentoringCreateIn(BaseModel):
 
 
 class MentoringStatusIn(BaseModel):
-    status: Literal["CONFIRMED", "COMPLETED", "CANCELLED"]
+    status: Literal["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"]
+    confirmed_schedule: str | None = Field(default=None, max_length=160)
+    meeting_link: str | None = Field(default=None, max_length=300)
+    counselor_note: str | None = Field(default=None, max_length=1000)
 
 
 # ---------------------------------------------------------------------------
@@ -1330,6 +1333,14 @@ def student_list_mentoring_requests(
             "topic_note": r.topic_note,
             "consent_accepted": r.consent_accepted,
             "status": r.status,
+            "confirmed_schedule": r.confirmed_schedule,
+            "meeting_link": r.meeting_link,
+            "counselor_note": r.counselor_note,
+            "assigned_counselor_name": (
+                (db.get(User, r.assigned_user_id).full_name if db.get(User, r.assigned_user_id) else None)
+                if r.assigned_user_id
+                else None
+            ),
             "created_at": r.created_at.isoformat(),
         }
         for r in rows
@@ -1380,6 +1391,10 @@ def student_create_mentoring_request(
         "topic_note": req_row.topic_note,
         "consent_accepted": req_row.consent_accepted,
         "status": req_row.status,
+        "confirmed_schedule": req_row.confirmed_schedule,
+        "meeting_link": req_row.meeting_link,
+        "counselor_note": req_row.counselor_note,
+        "assigned_counselor_name": None,
         "created_at": req_row.created_at.isoformat(),
     }
 
@@ -1389,6 +1404,9 @@ def admin_list_mentoring_requests(
     _: User = Depends(_require_finance_viewer),
     db: Session = Depends(get_db),
 ) -> list[dict[str, Any]]:
+    from app.models.results_evaluation import AttemptResult
+    from app.models.study_planner import StudentGoal
+
     rows = list(
         db.scalars(
             select(MentoringRequest).order_by(MentoringRequest.created_at.desc()).limit(100)
@@ -1397,17 +1415,49 @@ def admin_list_mentoring_requests(
     out: list[dict[str, Any]] = []
     for r in rows:
         stu = db.get(StudentProfile, r.student_id)
+        stu_user = db.get(User, stu.user_id) if stu and stu.user_id else None
+        assigned = db.get(User, r.assigned_user_id) if r.assigned_user_id else None
+        goal = db.scalar(select(StudentGoal).where(StudentGoal.student_id == r.student_id))
+        latest_res = (
+            db.get(AttemptResult, r.result_id)
+            if r.result_id
+            else db.scalar(
+                select(AttemptResult)
+                .where(
+                    AttemptResult.student_id == r.student_id,
+                    AttemptResult.is_current.is_(True),
+                    AttemptResult.state == "READY",
+                )
+                .order_by(AttemptResult.created_at.desc())
+                .limit(1)
+            )
+        )
+        target_label = None
+        if goal and goal.exploration_mode == "TARGETED" and goal.target_program_label:
+            target_label = (
+                f"{goal.target_program_label} — {goal.target_institution_name}"
+                if goal.target_institution_name
+                else goal.target_program_label
+            )
+
         out.append(
             {
                 "id": str(r.id),
                 "student_id": str(r.student_id),
                 "student_name": stu.full_name if stu else "-",
+                "student_email": stu_user.email if stu_user else None,
                 "result_id": str(r.result_id) if r.result_id else None,
+                "latest_score": float(latest_res.score) if latest_res and latest_res.score is not None else None,
+                "target_program_label": target_label or "Eksplorasi Jurusan",
                 "mentor_type": r.mentor_type,
                 "preferred_schedule": r.preferred_schedule,
                 "topic_note": r.topic_note,
                 "consent_accepted": r.consent_accepted,
                 "status": r.status,
+                "confirmed_schedule": r.confirmed_schedule,
+                "meeting_link": r.meeting_link,
+                "counselor_note": r.counselor_note,
+                "assigned_counselor_name": assigned.full_name if assigned else None,
                 "created_at": r.created_at.isoformat(),
             }
         )
@@ -1427,6 +1477,13 @@ def admin_update_mentoring_request(
         raise HTTPException(status_code=404, detail="Permintaan bimbingan tidak ditemukan.")
     row.status = payload.status
     row.assigned_user_id = actor.id
+    if payload.confirmed_schedule is not None:
+        row.confirmed_schedule = payload.confirmed_schedule.strip() or None
+    if payload.meeting_link is not None:
+        row.meeting_link = payload.meeting_link.strip() or None
+    if payload.counselor_note is not None:
+        row.counselor_note = payload.counselor_note.strip() or None
+
     db.add(
         AuditLog(
             actor_user_id=actor.id,
@@ -1434,8 +1491,18 @@ def admin_update_mentoring_request(
             object_type="mentoring_request",
             object_id=row.id,
             request_id=_req_id(request),
-            event_metadata={"status": row.status},
+            event_metadata={
+                "status": row.status,
+                "confirmed_schedule": row.confirmed_schedule,
+            },
         )
     )
     db.commit()
-    return {"id": str(row.id), "status": row.status}
+    return {
+        "id": str(row.id),
+        "status": row.status,
+        "confirmed_schedule": row.confirmed_schedule,
+        "meeting_link": row.meeting_link,
+        "counselor_note": row.counselor_note,
+        "assigned_counselor_name": actor.full_name,
+    }

@@ -266,6 +266,9 @@ class MentoringRequest(Base):
     assigned_user_id: Mapped[UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
+    confirmed_schedule: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    meeting_link: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    counselor_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow
     )

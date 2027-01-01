@@ -32,6 +32,7 @@ import {
   labelRole,
   tkaCategoryTone,
 } from '@/lib/formatters';
+import { apiAdminListMentoring, loadLocalMentoring } from '@/lib/payments-api';
 import type { UserRole } from '@/types/tka';
 
 interface SubNavItem {
@@ -126,6 +127,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
   const [activityOpen, setActivityOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [panelQuery, setPanelQuery] = useState('');
+  const [pendingMentoringCount, setPendingMentoringCount] = useState(0);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     'Master Data': true,
     'Bank Soal': true,
@@ -162,6 +164,31 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [currentUser?.role]);
+
+  useEffect(() => {
+    if (!currentUser || currentUser.role === 'murid') return;
+    let active = true;
+    const refreshPending = async () => {
+      const res = await apiAdminListMentoring();
+      if (!active) return;
+      if (res.ok) {
+        setPendingMentoringCount(res.data.filter((m) => m.status === 'PENDING').length);
+      } else if (res.unreachable) {
+        setPendingMentoringCount(loadLocalMentoring().filter((m) => m.status === 'PENDING').length);
+      }
+    };
+    void refreshPending();
+    const onUpdated = () => void refreshPending();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('gc-mentoring-updated', onUpdated);
+    }
+    return () => {
+      active = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('gc-mentoring-updated', onUpdated);
+      }
+    };
+  }, [currentUser, pathname]);
 
   const userNameMap = useMemo(
     () => new Map(store.users.map((u) => [u.id, u.name])),
@@ -737,6 +764,12 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
       icon: <IconSparkles className="w-4 h-4" />,
     },
     { href: '/cms/siswa', label: 'Analitik Siswa', icon: <IconTarget className="w-4 h-4" /> },
+    {
+      href: '/cms/bimbingan',
+      label: 'Konsultasi & Bimbingan',
+      icon: <IconUser className="w-4 h-4" />,
+      badge: pendingMentoringCount > 0 ? pendingMentoringCount : undefined,
+    },
     ...(currentUser.role === 'super_admin'
       ? [
           {
@@ -1146,17 +1179,28 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
             <span className="font-extrabold text-[#0F172A] truncate">{activeNavLabel}</span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setActivityOpen(true)}
-            className="tka-btn inline-flex min-h-[36px] items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#B91C1C] text-xs font-bold text-[#0F172A] cursor-pointer"
-          >
-            <IconPanelRight className="w-4 h-4 text-[#B91C1C]" />
-            <span>Aktivitas Siswa</span>
-            <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-[#B91C1C] text-white tabular-nums-mono">
-              {recentAttempts.length}
-            </span>
-          </button>
+          <div className="flex items-center gap-2.5">
+            {pendingMentoringCount > 0 && (
+              <Link
+                href="/cms/bimbingan"
+                className="inline-flex min-h-[36px] items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-xs font-extrabold text-[#B91C1C]"
+              >
+                <span className="w-2 h-2 rounded-full bg-[#B91C1C] animate-pulse" />
+                <span>{pendingMentoringCount} Permintaan Konsultasi</span>
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => setActivityOpen(true)}
+              className="tka-btn inline-flex min-h-[36px] items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#B91C1C] text-xs font-bold text-[#0F172A] cursor-pointer"
+            >
+              <IconPanelRight className="w-4 h-4 text-[#B91C1C]" />
+              <span>Aktivitas Siswa</span>
+              <span className="px-1.5 py-0.5 text-[10px] rounded-full bg-[#B91C1C] text-white tabular-nums-mono">
+                {recentAttempts.length}
+              </span>
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 min-h-0 lg:overflow-y-auto scroll-smooth tka-scroll">

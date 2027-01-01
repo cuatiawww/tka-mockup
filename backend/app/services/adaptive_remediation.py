@@ -889,3 +889,123 @@ def rank_exploration_programs(
         {k: v for k, v in item.items() if k != "_rank"}
         for item in ranked[:5]
     ]
+
+
+_SUBJECT_LABELS = {
+    "matematika-wajib": "Matematika Wajib",
+    "bahasa-indonesia": "Bahasa Indonesia",
+    "bahasa-inggris": "Bahasa Inggris",
+    "fisika": "Fisika",
+    "ekonomi": "Ekonomi",
+    "biologi": "Biologi",
+}
+
+
+def build_target_evaluation_insight(
+    *,
+    goal_mode: str,
+    target_program_id: str | None,
+    target_program_label: str | None,
+    target_institution_name: str | None,
+    target_score: int | None,
+    latest_score: float | None,
+    subject_scores: dict[str, float],
+    programs_catalog: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Build transparent strength-aware AI guidance comparing current try-out strengths vs chosen target.
+    Never excludes the student's target; always presents Path 1 (strengthen toward target) AND Path 2 (strength-aligned alternatives).
+    """
+    sorted_subjs = sorted(subject_scores.items(), key=lambda kv: kv[1], reverse=True)
+    strongest = (
+        {
+            "subject_id": sorted_subjs[0][0],
+            "subject_name": _SUBJECT_LABELS.get(sorted_subjs[0][0], sorted_subjs[0][0]),
+            "score": round(sorted_subjs[0][1], 1),
+        }
+        if sorted_subjs
+        else None
+    )
+    weakest = (
+        {
+            "subject_id": sorted_subjs[-1][0],
+            "subject_name": _SUBJECT_LABELS.get(sorted_subjs[-1][0], sorted_subjs[-1][0]),
+            "score": round(sorted_subjs[-1][1], 1),
+        }
+        if len(sorted_subjs) >= 2
+        else strongest
+    )
+
+    tgt_score = target_score or 80
+    gap = round(tgt_score - latest_score, 1) if latest_score is not None else None
+    target_display = (
+        f"{target_program_label} — {target_institution_name}"
+        if target_program_label and target_institution_name
+        else (target_program_label or "Eksplorasi Jurusan")
+    )
+
+    if latest_score is None:
+        headline = (
+            f"Kamu menargetkan {target_display}. Selesaikan try out pertama agar sistem dapat memetakan kekuatan mapelmu dan memberi rekomendasi jalur terarah."
+            if goal_mode == "TARGETED" and target_program_label
+            else "Selesaikan try out pertama agar sistem dapat memetakan kekuatan mapelmu serta menampilkan opsi jurusan yang selaras."
+        )
+        target_path_summary = "Mulai dengan 1 paket Try Out TKA SMA untuk melihat skor awal per mata pelajaran."
+    elif goal_mode == "TARGETED" and target_program_label and gap is not None and gap > 0:
+        strong_txt = (
+            f"Kekuatan terbesarmu saat ini ada di {strongest['subject_name']} ({round(strongest['score'])}%). "
+            if strongest
+            else ""
+        )
+        weak_txt = (
+            f"Area yang paling perlu diperkuat untuk mengejar targetmu adalah {weakest['subject_name']} ({round(weakest['score'])}%)."
+            if weakest and (not strongest or weakest["subject_id"] != strongest["subject_id"])
+            else "Terus tingkatkan latihan variasi soal secara rutin untuk menutup selisih skor."
+        )
+        headline = (
+            f"Skor try out terakhirmu ({round(latest_score, 1)}/100) masih terpaut +{gap} poin dari target pribadi ({tgt_score}/100) untuk {target_display}. {strong_txt}{weak_txt}"
+        )
+        target_path_summary = (
+            f"Target {target_display} tetap sepenuhnya terbuka untuk diperjuangkan. Fokuskan 2–3 sesi latihan variasi soal pada {weakest['subject_name'] if weakest else 'topik prioritas'} setiap minggu, lalu uji ulang di try out berikutnya."
+        )
+    else:
+        strong_txt = (
+            f"Kekuatan utamamu saat ini menonjol di {strongest['subject_name']} ({round(strongest['score'])}%). "
+            if strongest
+            else ""
+        )
+        headline = f"{strong_txt}Capaian try out terakhirmu ({round(latest_score, 1)}/100) menunjukkan fondasi yang baik untuk eksplorasi maupun penguatan menuju target {target_display}."
+        target_path_summary = "Pertahankan ritme latihan variasi dan perluas latihan ke paket 65 soal lengkap agar stamina dan konsistensi skor makin stabil."
+
+    # Path 2: Strength-based alternative study programs matching strongest subject (excluding exact current target)
+    alternatives: list[dict[str, Any]] = []
+    if strongest:
+        s_id = strongest["subject_id"]
+        s_name = strongest["subject_name"]
+        for p in programs_catalog:
+            if target_program_id and str(p.get("id")) == str(target_program_id):
+                continue
+            rel = [str(x).lower() for x in (p.get("related_subjects") or [])]
+            if s_id.lower() in rel or s_name.lower() in rel:
+                alternatives.append(
+                    {
+                        "program_id": str(p.get("id") or p.get("code") or ""),
+                        "name": p.get("name"),
+                        "field": p.get("field"),
+                        "strength_badge": f"Selaras kekuatan {s_name} ({round(strongest['score'])}%)",
+                        "why_it_fits": f"Program studi {p.get('name')} banyak bertumpu pada {s_name}, yang saat ini menjadi capaian terkuatmu pada hasil try out.",
+                        "source_url": p.get("source_url") or "https://pddikti.kemdiktisaintek.go.id/",
+                    }
+                )
+            if len(alternatives) >= 3:
+                break
+
+    return {
+        "strongest_subject": strongest,
+        "weakest_subject": weakest,
+        "below_target": bool(gap is not None and gap > 0),
+        "score_gap": gap,
+        "headline": headline,
+        "target_path_summary": target_path_summary,
+        "strength_based_alternatives": alternatives,
+        "non_exclusion_note": "Rekomendasi alternatif ini membantu memperluas pilihan berdasarkan kekuatan terkuatmu saat ini — bukan berarti target utamamu tertutup. Keputusan akhir sepenuhnya milikmu.",
+    }

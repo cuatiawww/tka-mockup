@@ -31,6 +31,7 @@ import {
 import {
   apiMeGetStudyPlanner,
   apiMeUpdateStudyPlannerProfile,
+  INDONESIAN_CAMPUS_OPTIONS,
   loadLocalStudyPlannerDashboard,
   saveLocalStudyPlannerProfile,
   type StudyPlannerDashboardDTO,
@@ -977,16 +978,45 @@ function CanonicalResultContent() {
                             htmlFor="planner-inst"
                             className="block text-xs font-bold text-[#334155] mb-1"
                           >
-                            Kampus Incaran (Opsional)
+                            Perguruan Tinggi / Kampus Impian (Opsional)
                           </label>
-                          <input
+                          <select
                             id="planner-inst"
-                            type="text"
-                            value={targetInstitution}
-                            onChange={(e) => setTargetInstitution(e.target.value)}
-                            placeholder="Contoh: ITB, UI, UGM, ITS, atau lainnya"
-                            className="w-full min-h-[42px] rounded-xl border border-[#CBD5E1] px-3 text-sm"
-                          />
+                            value={
+                              INDONESIAN_CAMPUS_OPTIONS.includes(targetInstitution)
+                                ? targetInstitution
+                                : targetInstitution
+                                ? '__CUSTOM__'
+                                : ''
+                            }
+                            onChange={(e) => {
+                              const v = e.target.value;
+                              if (v === '__CUSTOM__') setTargetInstitution(' ');
+                              else setTargetInstitution(v);
+                            }}
+                            className="w-full min-h-[42px] rounded-xl border border-[#CBD5E1] px-3 text-sm bg-white"
+                          >
+                            <option value="">Belum memilih universitas tertentu</option>
+                            {INDONESIAN_CAMPUS_OPTIONS.map((c) => (
+                              <option key={c} value={c}>
+                                {c}
+                              </option>
+                            ))}
+                            <option value="__CUSTOM__">Universitas lainnya...</option>
+                          </select>
+                          {targetInstitution &&
+                            !INDONESIAN_CAMPUS_OPTIONS.includes(targetInstitution) && (
+                              <input
+                                type="text"
+                                value={targetInstitution.trimStart()}
+                                onChange={(e) => setTargetInstitution(e.target.value)}
+                                placeholder="Ketik nama universitas tujuanmu..."
+                                className="mt-2 w-full min-h-[40px] rounded-xl border border-[#CBD5E1] px-3 text-sm"
+                              />
+                            )}
+                          <p className="text-[11px] text-[#64748B] mt-1">
+                            Nama universitas/PTN/PTS incaranmu (misal UI, ITB, UGM).
+                          </p>
                         </div>
                       </div>
                     )}

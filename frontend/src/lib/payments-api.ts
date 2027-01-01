@@ -198,12 +198,19 @@ export interface MentoringRequestDTO {
   id: string;
   student_id?: string;
   student_name?: string;
+  student_email?: string | null;
+  latest_score?: number | null;
+  target_program_label?: string | null;
   result_id: string | null;
   mentor_type: 'TEACHER' | 'PSYCHOLOGIST';
   preferred_schedule: string;
   topic_note: string;
   consent_accepted: boolean;
   status: 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
+  confirmed_schedule?: string | null;
+  meeting_link?: string | null;
+  counselor_note?: string | null;
+  assigned_counselor_name?: string | null;
   created_at: string;
 }
 
@@ -322,12 +329,31 @@ export async function apiAdminListMentoring() {
 
 export async function apiAdminUpdateMentoring(
   requestId: string,
-  status: 'CONFIRMED' | 'COMPLETED' | 'CANCELLED'
+  statusOrPayload:
+    | 'PENDING'
+    | 'CONFIRMED'
+    | 'COMPLETED'
+    | 'CANCELLED'
+    | {
+        status: 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
+        confirmed_schedule?: string | null;
+        meeting_link?: string | null;
+        counselor_note?: string | null;
+      }
 ) {
-  return callPayApi<{ id: string; status: string }>(
-    `/admin/mentoring-requests/${encodeURIComponent(requestId)}`,
-    { method: 'PATCH', body: { status } }
-  );
+  const body =
+    typeof statusOrPayload === 'string' ? { status: statusOrPayload } : statusOrPayload;
+  return callPayApi<{
+    id: string;
+    status: string;
+    confirmed_schedule?: string | null;
+    meeting_link?: string | null;
+    counselor_note?: string | null;
+    assigned_counselor_name?: string | null;
+  }>(`/admin/mentoring-requests/${encodeURIComponent(requestId)}`, {
+    method: 'PATCH',
+    body,
+  });
 }
 
 // =========================================================================

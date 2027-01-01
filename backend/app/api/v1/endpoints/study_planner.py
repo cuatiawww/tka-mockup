@@ -32,6 +32,7 @@ from app.models.tryout_packages import TryoutPackage, TryoutPackageVersion
 from app.models.user import User
 from app.services.adaptive_remediation import (
     build_non_clinical_study_notes,
+    build_target_evaluation_insight,
     generate_remediation_questions,
     rank_exploration_programs,
 )
@@ -275,6 +276,16 @@ def student_get_study_planner(
     )
 
     latest_res: AttemptResult | None = ev["latest_result"]
+    target_evaluation_insight = build_target_evaluation_insight(
+        goal_mode=goal.exploration_mode if goal else "UNDECIDED",
+        target_program_id=str(goal.target_program_id) if goal and goal.target_program_id else None,
+        target_program_label=goal.target_program_label if goal else None,
+        target_institution_name=goal.target_institution_name if goal else None,
+        target_score=goal.target_score if goal else 80,
+        latest_score=float(latest_res.score) if latest_res else None,
+        subject_scores=ev["subject_scores"],
+        programs_catalog=programs_catalog,
+    )
     counts = (
         {
             "correct": latest_res.correct_count,
@@ -354,6 +365,7 @@ def student_get_study_planner(
         "learning_plan": learning_plan,
         "programs_catalog": programs_catalog,
         "recommended_programs": recommended_programs,
+        "target_evaluation_insight": target_evaluation_insight,
         "remediation_sessions": [
             _serialize_remediation_session(s, include_keys=False) for s in sessions
         ],
