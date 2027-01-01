@@ -1,6 +1,6 @@
 """Add student reviews, teacher offers, and proposal honor fee to mentoring_requests.
 
-Revision ID: 0014_mentoring_reviews_and_offers
+Revision ID: 0014_mentoring_reviews
 Revises: 0013_mentoring_notifications
 Create Date: 2027-01-02
 """
@@ -10,7 +10,7 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0014_mentoring_reviews_and_offers"
+revision = "0014_mentoring_reviews"
 down_revision = "0013_mentoring_notifications"
 branch_labels = None
 depends_on = None
