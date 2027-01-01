@@ -1758,7 +1758,7 @@ def guru_earnings_summary(
 ) -> dict[str, Any]:
     """Proposal-aligned honor & student review summary for Guru/Psikolog (and global view for Admin)."""
     from app.models.question_bank import QuestionBankItem, QuestionVersion
-    from app.models.subject import Subject
+    from app.models.academic import Subject
 
     is_admin = actor.role.upper() in {"SUPER_ADMIN", "ADMIN"}
     is_psych = actor.role.upper() == "PSIKOLOG"
