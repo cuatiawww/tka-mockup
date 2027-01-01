@@ -96,17 +96,18 @@ export default function CMSHonorUlasanPage() {
                   {formatIDR(data.total_earnings_idr)}
                 </p>
                 <p className="text-[11px] text-[#64748B] mt-1">
-                  Akumulasi bimbingan selesai + soal lolos
+                  Bimbingan + bonus feedback + soal lolos
                 </p>
               </div>
 
               <div className="bg-white rounded-3xl p-5 shadow-[0_8px_26px_rgba(15,23,42,0.05)]">
-                <p className="text-xs font-bold text-[#64748B]">Honor Sesi Bimbingan</p>
+                <p className="text-xs font-bold text-[#64748B]">Honor Bimbingan &amp; Bonus</p>
                 <p className="text-2xl sm:text-3xl font-black text-[#0F172A] tabular-nums-mono mt-1">
-                  {formatIDR(data.mentoring_earnings_idr)}
+                  {formatIDR(data.mentoring_earnings_idr + (data.feedback_bonus_idr ?? 0))}
                 </p>
                 <p className="text-[11px] text-[#64748B] mt-1">
-                  {data.completed_sessions_count} sesi selesai × {formatIDR(data.mentoring_rate_idr)}/sesi
+                  {data.completed_sessions_count} sesi ({formatIDR(data.mentoring_earnings_idr)}) + bonus feedback{' '}
+                  <strong className="text-[#D97706]">{formatIDR(data.feedback_bonus_idr ?? 0)}</strong>
                 </p>
               </div>
 
@@ -127,7 +128,7 @@ export default function CMSHonorUlasanPage() {
                   {data.average_rating !== null ? `★ ${data.average_rating.toFixed(1)}` : '—'}
                 </p>
                 <p className="text-[11px] text-[#64748B] mt-1">
-                  Dari {data.total_reviews} ulasan sesi selesai
+                  {data.total_reviews} ulasan • Bonus ★5 +Rp25rb, ★4 +Rp15rb
                 </p>
               </div>
             </div>
@@ -160,10 +161,15 @@ export default function CMSHonorUlasanPage() {
                             <p className="text-sm font-extrabold text-[#0F172A]">{rev.student_name}</p>
                             <p className="text-xs text-[#64748B]">{rev.confirmed_schedule}</p>
                           </div>
-                          <div className="text-right">
+                          <div className="flex flex-wrap items-center justify-end gap-1.5">
                             <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] text-xs font-extrabold tabular-nums-mono">
                               +{formatIDR(rev.session_fee_idr)}
                             </span>
+                            {rev.bonus_fee_idr > 0 && (
+                              <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFFBEB] text-[#B45309] text-xs font-extrabold tabular-nums-mono">
+                                +{formatIDR(rev.bonus_fee_idr)} {rev.bonus_label || 'Bonus Feedback'}
+                              </span>
+                            )}
                           </div>
                         </div>
                         <p className="text-xs text-[#475569]">Topik: {rev.topic_note}</p>

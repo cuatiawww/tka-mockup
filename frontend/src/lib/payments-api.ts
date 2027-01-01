@@ -230,6 +230,7 @@ export interface GuruEarningsDTO {
   completed_sessions_count: number;
   upcoming_sessions_count: number;
   mentoring_earnings_idr: number;
+  feedback_bonus_idr: number;
   published_questions_count: number;
   in_review_questions_count: number;
   draft_questions_count: number;
@@ -248,6 +249,8 @@ export interface GuruEarningsDTO {
     student_review: string | null;
     reviewed_at: string | null;
     session_fee_idr: number;
+    bonus_fee_idr: number;
+    bonus_label: string | null;
   }>;
   question_contributions: Array<{
     id: string;

@@ -191,6 +191,17 @@ PROPOSAL_PSYCHOLOGIST_SESSION_FEE_IDR = 130_000
 PROPOSAL_QUESTION_FEE_IDR = 60_000
 
 
+def _compute_feedback_bonus(rating: int | None) -> tuple[int, str | None]:
+    """Bonus honor when student submits feedback & star rating after a completed session."""
+    if rating is None:
+        return 0, None
+    if rating >= 5:
+        return 25_000, "Bonus Ulasan 5★"
+    if rating == 4:
+        return 15_000, "Bonus Ulasan 4★"
+    return 5_000, "Bonus Feedback Siswa"
+
+
 # ---------------------------------------------------------------------------
 # Core Pricing, Voucher & Atomic Grant Helpers (PAY-01..PAY-12)
 # ---------------------------------------------------------------------------
@@ -1790,6 +1801,7 @@ def guru_earnings_summary(
     rating_breakdown = {str(star): sum(1 for r in rated if r.student_rating == star) for star in range(5, 0, -1)}
 
     reviews_out: list[dict[str, Any]] = []
+    feedback_bonus_idr = 0
     for r in completed_sessions[:30]:
         stu = db.get(StudentProfile, r.student_id)
         fee = (
@@ -1801,6 +1813,7 @@ def guru_earnings_summary(
                 else PROPOSAL_TEACHER_SESSION_FEE_IDR
             )
         )
+        bonus_fee, bonus_label = _compute_feedback_bonus(r.student_rating)
         reviews_out.append(
             {
                 "id": str(r.id),
@@ -1812,8 +1825,13 @@ def guru_earnings_summary(
                 "student_review": r.student_review,
                 "reviewed_at": r.reviewed_at.isoformat() if r.reviewed_at else None,
                 "session_fee_idr": fee,
+                "bonus_fee_idr": bonus_fee,
+                "bonus_label": bonus_label,
             }
         )
+    for r in completed_sessions:
+        b_fee, _ = _compute_feedback_bonus(r.student_rating)
+        feedback_bonus_idr += b_fee
 
     # Question contributions authored by this teacher (Rp60.000 per published question per Proposal Slide 9)
     latest_sub = (
@@ -1866,11 +1884,12 @@ def guru_earnings_summary(
         "completed_sessions_count": len(completed_sessions),
         "upcoming_sessions_count": len(confirmed_sessions),
         "mentoring_earnings_idr": mentoring_earnings_idr,
+        "feedback_bonus_idr": feedback_bonus_idr,
         "published_questions_count": len(published_q),
         "in_review_questions_count": len(in_review_q),
         "draft_questions_count": len(draft_q),
         "question_earnings_idr": question_earnings_idr,
-        "total_earnings_idr": mentoring_earnings_idr + question_earnings_idr,
+        "total_earnings_idr": mentoring_earnings_idr + feedback_bonus_idr + question_earnings_idr,
         "average_rating": avg_rating,
         "total_reviews": len(rated),
         "rating_breakdown": rating_breakdown,
