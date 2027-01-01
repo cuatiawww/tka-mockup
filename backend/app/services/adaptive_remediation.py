@@ -775,38 +775,48 @@ def build_non_clinical_study_notes(
     if avg_sec > 150:
         notes.append(
             {
-                "title": "Manajemen Waktu Pengerjaan",
-                "detail": f"Rata-rata waktu per soal tercatat {int(avg_sec)} detik. Latih strategi lompati soal sulit terlebih dahulu agar seluruh butir sempat dibaca.",
+                "category": "Manajemen Waktu",
+                "title": "Atur Ritme pada Soal Hitungan Panjang",
+                "observation": f"Rata-rata waktu per soal tercatat {int(avg_sec)} detik pada sesi terakhir.",
+                "action": "Latih strategi melewati soal yang menyita waktu terlebih dahulu dengan fitur Ragu-ragu agar seluruh butir sempat terbaca.",
             }
         )
     elif avg_sec > 0 and avg_sec < 45:
         notes.append(
             {
+                "category": "Ketelitian",
                 "title": "Ketelitian Membaca Stimulus",
-                "detail": f"Kecepatan pengerjaan rata-rata {int(avg_sec)} detik/soal tergolong cepat. Luangkan waktu memeriksa kembali detail angka dan kalimat pertanyaan sebelum mengunci jawaban.",
+                "observation": f"Kecepatan pengerjaan rata-rata {int(avg_sec)} detik/soal tergolong cepat.",
+                "action": "Luangkan beberapa detik ekstra memeriksa detail angka dan kata kunci pertanyaan sebelum mengunci jawaban.",
             }
         )
     else:
         notes.append(
             {
+                "category": "Manajemen Waktu",
                 "title": "Ritme Pengerjaan Stabil",
-                "detail": f"Rata-rata waktu {int(avg_sec) or 90} detik/soal cukup proporsional. Pertahankan alokasi waktu khusus 3–5 menit di akhir untuk meninjau soal bertanda ragu.",
+                "observation": f"Rata-rata waktu {int(avg_sec) or 90} detik/soal sudah cukup proporsional.",
+                "action": "Pertahankan alokasi waktu khusus 3–5 menit di akhir sesi untuk meninjau ulang soal bertanda ragu-ragu.",
             }
         )
 
     if unanswered > 0:
         notes.append(
             {
+                "category": "Kelengkapan Jawaban",
                 "title": "Kurangi Soal Kosong",
-                "detail": f"Terdapat {unanswered} soal belum terjawab. Karena kebijakan skoring tidak memberlakukan pengurangan nilai, upayakan menjawab seluruh soal setelah mengeliminasi opsi yang jelas keliru.",
+                "observation": f"Terdapat {unanswered} soal yang belum terjawab pada sesi try out ini.",
+                "action": "Karena kebijakan skoring tidak mengurangi nilai untuk jawaban salah, upayakan menjawab seluruh soal setelah mengeliminasi opsi yang jelas keliru.",
             }
         )
 
     if revisions > 12 or flags >= 3:
         notes.append(
             {
-                "title": "Penguatan Keyakinan Konsep",
-                "detail": f"Tercatat {revisions} kali perubahan jawaban dan {flags} tanda ragu-ragu. Latihan soal berpola sama dengan angka berbeda membantu membangun kelancaran langkah penyelesaian.",
+                "category": "Konsistensi Konsep",
+                "title": "Penguatan Keyakinan Langkah Penyelesaian",
+                "observation": f"Tercatat {revisions} kali perubahan jawaban dan {flags} tanda ragu-ragu selama pengerjaan.",
+                "action": "Kerjakan latihan variasi soal berpola sama dengan angka/konteks berbeda untuk membangun kelancaran konsep.",
             }
         )
 
@@ -863,8 +873,11 @@ def rank_exploration_programs(
         ranked.append(
             {
                 **p,
+                "program_id": str(p.get("id") or p.get("code") or ""),
                 "_rank": total_rank,
                 "matched_interests": matched_tags,
+                "match_reasons": reasons,
+                "limitation_note": limitation,
                 "reason": " ".join(reasons),
                 "limitations": limitation,
                 "next_step": next_step,

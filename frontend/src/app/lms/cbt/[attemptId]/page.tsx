@@ -26,6 +26,7 @@ import {
   clearAttemptOfflineCache,
   createOrLoadLocalAttempt,
   formatCountdownMMSS,
+  getTabClientSessionId,
   isCbtAnswerFilled,
   labelAttemptState,
   labelScoringStatus,
@@ -64,7 +65,9 @@ function CbtExamRoomInner() {
   const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const clientSessionIdRef = useRef<string>(newUuid());
+  const clientSessionIdRef = useRef<string>(getTabClientSessionId());
+  const revMapRef = useRef<Record<string, number>>({});
+  const saveChainRef = useRef<Record<string, Promise<void>>>({});
   const eventSeqRef = useRef<number>(1);
   const eventBufferRef = useRef<CbtClientEventPayload[]>([]);
   const deadlineMsRef = useRef<number>(0);
@@ -126,6 +129,7 @@ function CbtExamRoomInner() {
       });
       if (res.ok) {
         delete remaining[item.attempt_question_id];
+        revMapRef.current[item.attempt_question_id] = res.data.revision_no;
         setAttempt((prev) =>
           prev
             ? {
@@ -152,8 +156,13 @@ function CbtExamRoomInner() {
         setBannerError(res.detail);
         break;
       } else if (res.status === 409) {
-        setSessionConflict(true);
-        break;
+        const isMultiTab = /tab|perangkat|sesi aktif lain/i.test(res.detail || '');
+        if (isMultiTab) {
+          setSessionConflict(true);
+          break;
+        }
+        // Stale revision in offline queue — discard stale queued mutation so it never loops forever
+        delete remaining[item.attempt_question_id];
       } else if (res.unreachable) {
         setIsOnline(false);
         setSaveState('offline');
@@ -208,6 +217,11 @@ function CbtExamRoomInner() {
         } else {
           setSaveState('saved');
         }
+        const nextRevs: Record<string, number> = {};
+        for (const q of data.questions) {
+          nextRevs[q.attempt_question_id] = q.saved_answer.revision_no;
+        }
+        revMapRef.current = nextRevs;
         setAttempt(data);
         setLoading(false);
         if (queueCount > 0 && !data.session_conflict) {
@@ -515,7 +529,7 @@ function CbtExamRoomInner() {
     const qObj = attempt.questions.find((q) => q.attempt_question_id === aqId);
     if (!qObj) return;
 
-    const currentRev = qObj.saved_answer.revision_no;
+    const baseRev = Math.max(qObj.saved_answer.revision_no, revMapRef.current[aqId] ?? 0);
     const eventId = newUuid();
     const clientAt = new Date().toISOString();
 
@@ -547,13 +561,14 @@ function CbtExamRoomInner() {
                   saved_answer: {
                     answer_spec: nextSpec,
                     flagged: nextFlagged,
-                    revision_no: currentRev + 1,
+                    revision_no: baseRev + 1,
                     saved_at: clientAt,
                   },
                 }
               : q
           ),
         };
+        revMapRef.current[aqId] = baseRev + 1;
         saveLocalAttempt(bumped);
         return bumped;
       }
@@ -570,7 +585,7 @@ function CbtExamRoomInner() {
     const queuedItem: OfflineQueuedAnswer = {
       attempt_question_id: aqId,
       event_id: eventId,
-      revision_no: currentRev,
+      revision_no: baseRev,
       answer_spec: nextSpec,
       flagged: nextFlagged,
       client_at: clientAt,
@@ -585,68 +600,88 @@ function CbtExamRoomInner() {
       return;
     }
 
-    setSaveState('saving');
-    const res = await apiCbtSaveAnswer(attempt.attempt_id, aqId, {
-      event_id: eventId,
-      revision_no: currentRev,
-      answer_spec: nextSpec,
-      flagged: nextFlagged,
-      client_session_id: clientSessionIdRef.current,
-      client_at: clientAt,
-    });
+    // Serialize saves per question so rapid Answer + Flag clicks always use the latest ACKed revision_no
+    const prevChain = saveChainRef.current[aqId] ?? Promise.resolve();
+    const runSave = prevChain.then(async () => {
+      const effectiveRev = Math.max(baseRev, revMapRef.current[aqId] ?? 0);
+      setSaveState('saving');
+      const res = await apiCbtSaveAnswer(attempt.attempt_id, aqId, {
+        event_id: eventId,
+        revision_no: effectiveRev,
+        answer_spec: nextSpec,
+        flagged: nextFlagged,
+        client_session_id: clientSessionIdRef.current,
+        client_at: clientAt,
+      });
 
-    if (res.ok) {
-      const latestQueue = loadOfflineQueue(attempt.attempt_id);
-      if (latestQueue[aqId]?.event_id === eventId) {
-        delete latestQueue[aqId];
-        saveOfflineQueue(attempt.attempt_id, latestQueue);
+      if (res.ok) {
+        revMapRef.current[aqId] = res.data.revision_no;
+        const latestQueue = loadOfflineQueue(attempt.attempt_id);
+        if (latestQueue[aqId]?.event_id === eventId) {
+          delete latestQueue[aqId];
+          saveOfflineQueue(attempt.attempt_id, latestQueue);
+        }
+        const left = Object.keys(latestQueue).length;
+        setPendingQueueCount(left);
+        setSaveState(left === 0 ? 'saved' : 'saving');
+        setAttempt((prev) =>
+          prev
+            ? {
+                ...prev,
+                questions: prev.questions.map((q) =>
+                  q.attempt_question_id === aqId
+                    ? {
+                        ...q,
+                        saved_answer: {
+                          ...q.saved_answer,
+                          revision_no: res.data.revision_no,
+                          flagged: res.data.flagged,
+                          saved_at: res.data.saved_at,
+                        },
+                      }
+                    : q
+                ),
+              }
+            : prev
+        );
+        return;
       }
-      const left = Object.keys(latestQueue).length;
-      setPendingQueueCount(left);
-      setSaveState(left === 0 ? 'saved' : 'saving');
-      setAttempt((prev) =>
-        prev
-          ? {
-              ...prev,
-              questions: prev.questions.map((q) =>
-                q.attempt_question_id === aqId
-                  ? {
-                      ...q,
-                      saved_answer: {
-                        ...q.saved_answer,
-                        revision_no: res.data.revision_no,
-                        flagged: res.data.flagged,
-                        saved_at: res.data.saved_at,
-                      },
-                    }
-                  : q
-              ),
-            }
-          : prev
-      );
-      return;
-    }
 
-    if (res.unreachable) {
-      setIsOnline(false);
-      setSaveState('offline');
-      return;
-    }
+      if (res.unreachable) {
+        setIsOnline(false);
+        setSaveState('offline');
+        return;
+      }
 
-    if (res.status === 410) {
+      if (res.status === 410) {
+        setBannerError(res.detail);
+        void loadOrResumeAttempt(false);
+        return;
+      }
+
+      if (res.status === 409) {
+        const isMultiTab = /tab|perangkat|sesi aktif lain/i.test(res.detail || '');
+        if (isMultiTab) {
+          setSessionConflict(true);
+          setSaveState('error');
+          return;
+        }
+        // Revision conflict: drop stale queue item and resync cleanly without infinite loop
+        const latestQueue = loadOfflineQueue(attempt.attempt_id);
+        if (latestQueue[aqId]?.event_id === eventId) {
+          delete latestQueue[aqId];
+          saveOfflineQueue(attempt.attempt_id, latestQueue);
+        }
+        setPendingQueueCount(Object.keys(latestQueue).length);
+        void loadOrResumeAttempt(false);
+        return;
+      }
+
       setBannerError(res.detail);
-      void loadOrResumeAttempt(false);
-      return;
-    }
-
-    if (res.status === 409) {
-      setSessionConflict(true);
       setSaveState('error');
-      return;
-    }
-
-    setBannerError(res.detail);
-    setSaveState('error');
+    });
+    saveChainRef.current[aqId] = runSave.catch(() => {});
+    await runSave;
   };
 
   const handleSelectSingle = (optId: string) => {

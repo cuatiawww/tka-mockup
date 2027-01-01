@@ -41,6 +41,22 @@ export function newUuid(): string {
   });
 }
 
+const TAB_SESSION_KEY = 'garuda_cbt_tab_session_id_v1';
+
+/** Stable per-browser-tab session UUID so start -> navigate -> resume in the same tab never triggers a false conflict. */
+export function getTabClientSessionId(): string {
+  if (typeof window === 'undefined') return newUuid();
+  try {
+    const existing = window.sessionStorage.getItem(TAB_SESSION_KEY);
+    if (existing) return existing;
+    const created = newUuid();
+    window.sessionStorage.setItem(TAB_SESSION_KEY, created);
+    return created;
+  } catch {
+    return newUuid();
+  }
+}
+
 export type CbtApiResult<T> =
   | { ok: true; data: T }
   | { ok: false; status: number; detail: string; unreachable?: boolean };

@@ -1120,7 +1120,7 @@ function CanonicalResultContent() {
                             </p>
 
                             <ul className="space-y-1 text-xs text-[#334155]">
-                              {prog.match_reasons.map((r, idx) => (
+                              {(prog.match_reasons ?? []).map((r, idx) => (
                                 <li key={idx} className="flex items-start gap-1.5">
                                   <span className="text-[#047857] font-extrabold">•</span>
                                   <span>{r}</span>
@@ -1128,7 +1128,9 @@ function CanonicalResultContent() {
                               ))}
                             </ul>
 
-                            <p className="text-[11px] text-[#64748B] italic">{prog.limitation_note}</p>
+                            <p className="text-[11px] text-[#64748B] italic">
+                              {prog.limitation_note || ''}
+                            </p>
                           </div>
                         ))}
                       </div>

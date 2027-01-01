@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { AppShell } from '@/components/AppShell';
 import { BrandLogo } from '@/components/BrandLogo';
-import { apiCbtStartAttempt, newUuid } from '@/lib/cbt-api';
+import { apiCbtStartAttempt, getTabClientSessionId } from '@/lib/cbt-api';
 import {
   apiGetOrder,
   apiSandboxSimulateOrder,
@@ -218,7 +218,7 @@ function OrderDetailInner() {
     const res = await apiCbtStartAttempt({
       grant_id: order.grant_id,
       idempotency_key: `start-${order.grant_id}-att-1`,
-      client_session_id: newUuid(),
+      client_session_id: getTabClientSessionId(),
     });
     if (res.ok) {
       router.push(`/lms/cbt/${encodeURIComponent(res.data.attempt_id)}`);

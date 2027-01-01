@@ -742,6 +742,7 @@ def save_cbt_answer(
         )
 
     # CBT-012: Single active writer session lease check
+    active_sess: CbtAttemptSession | None = None
     if payload.client_session_id:
         active_sess = db.scalar(
             select(CbtAttemptSession)
@@ -816,8 +817,13 @@ def save_cbt_answer(
             "server_now": now.isoformat(),
         }
 
-    # Optimistic concurrency guard (no silent overwrite!)
-    if payload.revision_no < ans.revision_no:
+    # Optimistic concurrency guard: reject stale cross-session overwrites, while allowing rapid sequential clicks within the same active tab session
+    is_same_active_session = bool(
+        active_sess
+        and payload.client_session_id
+        and active_sess.client_session_id == payload.client_session_id
+    )
+    if payload.revision_no < ans.revision_no and not is_same_active_session:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Terdapat versi jawaban yang lebih baru di server. Sinkronkan ulang halaman.",

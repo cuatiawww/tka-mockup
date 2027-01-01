@@ -8,7 +8,7 @@ import { AnimatedBrandIcon, BRAND_LEVEL_ICONS } from '@/components/BrandLogo';
 import { IconArrowRight, IconCheck, IconClock, IconLayers } from '@/components/Icons';
 import { useTKA } from '@/components/TKAProvider';
 import { labelJenjang, subjectChipTone } from '@/lib/formatters';
-import { apiCbtStartAttempt, newUuid } from '@/lib/cbt-api';
+import { apiCbtStartAttempt, getTabClientSessionId } from '@/lib/cbt-api';
 import {
   apiMePackageGrants,
   apiPublicListPackages,
@@ -90,7 +90,7 @@ function StudentPackagesInner() {
     const res = await apiCbtStartAttempt({
       grant_id: grant.id,
       idempotency_key: idempKey,
-      client_session_id: newUuid(),
+      client_session_id: getTabClientSessionId(),
     });
 
     if (res.ok) {
