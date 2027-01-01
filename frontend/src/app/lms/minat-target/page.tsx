@@ -126,7 +126,7 @@ export default function StudentInterestAndTargetPage() {
 
   return (
     <AppShell allowedRoles={['murid']} hideRightPanel>
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="w-full space-y-6 overflow-x-hidden">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div className="space-y-1">
@@ -157,9 +157,9 @@ export default function StudentInterestAndTargetPage() {
             Menyiapkan formulir profil dan minat...
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-start">
             {/* Main Form Card (Single Clean Surface) */}
-            <div className="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-6">
+            <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 space-y-6">
               {/* Step 1: Decision Node "Sudah punya target kuliah?" */}
               <div className="space-y-3">
                 <p className="text-xs font-extrabold uppercase tracking-wider text-[#B91C1C]">

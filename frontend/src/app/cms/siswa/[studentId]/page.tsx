@@ -235,40 +235,42 @@ function CMSSiswaDetailContent() {
             </div>
           </div>
 
-          {/* Structured Biodata & Academic Info Grid */}
-          <div className="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 border-b border-[#F1F5F9]">
-            <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3">
-              <p className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">
+          {/* Structured Biodata & Academic Info Grid (Clean Auto-Layout, Zero Nested Boxes) */}
+          <dl className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#F1F5F9] border-b border-[#F1F5F9] bg-white">
+            <div className="p-5 flex flex-col justify-between">
+              <dt className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">
                 Asal Sekolah
-              </p>
-              <p className="text-sm font-extrabold text-[#0F172A] mt-1">{schoolName}</p>
+              </dt>
+              <dd className="text-sm font-extrabold text-[#0F172A] mt-1">{schoolName}</dd>
             </div>
-            <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3">
-              <p className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">
+            <div className="p-5 flex flex-col justify-between">
+              <dt className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">
                 Tingkat / Jenjang
-              </p>
-              <p className="text-sm font-extrabold text-[#0F172A] mt-1">
+              </dt>
+              <dd className="text-sm font-extrabold text-[#0F172A] mt-1">
                 {labelJenjang(student.jenjang)}
-              </p>
+              </dd>
             </div>
-            <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3">
-              <p className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">
+            <div className="p-5 flex flex-col justify-between">
+              <dt className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">
                 Kelas &amp; Wali Kelas
-              </p>
-              <p className="text-sm font-extrabold text-[#0F172A] mt-1">
-                {student.kelas ?? 'Belum diatur'}
-              </p>
-              <p className="text-[11px] text-[#64748B] truncate">{waliKelasName}</p>
+              </dt>
+              <dd className="mt-1">
+                <p className="text-sm font-extrabold text-[#0F172A]">
+                  {student.kelas ?? 'Belum diatur'}
+                </p>
+                <p className="text-[11px] text-[#64748B] truncate">{waliKelasName}</p>
+              </dd>
             </div>
-            <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3">
-              <p className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">
+            <div className="p-5 flex flex-col justify-between">
+              <dt className="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">
                 NISN / Nomor Peserta
-              </p>
-              <p className="text-sm font-extrabold text-[#0F172A] tabular-nums-mono mt-1">
+              </dt>
+              <dd className="text-sm font-extrabold text-[#0F172A] tabular-nums-mono mt-1">
                 {student.nisn ?? 'Belum diisi'}
-              </p>
+              </dd>
             </div>
-          </div>
+          </dl>
 
           {/* Chosen Subjects & Selected/Taken Exam Packages Strip */}
           <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 bg-white">

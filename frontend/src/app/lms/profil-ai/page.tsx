@@ -178,7 +178,8 @@ export default function LMSProfilAIHubPage() {
             {/* BRANCH 1: EVALUASI TARGET SISWA */}
             {activeBranch === 'evaluasi_target' && (
               <div className="space-y-5">
-                <section className="bg-white rounded-3xl p-6 sm:p-7 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-6">
+                {/* Unified Target Header + 4 Equal-Height Metrics */}
+                <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-5">
                   <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#F1F5F9]">
                     <div>
                       <p className="text-xs font-extrabold uppercase tracking-wider text-[#B91C1C]">
@@ -208,21 +209,21 @@ export default function LMSProfilAIHubPage() {
                     </span>
                   </div>
 
-                  {/* 4 Key Comparison Metrics */}
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    <div className="rounded-2xl bg-[#FFF5F5] p-4">
+                  {/* 4 Key Comparison Metrics (Equal Height, Clean Dividers) */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+                    <div className="h-full flex flex-col justify-between rounded-xl bg-[#FFF5F5] p-4">
                       <p className="text-xs font-bold text-[#64748B]">Skor Try Out Terakhir</p>
                       <p className="text-2xl font-black text-[#B91C1C] tabular-nums-mono mt-1">
                         {targetEvaluation.latest !== null ? `${targetEvaluation.latest}/100` : '—'}
                       </p>
                     </div>
-                    <div className="rounded-2xl bg-[#F8FAFC] p-4">
+                    <div className="h-full flex flex-col justify-between rounded-xl bg-[#F8FAFC] p-4">
                       <p className="text-xs font-bold text-[#64748B]">Target Skor Pribadi</p>
                       <p className="text-2xl font-black text-[#0F172A] tabular-nums-mono mt-1">
                         {targetEvaluation.target}/100
                       </p>
                     </div>
-                    <div className="rounded-2xl bg-[#F8FAFC] p-4">
+                    <div className="h-full flex flex-col justify-between rounded-xl bg-[#F8FAFC] p-4">
                       <p className="text-xs font-bold text-[#64748B]">Selisih ke Target</p>
                       <p className="text-2xl font-black text-[#0F172A] tabular-nums-mono mt-1">
                         {targetEvaluation.gap === null
@@ -232,70 +233,83 @@ export default function LMSProfilAIHubPage() {
                           : `+${targetEvaluation.gap} poin`}
                       </p>
                     </div>
-                    <div className="rounded-2xl bg-[#ECFDF5] p-4">
+                    <div className="h-full flex flex-col justify-between rounded-xl bg-[#ECFDF5] p-4">
                       <p className="text-xs font-bold text-[#64748B]">Latihan Remediasi</p>
                       <p className="text-2xl font-black text-[#047857] tabular-nums-mono mt-1">
                         {targetEvaluation.completedRemediation} sesi
                       </p>
                     </div>
                   </div>
+                </section>
 
-                  {/* AI Strength-Aware Target Insight & Alternatives */}
-                  {planner.target_evaluation_insight && (
-                    <div className="rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] p-5 space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
+                {/* AI Strength-Aware 2-Path Auto-Layout (Flat Single-Layer Cards, Equal Height!) */}
+                {planner.target_evaluation_insight && (
+                  <div className="space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+                      <div>
                         <p className="text-xs font-extrabold uppercase tracking-wider text-[#92400E]">
                           Analisis &amp; Rekomendasi AI untuk Targetmu
                         </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {planner.target_evaluation_insight.strongest_subject && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] text-[11px] font-extrabold">
-                              Kuat: {planner.target_evaluation_insight.strongest_subject.subject_name} (
-                              {Math.round(planner.target_evaluation_insight.strongest_subject.score)}%)
+                        <p className="text-sm font-bold text-[#0F172A] mt-0.5 leading-relaxed">
+                          {planner.target_evaluation_insight.headline}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 shrink-0">
+                        {planner.target_evaluation_insight.strongest_subject && (
+                          <span className="px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#047857] text-xs font-extrabold">
+                            Kuat: {planner.target_evaluation_insight.strongest_subject.subject_name} (
+                            {Math.round(planner.target_evaluation_insight.strongest_subject.score)}%)
+                          </span>
+                        )}
+                        {planner.target_evaluation_insight.weakest_subject &&
+                          planner.target_evaluation_insight.weakest_subject.subject_id !==
+                            planner.target_evaluation_insight.strongest_subject?.subject_id && (
+                            <span className="px-2.5 py-1 rounded-full bg-[#FEF2F2] text-[#B91C1C] text-xs font-extrabold">
+                              Perlu Ditingkatkan:{' '}
+                              {planner.target_evaluation_insight.weakest_subject.subject_name} (
+                              {Math.round(planner.target_evaluation_insight.weakest_subject.score)}%)
                             </span>
                           )}
-                          {planner.target_evaluation_insight.weakest_subject &&
-                            planner.target_evaluation_insight.weakest_subject.subject_id !==
-                              planner.target_evaluation_insight.strongest_subject?.subject_id && (
-                              <span className="px-2.5 py-0.5 rounded-full bg-[#FEF2F2] text-[#B91C1C] text-[11px] font-extrabold">
-                                Perlu Ditingkatkan:{' '}
-                                {planner.target_evaluation_insight.weakest_subject.subject_name} (
-                                {Math.round(planner.target_evaluation_insight.weakest_subject.score)}%)
-                              </span>
-                            )}
-                        </div>
                       </div>
+                    </div>
 
-                      <p className="text-sm font-bold text-[#0F172A] leading-relaxed">
-                        {planner.target_evaluation_insight.headline}
-                      </p>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                        <div className="rounded-xl bg-white p-4 space-y-1.5">
-                          <p className="text-xs font-extrabold text-[#B91C1C]">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+                      <section className="h-full flex flex-col justify-between bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-3">
+                        <div className="space-y-2">
+                          <p className="text-xs font-extrabold uppercase tracking-wider text-[#B91C1C]">
                             Jalur 1 • Tetap Kejar Target Utamamu
                           </p>
-                          <p className="text-xs text-[#475569] leading-relaxed">
+                          <p className="text-sm text-[#334155] leading-relaxed">
                             {planner.target_evaluation_insight.target_path_summary}
                           </p>
                         </div>
+                        <div className="pt-3 border-t border-[#F1F5F9]">
+                          <Link
+                            href="/lms/latihan-ai?auto=1"
+                            className="text-xs font-extrabold text-[#B91C1C] hover:underline"
+                          >
+                            Latihan soal variasi pada kompetensi lemah →
+                          </Link>
+                        </div>
+                      </section>
 
-                        <div className="rounded-xl bg-white p-4 space-y-2">
-                          <p className="text-xs font-extrabold text-[#047857]">
-                            Jalur 2 • Alternatif Jurusan Sesuai Kekuatanmu Saat Ini
+                      <section className="h-full flex flex-col justify-between bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-3">
+                        <div className="space-y-2.5">
+                          <p className="text-xs font-extrabold uppercase tracking-wider text-[#047857]">
+                            Jalur 2 • Alternatif Jurusan Sesuai Kekuatanmu
                           </p>
                           {planner.target_evaluation_insight.strength_based_alternatives.length > 0 ? (
                             <ul className="divide-y divide-[#F1F5F9] text-xs">
                               {planner.target_evaluation_insight.strength_based_alternatives.map(
                                 (alt) => (
-                                  <li key={alt.program_id} className="py-2 first:pt-0 last:pb-0 space-y-0.5">
+                                  <li key={alt.program_id} className="py-2.5 first:pt-0 last:pb-0 space-y-0.5">
                                     <div className="flex flex-wrap items-center justify-between gap-1">
-                                      <span className="font-extrabold text-[#0F172A]">{alt.name}</span>
-                                      <span className="text-[10px] font-bold text-[#047857]">
+                                      <span className="font-extrabold text-[#0F172A] text-sm">{alt.name}</span>
+                                      <span className="text-[11px] font-bold text-[#047857]">
                                         {alt.strength_badge}
                                       </span>
                                     </div>
-                                    <p className="text-[#475569]">{alt.why_it_fits}</p>
+                                    <p className="text-[#475569] leading-relaxed">{alt.why_it_fits}</p>
                                   </li>
                                 )
                               )}
@@ -306,14 +320,16 @@ export default function LMSProfilAIHubPage() {
                             </p>
                           )}
                         </div>
-                      </div>
-
-                      <p className="text-[11px] text-[#78350F] italic">
-                        {planner.target_evaluation_insight.non_exclusion_note}
-                      </p>
+                      </section>
                     </div>
-                  )}
 
+                    <p className="text-xs text-[#64748B] px-1">
+                      {planner.target_evaluation_insight.non_exclusion_note}
+                    </p>
+                  </div>
+                )}
+
+                <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
                   {/* Competency Gap Breakdown toward Target */}
                   <div className="space-y-3">
                     <h3 className="text-sm font-extrabold text-[#0F172A]">
