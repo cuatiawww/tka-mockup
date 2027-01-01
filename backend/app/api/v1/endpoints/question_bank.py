@@ -882,7 +882,7 @@ def admin_review_question_version(
     version_id: UUID,
     payload: ReviewDecisionIn,
     request: Request,
-    actor: User = Depends(_require_qb_author),
+    actor: User = Depends(_require_qb_publisher),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     ver = db.get(QuestionVersion, version_id)

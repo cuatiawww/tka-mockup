@@ -34,6 +34,7 @@ import {
   tkaCategoryTone,
 } from '@/lib/formatters';
 import { apiAdminListMentoring, loadLocalMentoring } from '@/lib/payments-api';
+import { apiQBListQuestions } from '@/lib/question-bank-api';
 import { useStudentMentoring } from '@/lib/use-student-mentoring';
 import { StudentNotificationBell } from '@/components/StudentNotificationBell';
 import type { UserRole } from '@/types/tka';
@@ -132,6 +133,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [panelQuery, setPanelQuery] = useState('');
   const [pendingMentoringCount, setPendingMentoringCount] = useState(0);
+  const [pendingReviewQuestionsCount, setPendingReviewQuestionsCount] = useState(0);
   const studentMentoring = useStudentMentoring(ready && currentUser?.role === 'murid');
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     'Master Data': true,
@@ -182,16 +184,24 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
       } else if (res.unreachable) {
         setPendingMentoringCount(loadLocalMentoring().filter((m) => m.status === 'PENDING').length);
       }
+      if (currentUser.role === 'super_admin') {
+        const qbRes = await apiQBListQuestions({ page: 1, page_size: 1 });
+        if (active && qbRes.ok) {
+          setPendingReviewQuestionsCount(qbRes.data.counts.IN_REVIEW ?? 0);
+        }
+      }
     };
     void refreshPending();
     const onUpdated = () => void refreshPending();
     if (typeof window !== 'undefined') {
       window.addEventListener('gc-mentoring-updated', onUpdated);
+      window.addEventListener('gc-qb-updated', onUpdated);
     }
     return () => {
       active = false;
       if (typeof window !== 'undefined') {
         window.removeEventListener('gc-mentoring-updated', onUpdated);
+        window.removeEventListener('gc-qb-updated', onUpdated);
       }
     };
   }, [currentUser, pathname]);
@@ -464,9 +474,8 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                         </span>
                         {item.badge !== undefined && (
                           <span
-                            className={`px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums-mono ${
-                              active ? 'bg-white/20 text-white' : item.badgeTone === 'alert' ? 'bg-[#B91C1C] text-white' : 'bg-[#F1F5F9] text-[#0F172A]'
-                            }`}
+                            className={`px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums-mono ${active ? 'bg-white/20 text-white' : item.badgeTone === 'alert' ? 'bg-[#B91C1C] text-white' : 'bg-[#F1F5F9] text-[#0F172A]'
+                              }`}
                           >
                             {item.badge}
                           </span>
@@ -544,9 +553,8 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                     </span>
                     {!leftCollapsed && item.badge !== undefined && (
                       <span
-                        className={`px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums-mono ${
-                          active ? 'bg-white/20 text-white' : item.badgeTone === 'alert' ? 'bg-[#B91C1C] text-white' : 'bg-[#F1F5F9] text-[#0F172A]'
-                        }`}
+                        className={`px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums-mono ${active ? 'bg-white/20 text-white' : item.badgeTone === 'alert' ? 'bg-[#B91C1C] text-white' : 'bg-[#F1F5F9] text-[#0F172A]'
+                          }`}
                       >
                         {item.badge}
                       </span>
@@ -790,6 +798,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
           href: '/cms/bank-soal',
           label: 'Bank Soal',
           icon: <IconBook className="w-4 h-4" />,
+          badge: pendingReviewQuestionsCount > 0 ? pendingReviewQuestionsCount : undefined,
           children: bankSoalSubNav,
         },
         {
@@ -1144,9 +1153,9 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                   <span className={`flex items-center ${leftCollapsed ? 'justify-center' : 'gap-2.5 min-w-0'}`}>
                     {item.icon}
                     {!leftCollapsed && <span className="truncate">{item.label}</span>}
-                      {leftCollapsed && item.badgeTone === 'alert' && item.badge !== undefined && (
-                        <span className="absolute top-1.5 right-2 w-2.5 h-2.5 rounded-full bg-[#B91C1C] ring-2 ring-white" aria-hidden="true" />
-                      )}
+                    {leftCollapsed && item.badgeTone === 'alert' && item.badge !== undefined && (
+                      <span className="absolute top-1.5 right-2 w-2.5 h-2.5 rounded-full bg-[#B91C1C] ring-2 ring-white" aria-hidden="true" />
+                    )}
                   </span>
                   {!leftCollapsed && item.badge !== undefined && (
                     <span
@@ -1234,6 +1243,15 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
           </div>
 
           <div className="flex items-center gap-2.5">
+            {isSuperAdmin && pendingReviewQuestionsCount > 0 && (
+              <Link
+                href="/cms/bank-soal?status=IN_REVIEW"
+                className="min-h-[38px] inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition-colors"
+              >
+                <span className="w-2 h-2 rounded-full bg-[#D97706] animate-pulse" aria-hidden="true" />
+                <span>{pendingReviewQuestionsCount} Usulan Soal Review</span>
+              </Link>
+            )}
             {pendingMentoringCount > 0 && (
               <Link
                 href="/cms/bimbingan"

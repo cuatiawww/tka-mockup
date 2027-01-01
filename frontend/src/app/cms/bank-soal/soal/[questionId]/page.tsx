@@ -262,10 +262,41 @@ function SoalDetailInner() {
       setDetail(res.data);
       setBanner({
         type: 'success',
-        text: 'Soal berhasil dipublikasikan dan siap digunakan pada paket try out.',
+        text: 'Soal berhasil dipublikasikan ke Bank Soal dan fee Rp60.000 tercatat untuk guru penyusun.',
       });
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('gc-qb-updated'));
     } else {
       setBanner({ type: 'error', text: res.detail });
+    }
+    setBusy(false);
+  };
+
+  const handleApproveAndPublish = async () => {
+    if (!detail || !isAdmin) return;
+    setBusy(true);
+    setBanner(null);
+    const revRes = await apiQBReviewVersion(
+      detail.version_id,
+      'APPROVE',
+      reviewNotes.trim() || 'Lolos review kualitas Admin.'
+    );
+    if (!revRes.ok) {
+      setBanner({ type: 'error', text: revRes.detail });
+      setBusy(false);
+      return;
+    }
+    const pubRes = await apiQBPublishVersion(detail.version_id);
+    if (pubRes.ok) {
+      setDetail(pubRes.data);
+      setReviewNotes('');
+      setBanner({
+        type: 'success',
+        text: 'Soal disetujui dan langsung dipublikasikan ke Bank Soal! Fee Rp60.000 tercatat untuk guru penyusun.',
+      });
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('gc-qb-updated'));
+    } else {
+      setDetail(revRes.data);
+      setBanner({ type: 'error', text: pubRes.detail });
     }
     setBusy(false);
   };
@@ -584,9 +615,9 @@ function SoalDetailInner() {
 
               {detail.status === 'IN_REVIEW' && (
                 <div className="space-y-3">
-                  {isAuthor && !isAdmin ? (
+                  {!isAdmin ? (
                     <p className="text-xs text-[#64748B] leading-relaxed">
-                      Soal ini sedang menunggu tinjauan dari reviewer lain. Penyusun tidak dapat menyetujui soalnya sendiri.
+                      Usulan soal ini sedang menunggu review dari Admin sebelum masuk ke Bank Soal. Setelah lolos &amp; dipublikasikan, fee Rp60.000 otomatis tercatat di menu Honor &amp; Ulasan.
                     </p>
                   ) : (
                     <>
@@ -595,7 +626,7 @@ function SoalDetailInner() {
                           htmlFor="review-notes"
                           className="block text-xs font-bold text-[#0F172A] mb-1.5"
                         >
-                          Catatan Reviewer
+                          Catatan Reviewer Admin
                         </label>
                         <textarea
                           id="review-notes"
@@ -606,12 +637,20 @@ function SoalDetailInner() {
                           className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-[#CBD5E1] bg-white focus:border-[#B91C1C]"
                         />
                       </div>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={handleApproveAndPublish}
+                        className="tka-btn w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-extrabold disabled:opacity-50 cursor-pointer"
+                      >
+                        Setujui &amp; Publikasikan ke Bank Soal
+                      </button>
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => handleReview('REQUEST_CHANGES')}
-                          className="min-h-[42px] px-3 py-2 rounded-full border border-[#B91C1C] text-[#B91C1C] hover:bg-[#FEF2F2] text-xs font-bold disabled:opacity-50 cursor-pointer"
+                          className="min-h-[40px] px-3 py-2 rounded-xl border border-[#B91C1C] text-[#B91C1C] hover:bg-[#FEF2F2] text-xs font-bold disabled:opacity-50 cursor-pointer"
                         >
                           Minta Revisi
                         </button>
@@ -619,9 +658,9 @@ function SoalDetailInner() {
                           type="button"
                           disabled={busy}
                           onClick={() => handleReview('APPROVE')}
-                          className="min-h-[42px] px-3 py-2 rounded-full bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                          className="min-h-[40px] px-3 py-2 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
                         >
-                          Setujui Soal
+                          Setujui Saja
                         </button>
                       </div>
                     </>
@@ -631,17 +670,25 @@ function SoalDetailInner() {
 
               {detail.status === 'APPROVED' && (
                 <div className="space-y-3">
-                  <p className="text-xs text-[#475569] leading-relaxed">
-                    Soal telah disetujui reviewer. Publikasikan agar tersedia saat menyusun paket try out.
-                  </p>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={handlePublish}
-                    className="tka-btn w-full min-h-[44px] px-5 py-2.5 rounded-full bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-bold disabled:opacity-50 cursor-pointer"
-                  >
-                    Publikasikan Soal
-                  </button>
+                  {isAdmin ? (
+                    <>
+                      <p className="text-xs text-[#475569] leading-relaxed">
+                        Soal telah disetujui. Publikasikan agar masuk ke Bank Soal aktif dan siap disusun ke paket try out.
+                      </p>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={handlePublish}
+                        className="tka-btn w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-bold disabled:opacity-50 cursor-pointer"
+                      >
+                        Publikasikan ke Bank Soal
+                      </button>
+                    </>
+                  ) : (
+                    <p className="text-xs text-[#047857] font-semibold leading-relaxed">
+                      Usulan soalmu sudah disetujui Admin dan sedang menunggu publikasi final ke Bank Soal.
+                    </p>
+                  )}
                 </div>
               )}
 
