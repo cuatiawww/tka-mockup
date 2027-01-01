@@ -300,7 +300,8 @@ def sync_public_sma_questions(
         db.add(
             QuestionKey(
                 question_version_id=ver.id,
-                key_spec={"correct_option_ids": correct_ids[:1]} if qtype == "SINGLE_CHOICE" else {"correct_option_ids": correct_ids},
+                scoring_mode="EXACT_MATCH",
+                answer_spec={"correct_option_ids": correct_ids[:1]} if qtype == "SINGLE_CHOICE" else {"correct_option_ids": correct_ids},
             )
         )
         created_questions += 1
@@ -412,7 +413,6 @@ def sync_public_sma_questions(
                 "hide_key_during_exam": True,
             },
             published_at=now,
-            published_by=actor_user_id,
         )
         db.add(ver)
         db.flush()
