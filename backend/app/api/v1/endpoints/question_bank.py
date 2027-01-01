@@ -1573,3 +1573,37 @@ def admin_apply_question_import(
     )
     db.commit()
     return admin_get_question_import(batch.id, actor, db)
+
+
+@router.post("/admin/questions/sync-public")
+def admin_sync_public_question_bank(
+    request: Request,
+    fetch_live: bool = Query(default=True),
+    actor: User = Depends(_require_qb_author),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Pull SMA public open-source questions (IndoMMLU MIT + RACE High School + TKA Math)
+    and ensure the 4 Kemendikdasmen-standard SMA Try Out packages are published.
+    """
+    from app.services.sync_public_questions import sync_public_sma_questions
+
+    summary = sync_public_sma_questions(db, actor.id, fetch_live=fetch_live)
+    db.add(
+        AuditLog(
+            actor_user_id=actor.id,
+            action="QB_PUBLIC_SYNC_COMPLETED",
+            object_type="question_bank",
+            object_id=actor.id,
+            request_id=_req_id(request),
+            event_metadata=summary,
+        )
+    )
+    db.commit()
+    return {
+        "ok": True,
+        "message": (
+            f"Sinkronisasi selesai: +{summary['created_questions']} soal publik & "
+            f"+{summary['created_packages']} paket TKA SMA baru."
+        ),
+        **summary,
+    }

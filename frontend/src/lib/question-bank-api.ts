@@ -3,12 +3,14 @@
  * with human-friendly Indonesian labels and seamless fallback when backend is unreachable locally.
  */
 
+import publicSmaBankRaw from '@/data/public-sma-bank.json';
+
 const API_BASE =
   (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_API_URL) ||
   'http://localhost:8000/api/v1';
 
 const TOKEN_KEY = 'garuda_cerdas_jwt_v1';
-const LOCAL_QB_STORAGE_KEY = 'garuda_cerdas_gc05_local_v1';
+const LOCAL_QB_STORAGE_KEY = 'garuda_cerdas_gc05_local_v2';
 
 function readCookie(name: string): string | null {
   if (typeof document === 'undefined') return null;
@@ -1270,15 +1272,108 @@ const INITIAL_FALLBACK_QUESTIONS: QBDetailDTO[] = [
   },
 ];
 
+export async function apiQBSyncPublicBank(fetchLive = true) {
+  return callQBApi<{
+    ok: boolean;
+    message: string;
+    created_questions: number;
+    created_packages: number;
+    by_subject: Record<string, number>;
+  }>(`/admin/questions/sync-public?fetch_live=${fetchLive ? 'true' : 'false'}`, {
+    method: 'POST',
+    timeoutMs: 30000,
+  });
+}
+
+function buildPublicFallbackQuestions(): QBDetailDTO[] {
+  const raw = publicSmaBankRaw as Array<{
+    code: string;
+    subject_id: string;
+    subject_code: string;
+    subject_name: string;
+    competency_id: string;
+    competency_name: string;
+    question_type: string;
+    difficulty: string;
+    stimulus_html: string | null;
+    stem_html: string;
+    stem_text: string;
+    explanation_html: string;
+    source_ref: string;
+    options: Array<{ id: string; label: string; content_html: string; is_correct: boolean }>;
+  }>;
+  return raw.map((q, idx) => ({
+    id: `qb-pub-${idx + 1}`,
+    question_code: q.code,
+    version_id: `qbv-pub-${idx + 1}`,
+    current_published_version_id: `qbv-pub-${idx + 1}`,
+    version_no: 1,
+    revision_no: 1,
+    status: 'PUBLISHED',
+    level_id: 'lv-sma',
+    level_code: 'SMA',
+    level_name: 'SMA / MA / SMK',
+    grade_id: 'gr-sma-12',
+    grade_name: 'Kelas 12',
+    subject_id: q.subject_id,
+    subject_code: q.subject_code,
+    subject_name: q.subject_name,
+    competency_id: q.competency_id,
+    competency_name: q.competency_name,
+    topic_id: null,
+    topic_name: null,
+    question_type: 'MCQ_SINGLE',
+    difficulty:
+      q.difficulty === 'EASY' || q.difficulty === 'HARD' ? q.difficulty : 'MEDIUM',
+    estimated_seconds: 120,
+    points: 10,
+    source_type: q.source_ref.includes('Garuda') ? 'ORIGINAL' : 'ADAPTED',
+    source_note: q.source_ref,
+    stimulus_html: q.stimulus_html,
+    stem_html: q.stem_html,
+    stem_text: q.stem_text,
+    stem_image_url: null,
+    stem_image_alt: null,
+    explanation_html: q.explanation_html,
+    tags: ['SMA', 'TKA', q.subject_id],
+    options: q.options.map((o, oi) => ({
+      id: `${q.code}-${o.id}`,
+      label: o.label,
+      content_html: o.content_html,
+      position: oi + 1,
+      is_correct: o.is_correct,
+    })),
+    author_id: 'user-admin-1',
+    author_name: 'Tim Kurikulum Garuda Cerdas',
+    created_at: '2027-01-01T08:00:00Z',
+    updated_at: '2027-01-01T08:00:00Z',
+    submitted_at: '2027-01-01T08:00:00Z',
+    approved_at: '2027-01-01T08:00:00Z',
+    published_at: '2027-01-01T08:00:00Z',
+    reviews: [],
+    versions: [
+      {
+        id: `qbv-pub-${idx + 1}`,
+        version_no: 1,
+        status: 'PUBLISHED',
+        author_name: 'Tim Kurikulum Garuda Cerdas',
+        updated_at: '2027-01-01T08:00:00Z',
+        published_at: '2027-01-01T08:00:00Z',
+      },
+    ],
+  }));
+}
+
 export function loadLocalQBStore(): QBDetailDTO[] {
-  if (typeof window === 'undefined') return INITIAL_FALLBACK_QUESTIONS;
+  const defaultPool = [...INITIAL_FALLBACK_QUESTIONS, ...buildPublicFallbackQuestions()];
+  if (typeof window === 'undefined') return defaultPool;
   try {
     const raw = window.localStorage.getItem(LOCAL_QB_STORAGE_KEY);
-    if (!raw) return INITIAL_FALLBACK_QUESTIONS;
+    if (!raw) return defaultPool;
     const parsed = JSON.parse(raw) as QBDetailDTO[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : INITIAL_FALLBACK_QUESTIONS;
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : defaultPool;
   } catch {
-    return INITIAL_FALLBACK_QUESTIONS;
+    return defaultPool;
   }
 }
 

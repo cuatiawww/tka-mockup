@@ -3,6 +3,8 @@
  * and Canonical Guru/Admin Student Analytics API client.
  */
 
+import { loadLocalCanonicalResults } from '@/lib/results-api';
+
 const API_BASE =
   (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_API_URL) ||
   'http://localhost:8000/api/v1';
@@ -1260,30 +1262,55 @@ export function loadLocalStudyPlannerDashboard(): StudyPlannerDashboardDTO {
     },
   ];
 
+  const canonicalHistory = loadLocalCanonicalResults().filter(
+    (r) => r.state === 'READY' && r.score !== null
+  );
+  const latestRes = canonicalHistory[0] ?? null;
+  const attemptsCount = Math.max(1, canonicalHistory.length);
+  const totalQuestionsSeen = canonicalHistory.reduce(
+    (acc, r) => acc + (r.counts?.total ?? 10),
+    0
+  );
+  const dynamicGaps: CompetencyGapDTO[] =
+    latestRes && latestRes.competency_breakdowns.length > 0
+      ? [...latestRes.competency_breakdowns]
+          .sort((a, b) => a.score - b.score)
+          .map((c) => ({
+            competency_id: c.dimension_id,
+            competency_name: c.label,
+            subject_id: String(c.meta?.subject_id ?? ''),
+            subject_name: String(c.meta?.subject_name ?? c.label),
+            score: c.score,
+            correct_count: c.correct_count,
+            question_count: c.question_count,
+            limited_data: c.limited_data,
+          }))
+      : defaultGaps;
+
   const sessions = loadLocalRemediationSessions();
   return {
     interest_tag_options: INTEREST_TAG_OPTIONS,
     goal: savedGoal,
     interest_profile: savedInterest,
     evidence_summary: {
-      attempts_count: 1,
-      total_questions_seen: 10,
-      latest_attempt_id: 'att-pilot-sma-01',
-      latest_score: 60,
-      latest_predicate: 'Memadai',
-      limited_evidence: true,
+      attempts_count: attemptsCount,
+      total_questions_seen: totalQuestionsSeen,
+      latest_attempt_id: latestRes?.attempt_id ?? 'att-pilot-sma-01',
+      latest_score: latestRes?.score ?? 60,
+      latest_predicate: latestRes?.predicate ?? 'Memadai',
+      limited_evidence: attemptsCount < 3 || totalQuestionsSeen < 30,
       disclaimer:
         'Rekomendasi ini membantu eksplorasi belajar dan bukan diagnosis psikologis ataupun prediksi kelulusan perguruan tinggi. Pilihan tetap sepenuhnya milik siswa.',
     },
-    competency_gaps: defaultGaps,
+    competency_gaps: dynamicGaps,
     study_strategy_notes: [
       {
         category: 'Konsistensi & Ketelitian',
-        title: 'Perkuat latihan soal bertipe konsep setara dengan variasi angka baru',
+        title: 'Perkuat latihan soal bertipe konsep setara dengan variasi angka & konteks baru',
         observation:
-          'Pada sesi terakhir masih ditemukan beberapa kekeliruan pada soal hitungan dan analisis bacaan.',
+          `Berdasarkan ${attemptsCount} sesi try out (${totalQuestionsSeen} butir soal), masih ada ruang penguatan pada topik prioritas teratas.`,
         action:
-          'Kerjakan 1 sesi latihan variasi angka baru pada topik prioritas agar pola penyelesaian benar-benar dikuasai, bukan sekadar menghafal angka.',
+          'Kerjakan 1 sesi latihan variasi baru pada topik prioritas agar pola penyelesaian benar-benar dikuasai, bukan sekadar menghafal angka atau teks.',
       },
       {
         category: 'Manajemen Waktu',
@@ -1294,7 +1321,7 @@ export function loadLocalStudyPlannerDashboard(): StudyPlannerDashboardDTO {
           'Tandai soal yang membutuhkan hitungan panjang dengan fitur Ragu-ragu lalu kembali meninjaunya di 5 menit terakhir.',
       },
     ],
-    learning_plan: defaultGaps.map((g, idx) => ({
+    learning_plan: dynamicGaps.slice(0, 3).map((g, idx) => ({
       step: idx + 1,
       subject_name: g.subject_name,
       competency_name: g.competency_name,
@@ -1303,7 +1330,11 @@ export function loadLocalStudyPlannerDashboard(): StudyPlannerDashboardDTO {
       reason: `Capaian saat ini ${Math.round(g.score)}% (${g.correct_count}/${g.question_count} soal).`,
     })),
     programs_catalog: CURATED_STUDY_PROGRAMS,
-    recommended_programs: rankProgramsLocally(savedInterest.interest_tags, 1, 10),
+    recommended_programs: rankProgramsLocally(
+      savedInterest.interest_tags,
+      attemptsCount,
+      totalQuestionsSeen
+    ),
     remediation_sessions: sessions,
   };
 }

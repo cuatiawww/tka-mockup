@@ -804,6 +804,8 @@ export const FALLBACK_ACTIVITY_SUMMARY: ResultActivitySummaryDTO = {
   created_at: '2026-12-30T10:18:42Z',
 };
 
+const LOCAL_REVIEWS_PREFIX = 'garuda_cerdas_gc09_review_v1_';
+
 export function loadLocalCanonicalResults(): CanonicalResultDTO[] {
   if (typeof window === 'undefined') return [FALLBACK_PILOT_RESULT];
   try {
@@ -820,6 +822,26 @@ export function saveLocalCanonicalResults(items: CanonicalResultDTO[]): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(LOCAL_RESULTS_KEY, JSON.stringify(items));
+  } catch {
+    // ignore
+  }
+}
+
+export function loadLocalCanonicalReview(attemptId: string): ResultReviewResponse | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(`${LOCAL_REVIEWS_PREFIX}${attemptId}`);
+    if (!raw) return null;
+    return JSON.parse(raw) as ResultReviewResponse;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLocalCanonicalReview(attemptId: string, review: ResultReviewResponse): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(`${LOCAL_REVIEWS_PREFIX}${attemptId}`, JSON.stringify(review));
   } catch {
     // ignore
   }

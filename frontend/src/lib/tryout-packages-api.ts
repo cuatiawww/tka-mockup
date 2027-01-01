@@ -3,13 +3,34 @@
  * with human-friendly Indonesian labels and seamless offline fallback for local preview.
  */
 
+import publicSmaBankRaw from '@/data/public-sma-bank.json';
+
 const API_BASE =
   (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_API_URL) ||
   'http://localhost:8000/api/v1';
 
 const TOKEN_KEY = 'garuda_cerdas_jwt_v1';
-const LOCAL_PKG_STORAGE_KEY = 'garuda_cerdas_gc06_packages_v1';
-const LOCAL_GRANTS_STORAGE_KEY = 'garuda_cerdas_gc06_grants_v1';
+const LOCAL_PKG_STORAGE_KEY = 'garuda_cerdas_gc06_packages_v2';
+const LOCAL_GRANTS_STORAGE_KEY = 'garuda_cerdas_gc06_grants_v2';
+
+export interface PublicSmaBankItem {
+  code: string;
+  subject_id: string;
+  subject_code: string;
+  subject_name: string;
+  competency_id: string;
+  competency_name: string;
+  question_type: string;
+  difficulty: string;
+  stimulus_html: string | null;
+  stem_html: string;
+  stem_text: string;
+  explanation_html: string;
+  source_ref: string;
+  options: Array<{ id: string; label: string; content_html: string; is_correct: boolean }>;
+}
+
+export const PUBLIC_SMA_BANK: PublicSmaBankItem[] = publicSmaBankRaw as PublicSmaBankItem[];
 
 function readCookie(name: string): string | null {
   if (typeof document === 'undefined') return null;
@@ -1088,6 +1109,200 @@ const INITIAL_FALLBACK_PACKAGES: PkgDetailDTO[] = [
         created_at: '2026-12-30T10:00:00Z',
       },
     ],
+  },
+  {
+    package_id: 'pkg-local-mtk-25',
+    version_id: 'pkgv-local-mtk-25-1',
+    code: 'PKG-SMA-MTK-25',
+    slug: 'tryout-tka-sma-matematika-wajib-25',
+    version_no: 1,
+    revision_no: 1,
+    status: 'PUBLISHED',
+    title: 'Try Out TKA SMA — Matematika Wajib (25 Soal)',
+    description:
+      'Simulasi resmi Matematika Wajib TKA SMA (25 soal • 75 menit) mencakup Aljabar, Kuadrat, Barisan, Statistika, Peluang, Fungsi, Trigonometri, dan Kalkulus Dasar.',
+    level_id: 'lv-sma',
+    level_code: 'SMA',
+    level_name: 'SMA / MA / SMK',
+    grade_id: 'gr-sma-12',
+    grade_no: 12,
+    grade_name: 'Kelas 12',
+    academic_year_id: 'ay-2026',
+    academic_year_label: '2026/2027',
+    access_type: 'PAID',
+    price_idr: 25000,
+    duration_seconds: 4500,
+    duration_minutes: 75,
+    max_attempts: 2,
+    opens_at: '2026-12-29T00:00:00Z',
+    closes_at: '2027-12-31T16:59:00Z',
+    access_days: 30,
+    selection_mode: 'FIXED',
+    scoring_policy: 'EXACT_MATCH_V1',
+    release_policy: {
+      show_score_immediately: true,
+      show_explanation_after_submit: true,
+      hide_key_during_exam: true,
+    },
+    total_target: 25,
+    total_selected: 25,
+    grants_count: 0,
+    published_at: '2027-01-01T08:00:00Z',
+    created_at: '2027-01-01T08:00:00Z',
+    updated_at: '2027-01-01T08:00:00Z',
+    sections: [
+      { id: 'mtk25-1', subject_id: 'matematika-wajib', subject_code: 'MTK-SMA', subject_name: 'Matematika Wajib', section_type: 'REQUIRED', position: 1, target_count: 25, selected_count: 25 },
+    ],
+    versions: [
+      { version_id: 'pkgv-local-mtk-25-1', version_no: 1, status: 'PUBLISHED', price_idr: 25000, updated_at: '2027-01-01T08:00:00Z', published_at: '2027-01-01T08:00:00Z' },
+    ],
+    publication_logs: [],
+  },
+  {
+    package_id: 'pkg-local-bin-20',
+    version_id: 'pkgv-local-bin-20-1',
+    code: 'PKG-SMA-BIN-20',
+    slug: 'tryout-tka-sma-bahasa-indonesia-20',
+    version_no: 1,
+    revision_no: 1,
+    status: 'PUBLISHED',
+    title: 'Try Out TKA SMA — Bahasa Indonesia Wajib (20 Soal)',
+    description:
+      'Simulasi Bahasa Indonesia Wajib TKA SMA (20 soal • 75 menit) menguji pemahaman bacaan, gagasan utama, kebahasaan, dan penalaran teks berbasis korpus IndoMMLU SMA.',
+    level_id: 'lv-sma',
+    level_code: 'SMA',
+    level_name: 'SMA / MA / SMK',
+    grade_id: 'gr-sma-12',
+    grade_no: 12,
+    grade_name: 'Kelas 12',
+    academic_year_id: 'ay-2026',
+    academic_year_label: '2026/2027',
+    access_type: 'PAID',
+    price_idr: 25000,
+    duration_seconds: 4500,
+    duration_minutes: 75,
+    max_attempts: 2,
+    opens_at: '2026-12-29T00:00:00Z',
+    closes_at: '2027-12-31T16:59:00Z',
+    access_days: 30,
+    selection_mode: 'FIXED',
+    scoring_policy: 'EXACT_MATCH_V1',
+    release_policy: {
+      show_score_immediately: true,
+      show_explanation_after_submit: true,
+      hide_key_during_exam: true,
+    },
+    total_target: 20,
+    total_selected: 20,
+    grants_count: 0,
+    published_at: '2027-01-01T08:00:00Z',
+    created_at: '2027-01-01T08:00:00Z',
+    updated_at: '2027-01-01T08:00:00Z',
+    sections: [
+      { id: 'bin20-1', subject_id: 'bahasa-indonesia', subject_code: 'BIN-SMA', subject_name: 'Bahasa Indonesia', section_type: 'REQUIRED', position: 1, target_count: 20, selected_count: 20 },
+    ],
+    versions: [
+      { version_id: 'pkgv-local-bin-20-1', version_no: 1, status: 'PUBLISHED', price_idr: 25000, updated_at: '2027-01-01T08:00:00Z', published_at: '2027-01-01T08:00:00Z' },
+    ],
+    publication_logs: [],
+  },
+  {
+    package_id: 'pkg-local-big-20',
+    version_id: 'pkgv-local-big-20-1',
+    code: 'PKG-SMA-BIG-20',
+    slug: 'tryout-tka-sma-bahasa-inggris-20',
+    version_no: 1,
+    revision_no: 1,
+    status: 'PUBLISHED',
+    title: 'Try Out TKA SMA — Bahasa Inggris Wajib (20 Soal)',
+    description:
+      'Simulasi Bahasa Inggris Wajib TKA SMA (20 soal • 75 menit) dengan wacana Reading Comprehension & Inference setara SMA berbasis korpus RACE High School.',
+    level_id: 'lv-sma',
+    level_code: 'SMA',
+    level_name: 'SMA / MA / SMK',
+    grade_id: 'gr-sma-12',
+    grade_no: 12,
+    grade_name: 'Kelas 12',
+    academic_year_id: 'ay-2026',
+    academic_year_label: '2026/2027',
+    access_type: 'PAID',
+    price_idr: 25000,
+    duration_seconds: 4500,
+    duration_minutes: 75,
+    max_attempts: 2,
+    opens_at: '2026-12-29T00:00:00Z',
+    closes_at: '2027-12-31T16:59:00Z',
+    access_days: 30,
+    selection_mode: 'FIXED',
+    scoring_policy: 'EXACT_MATCH_V1',
+    release_policy: {
+      show_score_immediately: true,
+      show_explanation_after_submit: true,
+      hide_key_during_exam: true,
+    },
+    total_target: 20,
+    total_selected: 20,
+    grants_count: 0,
+    published_at: '2027-01-01T08:00:00Z',
+    created_at: '2027-01-01T08:00:00Z',
+    updated_at: '2027-01-01T08:00:00Z',
+    sections: [
+      { id: 'big20-1', subject_id: 'bahasa-inggris', subject_code: 'BIG-SMA', subject_name: 'Bahasa Inggris', section_type: 'REQUIRED', position: 1, target_count: 20, selected_count: 20 },
+    ],
+    versions: [
+      { version_id: 'pkgv-local-big-20-1', version_no: 1, status: 'PUBLISHED', price_idr: 25000, updated_at: '2027-01-01T08:00:00Z', published_at: '2027-01-01T08:00:00Z' },
+    ],
+    publication_logs: [],
+  },
+  {
+    package_id: 'pkg-local-full-65',
+    version_id: 'pkgv-local-full-65-1',
+    code: 'PKG-SMA-FULL-65',
+    slug: 'tryout-tka-sma-lengkap-65-soal',
+    version_no: 1,
+    revision_no: 1,
+    status: 'PUBLISHED',
+    title: 'Try Out TKA SMA Lengkap — 3 Mapel Wajib (65 Soal)',
+    description:
+      'Paket lengkap gabungan 3 mata pelajaran wajib TKA SMA (25 Matematika + 20 Bahasa Indonesia + 20 Bahasa Inggris) dengan analisis kompetensi menyeluruh.',
+    level_id: 'lv-sma',
+    level_code: 'SMA',
+    level_name: 'SMA / MA / SMK',
+    grade_id: 'gr-sma-12',
+    grade_no: 12,
+    grade_name: 'Kelas 12',
+    academic_year_id: 'ay-2026',
+    academic_year_label: '2026/2027',
+    access_type: 'PAID',
+    price_idr: 45000,
+    duration_seconds: 9000,
+    duration_minutes: 150,
+    max_attempts: 2,
+    opens_at: '2026-12-29T00:00:00Z',
+    closes_at: '2027-12-31T16:59:00Z',
+    access_days: 30,
+    selection_mode: 'FIXED',
+    scoring_policy: 'EXACT_MATCH_V1',
+    release_policy: {
+      show_score_immediately: true,
+      show_explanation_after_submit: true,
+      hide_key_during_exam: true,
+    },
+    total_target: 65,
+    total_selected: 65,
+    grants_count: 0,
+    published_at: '2027-01-01T08:00:00Z',
+    created_at: '2027-01-01T08:00:00Z',
+    updated_at: '2027-01-01T08:00:00Z',
+    sections: [
+      { id: 'f65-1', subject_id: 'matematika-wajib', subject_code: 'MTK-SMA', subject_name: 'Matematika Wajib', section_type: 'REQUIRED', position: 1, target_count: 25, selected_count: 25 },
+      { id: 'f65-2', subject_id: 'bahasa-indonesia', subject_code: 'BIN-SMA', subject_name: 'Bahasa Indonesia', section_type: 'REQUIRED', position: 2, target_count: 20, selected_count: 20 },
+      { id: 'f65-3', subject_id: 'bahasa-inggris', subject_code: 'BIG-SMA', subject_name: 'Bahasa Inggris', section_type: 'REQUIRED', position: 3, target_count: 20, selected_count: 20 },
+    ],
+    versions: [
+      { version_id: 'pkgv-local-full-65-1', version_no: 1, status: 'PUBLISHED', price_idr: 45000, updated_at: '2027-01-01T08:00:00Z', published_at: '2027-01-01T08:00:00Z' },
+    ],
+    publication_logs: [],
   },
   {
     package_id: 'pkg-local-prem-sma',

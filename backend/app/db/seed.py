@@ -1836,6 +1836,14 @@ def seed_initial_data() -> None:
                     )
                 )
 
+        # 12. Public SMA Bank Soal (IndoMMLU MIT + RACE High School + 25 TKA Math) & 4 Kemendikdasmen Packages
+        if admin_user:
+            from app.services.sync_public_questions import sync_public_sma_questions
+
+            pub_summary = sync_public_sma_questions(db, admin_user.id, fetch_live=False)
+            created_qb += pub_summary.get("created_questions", 0)
+            created_pkgs += pub_summary.get("created_packages", 0)
+
         db.commit()
         print(
             f"[seed] Complete (roles={len(role_map)}, permissions={len(perm_map)}, "

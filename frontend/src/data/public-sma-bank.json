@@ -1,0 +1,3383 @@
+[
+  {
+    "code": "BIN-PUB-001",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": null,
+    "stem_html": "<p>Komodo mempunyai moncong yang lancip,tungkai lengan yang kuat,dan indra penciuman yang sangat tajam. Kosakata dalam kalimat tersebut yang berupa nomina adalah</p>",
+    "stem_text": "Komodo mempunyai moncong yang lancip,tungkai lengan yang kuat,dan indra penciuman yang sangat tajam. Kosakata dalam kalimat tersebut yang berupa nomina adalah",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>D</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8027).</p>",
+    "source_ref": "IndoMMLU MIT #8027",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>kuat</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>tajam</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>lancip</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>moncong</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Mempunyai</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-002",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Bacalah kutipan teks hasil observasi “burung cendrawasih merah”berikut! Seekor hewan endemik indonesia,burung cendrawasih merah(burung surga merah)yang tersebar di dataran rendah hutan hujan Waigo dan pulau Batanta Papua Barat. Dilihat dari struktur isinya,kutipan tersebut termasuk bagian</p>",
+    "stem_text": "Bacalah kutipan teks hasil observasi “burung cendrawasih merah”berikut! Seekor hewan endemik indonesia,burung cendrawasih merah(burung surga merah)yang tersebar di dataran rendah hutan hujan Waigo dan pulau Batanta Papua Barat. Dilihat dari struktur isinya,kutipan tersebut termasuk bagian",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>B</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8028).</p>",
+    "source_ref": "IndoMMLU MIT #8028",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>judul</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>klaifikasi umum</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>deskripsi bagian</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>deskripsi manfaat</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>argumentasi</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-003",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Berikut ini yang merupakan tujuan pemublikasian teks laporan hasil observasi adalah</p>",
+    "stem_text": "Berikut ini yang merupakan tujuan pemublikasian teks laporan hasil observasi adalah",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>D</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8029).</p>",
+    "source_ref": "IndoMMLU MIT #8029",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Mengetahui wawasan publik</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Sebagai alat pengawasan publik</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Mengembangkan popularitas penulis</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Menyampaikan informasi tentang suatu hal</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Untuk mengambil keputusan tentang suatu masalah</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-004",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Berikut ini yang bukan termasuk struktur teks eksposisi adalah</p>",
+    "stem_text": "Berikut ini yang bukan termasuk struktur teks eksposisi adalah",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>B</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8030).</p>",
+    "source_ref": "IndoMMLU MIT #8030",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Tesis</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Interpretasi</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Argumentasi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Penegasan ulang</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Pendapat penulis</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-005",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": null,
+    "stem_html": "<p>Ia termasuk orang yang tidak disukai kawannya. Sering ia membuat jengkel dan kesal,bahkan membuat kecewa orang lain. Itu semua karena lain obat lain luka lain dibebat. Arti pribahasa yang di cetak tebal pada paragraf tersebut adalah..</p>",
+    "stem_text": "Ia termasuk orang yang tidak disukai kawannya. Sering ia membuat jengkel dan kesal,bahkan membuat kecewa orang lain. Itu semua karena lain obat lain luka lain dibebat. Arti pribahasa yang di cetak tebal pada paragraf tersebut adalah..",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>E</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8031).</p>",
+    "source_ref": "IndoMMLU MIT #8031",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Orang yang tidak memiliki pendirian tetap</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Setiap orang memiliki sifat yang berbeda beda</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Apa yang dilakukan merugikan orang lain</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Kebaikan di balas kejelekan</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Apa yang diminta berbeda dengan yang diberikan</p>",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-006",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Salah satu ciri paragraf eksposisi adalah...</p>",
+    "stem_text": "Salah satu ciri paragraf eksposisi adalah...",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>D</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8032).</p>",
+    "source_ref": "IndoMMLU MIT #8032",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Bersifat memengaruhi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Bersifat abstrak</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Bersifat opini</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Sebagai alat konkritasi</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Sebagai sarana informasi</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-007",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": null,
+    "stem_html": "<p>Dalam waktu dekat PT.Pos Indonesia akan mengadakan lomba filateli. Arti istilah dalam kalimat yang di cetak tebal adalah....</p>",
+    "stem_text": "Dalam waktu dekat PT.Pos Indonesia akan mengadakan lomba filateli. Arti istilah dalam kalimat yang di cetak tebal adalah....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>A</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8034).</p>",
+    "source_ref": "IndoMMLU MIT #8034",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Hobi mengumpulkan prangko</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Penggemar prangko</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Sering membeli prangko</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Pedagang prangko</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Pembeli prangko</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-008",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Kenaikan harga BBM bukan saja memicu kenaikan harga sembako atau jasa angkutan,tetapi sudah merambah ke dunia pendidikan. Terlebih lagi saat ini memasuki tahun ajaran baru,para orang tua juga kaget karena sejumlah barang atau peralatan sekolah untuk kebutuhan pendidikan anak nilainya semakin mahal. Dampak kenaikan BBM ini sangat luas dan menyiksa rakyat dalam semua sendi kehidupan. Dikutip dari http://www.beritacilegon.com Judul yang sesuai untuk penggalan teks eksposisi tersebut adalah....</p>",
+    "stem_text": "Kenaikan harga BBM bukan saja memicu kenaikan harga sembako atau jasa angkutan,tetapi sudah merambah ke dunia pendidikan. Terlebih lagi saat ini memasuki tahun ajaran baru,para orang tua juga kaget karena sejumlah barang atau peralatan sekolah untuk kebutuhan pendidikan anak nilainya semakin mahal. Dampak kenaikan BBM ini sangat luas dan menyiksa rakyat dalam semua sendi kehidupan. Dikutip dari http://www.beritacilegon.com Judul yang sesuai untuk penggalan teks eksposisi tersebut adalah....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>C</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8035).</p>",
+    "source_ref": "IndoMMLU MIT #8035",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Harga perlengkapan sekolah naik</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Bertambahnya jumlah remaja yang putus sekolah</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Kenaikan BBM picu kenaikan harga perlengkapan sekolah</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Banyaknya siswa putus sekolah membuat resah pemerintah daerah</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Harga perlengkapan sekolah sekarang sulit di jangkau masyarakat</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-009",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Kenaikan harga BBM bukan saja memicu kenaikan harga sembako atau jasa angkutan,tetapi sudah merambah ke dunia pendidikan. Terlebih lagi saat ini memasuki tahun ajaran baru,para orang tua juga kaget karena sejumlah barang atau peralatan sekolah untuk kebutuhan pendidikan anak nilainya semakin mahal. Dampak kenaikan BBM ini sangat luas dan menyiksa rakyat dalam semua sendi kehidupan. Dikutip dari http://www.beritacilegon.com Pendapat yang sesuai dengan isi paragraf tersebut adalah....</p>",
+    "stem_text": "Kenaikan harga BBM bukan saja memicu kenaikan harga sembako atau jasa angkutan,tetapi sudah merambah ke dunia pendidikan. Terlebih lagi saat ini memasuki tahun ajaran baru,para orang tua juga kaget karena sejumlah barang atau peralatan sekolah untuk kebutuhan pendidikan anak nilainya semakin mahal. Dampak kenaikan BBM ini sangat luas dan menyiksa rakyat dalam semua sendi kehidupan. Dikutip dari http://www.beritacilegon.com Pendapat yang sesuai dengan isi paragraf tersebut adalah....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>D</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8036).</p>",
+    "source_ref": "IndoMMLU MIT #8036",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Siswa sebaiknya mampu belajar sungguh-sungguh dan mampu bersifat baik.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Apapun caranya,menjelang tahun ajaran baru semua perlengkapan sekolah harus baru.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Orang tua siswa harus bijaksana dalam memilih buku pelajaran yang mampu meningkatkan kemampuan siswa</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Tahun ajaran baru tidak harus dengan perlengkapan sekolah yang baru,apalagi bila perlengkapan sekolah yang lama masih bisa di pakai</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Kenaikan harga hanya mengenai beberapa sektor saja,dunia pendidikan tidak mengalami imbas sedikitpun,sehingga siswa tidak perlu panik</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-010",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Kenaikan harga BBM bukan saja memicu kenaikan harga sembako atau jasa angkutan,tetapi sudah merambah ke dunia pendidikan. Terlebih lagi saat ini memasuki tahun ajaran baru,para orang tua juga kaget karena sejumlah barang atau peralatan sekolah untuk kebutuhan pendidikan anak nilainya semakin mahal. Dampak kenaikan BBM ini sangat luas dan menyiksa rakyat dalam semua sendi kehidupan. Dikutip dari http://www.beritacilegon.com Paragraf tersebut termasuk kedalam....</p>",
+    "stem_text": "Kenaikan harga BBM bukan saja memicu kenaikan harga sembako atau jasa angkutan,tetapi sudah merambah ke dunia pendidikan. Terlebih lagi saat ini memasuki tahun ajaran baru,para orang tua juga kaget karena sejumlah barang atau peralatan sekolah untuk kebutuhan pendidikan anak nilainya semakin mahal. Dampak kenaikan BBM ini sangat luas dan menyiksa rakyat dalam semua sendi kehidupan. Dikutip dari http://www.beritacilegon.com Paragraf tersebut termasuk kedalam....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>E</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8037).</p>",
+    "source_ref": "IndoMMLU MIT #8037",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Penegasan ulang</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Argumentasi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Persuasi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Tesis</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Narasi</p>",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-011",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": null,
+    "stem_html": "<p>Kenaikan harga BBM bukan saja memicu kenaikan harga sembako atau jasa angkutan,tetapi sudah merambah ke dunia pendidikan. Terlebih lagi saat ini memasuki tahun ajaran baru,para orang tua juga kaget karena sejumlah barang atau peralatan sekolah untuk kebutuhan pendidikan anak nilainya semakin mahal. Dampak kenaikan BBM ini sangat luas dan menyiksa rakyat dalam semua sendi kehidupan. Dikutip dari http://www.beritacilegon.com Antonim dari kata “keras”adalah...</p>",
+    "stem_text": "Kenaikan harga BBM bukan saja memicu kenaikan harga sembako atau jasa angkutan,tetapi sudah merambah ke dunia pendidikan. Terlebih lagi saat ini memasuki tahun ajaran baru,para orang tua juga kaget karena sejumlah barang atau peralatan sekolah untuk kebutuhan pendidikan anak nilainya semakin mahal. Dampak kenaikan BBM ini sangat luas dan menyiksa rakyat dalam semua sendi kehidupan. Dikutip dari http://www.beritacilegon.com Antonim dari kata “keras”adalah...",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>B</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8038).</p>",
+    "source_ref": "IndoMMLU MIT #8038",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Jinak</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Lunak</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Lemah</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Lentur</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Longgar</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-012",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Jambu biji memiliki buah yang berwarna hijau dengan daging buah yang berwarna putih atau merah dan berasa asam manis. Buah jambu biji mengandung vitamin C.</p>",
+    "stem_text": "Jambu biji memiliki buah yang berwarna hijau dengan daging buah yang berwarna putih atau merah dan berasa asam manis. Buah jambu biji mengandung vitamin C.",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>A</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8039).</p>",
+    "source_ref": "IndoMMLU MIT #8039",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Verba</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Nomina</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Numeralia</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Adverbia</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Adjektiva</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-013",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": null,
+    "stem_html": "<p>Ciri dari sebuah teks eksposisi adalah sifatnya yang ilmiah. Cara mengetahui hal tersebut adalah....</p>",
+    "stem_text": "Ciri dari sebuah teks eksposisi adalah sifatnya yang ilmiah. Cara mengetahui hal tersebut adalah....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>A</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8040).</p>",
+    "source_ref": "IndoMMLU MIT #8040",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Dengan fakta-fakta yang bisa dibuktikan</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Adanya data-data berupa angka</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Adanya istilah istilah ilmiah</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Bersifat alami</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Menjelaskan masalah yang umum</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-014",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>“walaupun tahun ajaran baru berbenturan waktunya dengan lebaran Idul Fitri serta keterbatasan persediaan barang akibat pasokan dari distributor tersendat,omset mereka tetap tinggi.” Contoh kata berupa pronomina dalam kalimat tersebut adalah....</p>",
+    "stem_text": "“walaupun tahun ajaran baru berbenturan waktunya dengan lebaran Idul Fitri serta keterbatasan persediaan barang akibat pasokan dari distributor tersendat,omset mereka tetap tinggi.” Contoh kata berupa pronomina dalam kalimat tersebut adalah....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>A</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8041).</p>",
+    "source_ref": "IndoMMLU MIT #8041",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Mereka</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Idul Fitri</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Tersendat</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Distributor</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Berbenturan</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-015",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Konjungsi adalah istilah yang dipakai untuk menyebutkan ....</p>",
+    "stem_text": "Konjungsi adalah istilah yang dipakai untuk menyebutkan ....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>C</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8043).</p>",
+    "source_ref": "IndoMMLU MIT #8043",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Kata Kerja</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Kata Sandang</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Kata Penghubung</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Kata Depan</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Kata Akhir</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-016",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Berikut ini struktur isi dari teks hasil observasi adalah....</p>",
+    "stem_text": "Berikut ini struktur isi dari teks hasil observasi adalah....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>E</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8044).</p>",
+    "source_ref": "IndoMMLU MIT #8044",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Judul,identifikasi,dan deskripsi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Judul,eksposisi,komplikasi,klimaks,dan resolusi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Pembuka,orientasi,krisis,reaksi,dan kesimpulan</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Judul,identifikasi,klasifikasi umum,dan deskripsi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Pernyataan umum,deskripsi bagian,deskripsi manfaat</p>",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-017",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": null,
+    "stem_html": "<p>Perhatikan kalimat-kalimat berikut! (I) Tidak semua orang memiliki mobil mewah. (2) Ibu membuat kue lapis dan aku menyukainya. (3) Hampir semua murid mengikuti upacara bendera. (4) Kue lapis lebih nikmat jika menggunakan santan asli. (5) Banyak orang menyukai kue lapis. Yang merupakan kalimat simpleks adalah....</p>",
+    "stem_text": "Perhatikan kalimat-kalimat berikut! (I) Tidak semua orang memiliki mobil mewah. (2) Ibu membuat kue lapis dan aku menyukainya. (3) Hampir semua murid mengikuti upacara bendera. (4) Kue lapis lebih nikmat jika menggunakan santan asli. (5) Banyak orang menyukai kue lapis. Yang merupakan kalimat simpleks adalah....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>B</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8049).</p>",
+    "source_ref": "IndoMMLU MIT #8049",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>(1), (2), (4)</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>(1), (3), (5)</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>(2), (3), (4)</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>(2), (4), (5)</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>(2), (3), (5)</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-018",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Kata-kata berikut ini yang termasuk kata lugas adalah...</p>",
+    "stem_text": "Kata-kata berikut ini yang termasuk kata lugas adalah...",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>D</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8050).</p>",
+    "source_ref": "IndoMMLU MIT #8050",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Babak belur, tanah suci, mawar merah.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Buku biru, otot kawat. kulit kacang.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Kata mutiara, darah daging, kerabat.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Kulit kacang, gelas biru, tidur siang.</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Bongkar muat, plastik hitam, buah tangan.</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-019",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": null,
+    "stem_html": "<p>(1) Masyarakat di kawasan pesisir Indonesia sebagian besar berprofesi sebagai nelayan. (2) Nelayan di kawasan pantai Pangandaran biasanya menggunakan jaring besar untuk menangkap ikan. (3) Profesi tersebut diperoleh secara turun- temurun dari nenek moyang mereka. (4) Karakteristik masyarakat nelayan terbentuk mengikuti sifat dinamis sumber daya yang digarapnya. (5) Untuk mendapatkan hasil tangkapan yang maksimal, nelayan harus berpindah-pindah. Berdasarkan paragraf di atas, kalimat manakah yang tidak padu dengan kalimat lainnya....</p>",
+    "stem_text": "(1) Masyarakat di kawasan pesisir Indonesia sebagian besar berprofesi sebagai nelayan. (2) Nelayan di kawasan pantai Pangandaran biasanya menggunakan jaring besar untuk menangkap ikan. (3) Profesi tersebut diperoleh secara turun- temurun dari nenek moyang mereka. (4) Karakteristik masyarakat nelayan terbentuk mengikuti sifat dinamis sumber daya yang digarapnya. (5) Untuk mendapatkan hasil tangkapan yang maksimal, nelayan harus berpindah-pindah. Berdasarkan paragraf di atas, kalimat manakah yang tidak padu dengan kalimat lainnya....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>B</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8051).</p>",
+    "source_ref": "IndoMMLU MIT #8051",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>(1)</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>(2)</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>(3)</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>(4)</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>(5)</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIN-PUB-020",
+    "subject_id": "bahasa-indonesia",
+    "subject_code": "BIN-SMA",
+    "subject_name": "Bahasa Indonesia",
+    "competency_id": "comp-bin-sma-lit",
+    "competency_name": "Pemahaman Bacaan & Kebahasaan SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Berikut ini kalimat yang berisi fakta adalah....</p>",
+    "stem_text": "Berikut ini kalimat yang berisi fakta adalah....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>C</strong> sesuai kaidah teks dan kebahasaan Bahasa Indonesia SMA (Referensi IndoMMLU MIT #8052).</p>",
+    "source_ref": "IndoMMLU MIT #8052",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Pada tahun 2013 kualitas masyarakat Indonesia semakin rendah.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Hal ini dilihat dari semakin meningkatnya angka pengangguran di Indonesia.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Tahun 2012 angka pengangguran hanya 30% dan tahun 2013 bertambah menjadi 43%.</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Angka kriminalitas di Indonesia juga semakin meningkat.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Dan yang paling parah banyak masyarakat Indonesia yang tidak mengikuti program pemerintah wajib belajar 9 tahun.</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "FIS-PUB-001",
+    "subject_id": "fisika",
+    "subject_code": "FIS-SMA",
+    "subject_name": "Fisika",
+    "competency_id": "comp-fis-sma",
+    "competency_name": "Mekanika & Fisika SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Berikut ini merupakan besaran pokok, kecuali ....</p>",
+    "stem_text": "Berikut ini merupakan besaran pokok, kecuali ....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>C</strong> berdasarkan konsep Fisika SMA (Referensi IndoMMLU MIT #6969).</p>",
+    "source_ref": "IndoMMLU MIT #6969",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>massa</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>panjang</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>luas</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>waktu</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "FIS-PUB-002",
+    "subject_id": "fisika",
+    "subject_code": "FIS-SMA",
+    "subject_name": "Fisika",
+    "competency_id": "comp-fis-sma",
+    "competency_name": "Mekanika & Fisika SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Peristiwa berikut yang tidak mempunyai hukum kelembaman adalah....</p>",
+    "stem_text": "Peristiwa berikut yang tidak mempunyai hukum kelembaman adalah....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>C</strong> berdasarkan konsep Fisika SMA (Referensi IndoMMLU MIT #6970).</p>",
+    "source_ref": "IndoMMLU MIT #6970",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Bila mobil yang kita tumpangi di rem mendadak, tubuh kita terdorong ke depan</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Pemain ski yang sedang melaju, tiba-tiba tali putus, pemain ski tetap bergerak maju</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Penerjun payung bergerak turun ke bawah walaupun tidak didorong dari atas</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Bila kita berdiri di mobil, tiba-tiba mobil bergerak maju tubuh kita terdorong ke belakang</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "FIS-PUB-003",
+    "subject_id": "fisika",
+    "subject_code": "FIS-SMA",
+    "subject_name": "Fisika",
+    "competency_id": "comp-fis-sma",
+    "competency_name": "Mekanika & Fisika SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Sebuah gaya sebesar 70 N bekerja selama 0,05 sekon pada sebuah benda yang diam. Impuls yang diberikan pada benda tersebut adalah....Ns</p>",
+    "stem_text": "Sebuah gaya sebesar 70 N bekerja selama 0,05 sekon pada sebuah benda yang diam. Impuls yang diberikan pada benda tersebut adalah....Ns",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>C</strong> berdasarkan konsep Fisika SMA (Referensi IndoMMLU MIT #6971).</p>",
+    "source_ref": "IndoMMLU MIT #6971",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>350</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>35</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>3,5</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>0,35</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "FIS-PUB-004",
+    "subject_id": "fisika",
+    "subject_code": "FIS-SMA",
+    "subject_name": "Fisika",
+    "competency_id": "comp-fis-sma",
+    "competency_name": "Mekanika & Fisika SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Notasi ilmiah bilangan 0,000 000 022157 adalah ....</p>",
+    "stem_text": "Notasi ilmiah bilangan 0,000 000 022157 adalah ....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>B</strong> berdasarkan konsep Fisika SMA (Referensi IndoMMLU MIT #6972).</p>",
+    "source_ref": "IndoMMLU MIT #6972",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>22,157 x 10-19</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>2,2157 x 10-8</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>22,157 x 10-10</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>2,2157 x 10-9</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "FIS-PUB-005",
+    "subject_id": "fisika",
+    "subject_code": "FIS-SMA",
+    "subject_name": "Fisika",
+    "competency_id": "comp-fis-sma",
+    "competency_name": "Mekanika & Fisika SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Pekerjaan berikut dapat dilakukan di laboratorium:</p>",
+    "stem_text": "Pekerjaan berikut dapat dilakukan di laboratorium:",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>D</strong> berdasarkan konsep Fisika SMA (Referensi IndoMMLU MIT #6973).</p>",
+    "source_ref": "IndoMMLU MIT #6973",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Bawa makanan</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Bermain-main</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Bawalah minuman</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Dengan jas lab</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>berjalan di sekitar</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "EKO-PUB-001",
+    "subject_id": "ekonomi",
+    "subject_code": "EKO-SMA",
+    "subject_name": "Ekonomi",
+    "competency_id": "comp-eko-sma",
+    "competency_name": "Ekonomi Mikro & Makro SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Kata ekonomi berasal dari dua kata bahasa Yunani, yaitu oikos dan nomos. Kata oikos berarti ....</p>",
+    "stem_text": "Kata ekonomi berasal dari dua kata bahasa Yunani, yaitu oikos dan nomos. Kata oikos berarti ....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>E</strong> berdasarkan konsep Ekonomi SMA (Referensi IndoMMLU MIT #9489).</p>",
+    "source_ref": "IndoMMLU MIT #9489",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Prinsip</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Pengelolaan</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Pengurusaan</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Aturan</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Rumah tangga</p>",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "code": "EKO-PUB-002",
+    "subject_id": "ekonomi",
+    "subject_code": "EKO-SMA",
+    "subject_name": "Ekonomi",
+    "competency_id": "comp-eko-sma",
+    "competency_name": "Ekonomi Mikro & Makro SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Setiap orang perlu mempelajari ilmu ekonomi dan menerapkannya dalam kehidupan sehari-hari karena kegunaan ilmu ekonomi adalah untuk ...</p>",
+    "stem_text": "Setiap orang perlu mempelajari ilmu ekonomi dan menerapkannya dalam kehidupan sehari-hari karena kegunaan ilmu ekonomi adalah untuk ...",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>B</strong> berdasarkan konsep Ekonomi SMA (Referensi IndoMMLU MIT #9490).</p>",
+    "source_ref": "IndoMMLU MIT #9490",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Menentukan pengeluaran masa depan</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Menghadapi kelangkaan dalam pemenuhan kebutuhan</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Menaikkan status sosial</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Mengatasi pengeluaran yang besar</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Memperbaiki tingkat kemakmuran masyarakat</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "EKO-PUB-003",
+    "subject_id": "ekonomi",
+    "subject_code": "EKO-SMA",
+    "subject_name": "Ekonomi",
+    "competency_id": "comp-eko-sma",
+    "competency_name": "Ekonomi Mikro & Makro SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Tindakan yang dilakukan manusia dalam memenuhi kebutuhan dengan pengorbanan yang tertentu berusaha memperoleh kepuasan yang semaksimal mungkin disebut …</p>",
+    "stem_text": "Tindakan yang dilakukan manusia dalam memenuhi kebutuhan dengan pengorbanan yang tertentu berusaha memperoleh kepuasan yang semaksimal mungkin disebut …",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>D</strong> berdasarkan konsep Ekonomi SMA (Referensi IndoMMLU MIT #9491).</p>",
+    "source_ref": "IndoMMLU MIT #9491",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Sistem ekonomi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Praktik ekonomi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Politik ekonomi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Prinsip ekonomi</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Hukum ekonomi</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "EKO-PUB-004",
+    "subject_id": "ekonomi",
+    "subject_code": "EKO-SMA",
+    "subject_name": "Ekonomi",
+    "competency_id": "comp-eko-sma",
+    "competency_name": "Ekonomi Mikro & Makro SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Tindakan yang selalu mempertimbangkan antara pengorbanan dengan manfaat yang akan diperoleh dinamankan …</p>",
+    "stem_text": "Tindakan yang selalu mempertimbangkan antara pengorbanan dengan manfaat yang akan diperoleh dinamankan …",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>C</strong> berdasarkan konsep Ekonomi SMA (Referensi IndoMMLU MIT #9492).</p>",
+    "source_ref": "IndoMMLU MIT #9492",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Motif ekonomi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Dasar ekonomi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Tindakan ekonomi</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Prinsip ekonomi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Manfaat ekonomi</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "EKO-PUB-005",
+    "subject_id": "ekonomi",
+    "subject_code": "EKO-SMA",
+    "subject_name": "Ekonomi",
+    "competency_id": "comp-eko-sma",
+    "competency_name": "Ekonomi Mikro & Makro SMA",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Cahya mempunyai cita-cita menjadi ahli ekonom agar bisa membantu pemerintah mewujudkan kemajuan perekonomian negara untuk mencapai kemakmuran. Cahya merasa perlu mempelajari ilmu ekonomi karena ....</p>",
+    "stem_text": "Cahya mempunyai cita-cita menjadi ahli ekonom agar bisa membantu pemerintah mewujudkan kemajuan perekonomian negara untuk mencapai kemakmuran. Cahya merasa perlu mempelajari ilmu ekonomi karena ....",
+    "explanation_html": "<p>Jawaban benar adalah opsi <strong>B</strong> berdasarkan konsep Ekonomi SMA (Referensi IndoMMLU MIT #9493).</p>",
+    "source_ref": "IndoMMLU MIT #9493",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Jumlah kebutuhan manusia tidak terbatas</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Ingin mencapai kemakmuran</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Terus bertambahnya jumlah penduduk</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Alat pemuas kebutuhan jumlahnya terbatas</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Pemikir ekonomi terbatas</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-001",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": "<p>The rain had continued for a week and the flood had created a big river which were running by Nancy Brown&#39;s farm. As she tried to gather her cows to a higher ground, she slipped and hit her head on a fallen tree trunk. The fall made her unconscious for a moment or two. When she came to, Lizzie, one of her oldest and favorite cows, was licking her face. At that time, the water level on the farm was still rising. Nancy gathered all her strength to get up and began walking slowly with Lizzie. The rain had become much heavier, and the water in the field was now waist high. Nancy&#39;s pace got slower and slower because she felt a great pain in her head. Finally, all she could do was to throw her arm around Lizzie&#39;s neck and try to hang on. About 20 minutes later, Lizzie managed to pull herself and Nancy out of the rising water and onto a bit of high land, which seemed like a small island in the middle of a lake of white water. Even though it was about noon, the sky was so dark and the rain and lightning was so bad that it took rescuers more than two hours to discover Nancy. A man from a helicopter lowered a rope, but Nancy couldn&#39;t catch it. A moment later, two men landed on the small island from a ladder in the helicopter. They raised her into the helicopter and took her to the school gym, where the Red Cross had set up an emergency shelter. When the flood disappeared two days later, Nancy immediately went back to the &quot;island.&quot; Lizzie was gone. She was one of 19 cows that Nancy had lost in the flood. &quot;I owe my life to her,&quot; said Nancy with tears.</p>",
+    "stem_html": "<p>What did Nancy try to do before she fell over?</p>",
+    "stem_text": "What did Nancy try to do before she fell over?",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>C</strong> (Referensi RACE High School #high19432.txt).</p>",
+    "source_ref": "RACE High School #high19432.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Measure the depth of the river</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Look for a fallen tree trunk</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Protect her cows from being drowned</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Run away from the flooded farm</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-002",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": "<p>The rain had continued for a week and the flood had created a big river which were running by Nancy Brown&#39;s farm. As she tried to gather her cows to a higher ground, she slipped and hit her head on a fallen tree trunk. The fall made her unconscious for a moment or two. When she came to, Lizzie, one of her oldest and favorite cows, was licking her face. At that time, the water level on the farm was still rising. Nancy gathered all her strength to get up and began walking slowly with Lizzie. The rain had become much heavier, and the water in the field was now waist high. Nancy&#39;s pace got slower and slower because she felt a great pain in her head. Finally, all she could do was to throw her arm around Lizzie&#39;s neck and try to hang on. About 20 minutes later, Lizzie managed to pull herself and Nancy out of the rising water and onto a bit of high land, which seemed like a small island in the middle of a lake of white water. Even though it was about noon, the sky was so dark and the rain and lightning was so bad that it took rescuers more than two hours to discover Nancy. A man from a helicopter lowered a rope, but Nancy couldn&#39;t catch it. A moment later, two men landed on the small island from a ladder in the helicopter. They raised her into the helicopter and took her to the school gym, where the Red Cross had set up an emergency shelter. When the flood disappeared two days later, Nancy immediately went back to the &quot;island.&quot; Lizzie was gone. She was one of 19 cows that Nancy had lost in the flood. &quot;I owe my life to her,&quot; said Nancy with tears.</p>",
+    "stem_html": "<p>The following are true according to the passage except _ .</p>",
+    "stem_text": "The following are true according to the passage except _ .",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>D</strong> (Referensi RACE High School #high19432.txt).</p>",
+    "source_ref": "RACE High School #high19432.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>It took Lizzie and Nancy about 20 minutes to get to safety.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>It was raining harder when Nancy managed to get up.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>The bad weather made it difficult for rescuers to find Nancy.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Nancy took hold of the rope and climbed into the helicopter.</p>",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-003",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": "<p>The rain had continued for a week and the flood had created a big river which were running by Nancy Brown&#39;s farm. As she tried to gather her cows to a higher ground, she slipped and hit her head on a fallen tree trunk. The fall made her unconscious for a moment or two. When she came to, Lizzie, one of her oldest and favorite cows, was licking her face. At that time, the water level on the farm was still rising. Nancy gathered all her strength to get up and began walking slowly with Lizzie. The rain had become much heavier, and the water in the field was now waist high. Nancy&#39;s pace got slower and slower because she felt a great pain in her head. Finally, all she could do was to throw her arm around Lizzie&#39;s neck and try to hang on. About 20 minutes later, Lizzie managed to pull herself and Nancy out of the rising water and onto a bit of high land, which seemed like a small island in the middle of a lake of white water. Even though it was about noon, the sky was so dark and the rain and lightning was so bad that it took rescuers more than two hours to discover Nancy. A man from a helicopter lowered a rope, but Nancy couldn&#39;t catch it. A moment later, two men landed on the small island from a ladder in the helicopter. They raised her into the helicopter and took her to the school gym, where the Red Cross had set up an emergency shelter. When the flood disappeared two days later, Nancy immediately went back to the &quot;island.&quot; Lizzie was gone. She was one of 19 cows that Nancy had lost in the flood. &quot;I owe my life to her,&quot; said Nancy with tears.</p>",
+    "stem_html": "<p>What did the local people do to help those in the flooded area according to the passage?</p>",
+    "stem_text": "What did the local people do to help those in the flooded area according to the passage?",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>A</strong> (Referensi RACE High School #high19432.txt).</p>",
+    "source_ref": "RACE High School #high19432.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>They put up shelter for them in a school.</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>They used helicopters to help carry cows.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>They helped farmers gather their cows.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>They set up an organization called Red Cross.</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-004",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": "<p>There is probably no field of human activity in which our values and lifestyles are shown more clearly and strongly than they are in the clothes that we choose to wear.The dress of an individual is a kind of &quot;sign language&quot; that communicates a set of information and is usually the basis on which immediate impressions are formed.Traditionally,a concern for clothes was considered to be an affair of females,while men took pride in the fact that they were completely lacking in clothes consciousness . This type of American culture is by degrees changing as man dress takes on greater variety and color.Even as early as 1955,a researcher in Michigan said that _ White collar workers in particular viewed dress as a symbol of ability,which could be used to impress or influence others,especially in the work situation.The white collar worker was described as extremely concerned about the impression his clothing made on his superiors .Although blue collar workers were less aware that they might be judged on the basis of their clothing,they recognized that any difference from the accepted pattern of dress would be made fun of by fellow workers. Since that time,of course,the patterns have changed:the typical office worker may now be wearing the blue shirt,and the laborer a white shirt;but the importance of dress has not become less.Other researchers in recent years have helped to prove its importance in the lives of individuals at various age levels and in different social and economic status groups .</p>",
+    "stem_html": "<p>The passage tells us that _ .</p>",
+    "stem_text": "The passage tells us that _ .",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>B</strong> (Referensi RACE High School #high6268.txt).</p>",
+    "source_ref": "RACE High School #high6268.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>our values and lifestyles are in no field of human activity</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>the clothes that we choose to wear have something to do with our values and lifestyles</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>our values and lifestyles are from the sign language</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>the clothes we choose to wear depend on a set of information and immediate impression</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-005",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": "<p>There is probably no field of human activity in which our values and lifestyles are shown more clearly and strongly than they are in the clothes that we choose to wear.The dress of an individual is a kind of &quot;sign language&quot; that communicates a set of information and is usually the basis on which immediate impressions are formed.Traditionally,a concern for clothes was considered to be an affair of females,while men took pride in the fact that they were completely lacking in clothes consciousness . This type of American culture is by degrees changing as man dress takes on greater variety and color.Even as early as 1955,a researcher in Michigan said that _ White collar workers in particular viewed dress as a symbol of ability,which could be used to impress or influence others,especially in the work situation.The white collar worker was described as extremely concerned about the impression his clothing made on his superiors .Although blue collar workers were less aware that they might be judged on the basis of their clothing,they recognized that any difference from the accepted pattern of dress would be made fun of by fellow workers. Since that time,of course,the patterns have changed:the typical office worker may now be wearing the blue shirt,and the laborer a white shirt;but the importance of dress has not become less.Other researchers in recent years have helped to prove its importance in the lives of individuals at various age levels and in different social and economic status groups .</p>",
+    "stem_html": "<p>Traditionally,people usually thought that _ .</p>",
+    "stem_text": "Traditionally,people usually thought that _ .",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>B</strong> (Referensi RACE High School #high6268.txt).</p>",
+    "source_ref": "RACE High School #high6268.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>men cared very much for clothes</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>women were concerned greatly about what they wore while men didn&#39;t</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>both men and women paid great attention to their clothes</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>neither men nor women showed interest in clothes</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-006",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": "<p>There is probably no field of human activity in which our values and lifestyles are shown more clearly and strongly than they are in the clothes that we choose to wear.The dress of an individual is a kind of &quot;sign language&quot; that communicates a set of information and is usually the basis on which immediate impressions are formed.Traditionally,a concern for clothes was considered to be an affair of females,while men took pride in the fact that they were completely lacking in clothes consciousness . This type of American culture is by degrees changing as man dress takes on greater variety and color.Even as early as 1955,a researcher in Michigan said that _ White collar workers in particular viewed dress as a symbol of ability,which could be used to impress or influence others,especially in the work situation.The white collar worker was described as extremely concerned about the impression his clothing made on his superiors .Although blue collar workers were less aware that they might be judged on the basis of their clothing,they recognized that any difference from the accepted pattern of dress would be made fun of by fellow workers. Since that time,of course,the patterns have changed:the typical office worker may now be wearing the blue shirt,and the laborer a white shirt;but the importance of dress has not become less.Other researchers in recent years have helped to prove its importance in the lives of individuals at various age levels and in different social and economic status groups .</p>",
+    "stem_html": "<p>Blue collar workers pay attention to their clothes because _ .</p>",
+    "stem_text": "Blue collar workers pay attention to their clothes because _ .",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>D</strong> (Referensi RACE High School #high6268.txt).</p>",
+    "source_ref": "RACE High School #high6268.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>they are concerned about the impression their clothes make on their superiors</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>they know very clearly that people will judge them on the basis of their clothing</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>they want to impress and influence others</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>they don&#39;t want to be laughed at</p>",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-007",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": "<p>There is probably no field of human activity in which our values and lifestyles are shown more clearly and strongly than they are in the clothes that we choose to wear.The dress of an individual is a kind of &quot;sign language&quot; that communicates a set of information and is usually the basis on which immediate impressions are formed.Traditionally,a concern for clothes was considered to be an affair of females,while men took pride in the fact that they were completely lacking in clothes consciousness . This type of American culture is by degrees changing as man dress takes on greater variety and color.Even as early as 1955,a researcher in Michigan said that _ White collar workers in particular viewed dress as a symbol of ability,which could be used to impress or influence others,especially in the work situation.The white collar worker was described as extremely concerned about the impression his clothing made on his superiors .Although blue collar workers were less aware that they might be judged on the basis of their clothing,they recognized that any difference from the accepted pattern of dress would be made fun of by fellow workers. Since that time,of course,the patterns have changed:the typical office worker may now be wearing the blue shirt,and the laborer a white shirt;but the importance of dress has not become less.Other researchers in recent years have helped to prove its importance in the lives of individuals at various age levels and in different social and economic status groups .</p>",
+    "stem_html": "<p>The passage mainly suggests that _ .</p>",
+    "stem_text": "The passage mainly suggests that _ .",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>C</strong> (Referensi RACE High School #high6268.txt).</p>",
+    "source_ref": "RACE High School #high6268.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>now men pay more attention to their clothes than women do</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>women always like beautiful dresses</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>people have paid more and more attention to the importance of dress</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>American culture is changing greatly</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-008",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": "<p>Little Tommy was doing very badly in math. His parents had tried everything--tutors, cards, special learning centers--in short, everything they could think of. Finally they took Tommy to a catholic school. After the first day, little Tommy came home with a very serious look on his face. He didn&#39;t kiss his mother hello. Instead, he went straight to his room and started studying. Books and papers were spread out all over the room and little Tommy was hard at work. His mother was surprised. She called him down to dinner and as soon as he finished eating, he went back to his room, without a word. In no time he was back hitting the books as hard as before. This went on for some time, day after day while the mother tried to understand what was happening. Finally, little Tommy brought home his report card. He quietly put it on the table and went up to his room and hit the books. His mom looked at it and to her surprise, little Tommy got an A in math. She could no longer hold her curiosity. She went to his room and asked, &quot;Son, what was it? Was it the nuns ? &quot; Little Tommy looked at her and shook his head, &quot;No. &quot; &quot;Well then,&quot; she asked again. &quot;WHAT was it? &quot; Little Tommy looked at her and said, &quot;Well, on the first day of school, when I saw that man nailed to the plus sign , I knew they weren&#39;t joking. &quot;</p>",
+    "stem_html": "<p>Tommy&#39;s mother felt surprised that his son _ .</p>",
+    "stem_text": "Tommy's mother felt surprised that his son _ .",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>D</strong> (Referensi RACE High School #high24149.txt).</p>",
+    "source_ref": "RACE High School #high24149.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>was still the same as usual</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>ate so much at dinner</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>kissed her hello after school</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>worked hard but said little</p>",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-009",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": "<p>Little Tommy was doing very badly in math. His parents had tried everything--tutors, cards, special learning centers--in short, everything they could think of. Finally they took Tommy to a catholic school. After the first day, little Tommy came home with a very serious look on his face. He didn&#39;t kiss his mother hello. Instead, he went straight to his room and started studying. Books and papers were spread out all over the room and little Tommy was hard at work. His mother was surprised. She called him down to dinner and as soon as he finished eating, he went back to his room, without a word. In no time he was back hitting the books as hard as before. This went on for some time, day after day while the mother tried to understand what was happening. Finally, little Tommy brought home his report card. He quietly put it on the table and went up to his room and hit the books. His mom looked at it and to her surprise, little Tommy got an A in math. She could no longer hold her curiosity. She went to his room and asked, &quot;Son, what was it? Was it the nuns ? &quot; Little Tommy looked at her and shook his head, &quot;No. &quot; &quot;Well then,&quot; she asked again. &quot;WHAT was it? &quot; Little Tommy looked at her and said, &quot;Well, on the first day of school, when I saw that man nailed to the plus sign , I knew they weren&#39;t joking. &quot;</p>",
+    "stem_html": "<p>The last sentence in the passage shows that _ .</p>",
+    "stem_text": "The last sentence in the passage shows that _ .",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>B</strong> (Referensi RACE High School #high24149.txt).</p>",
+    "source_ref": "RACE High School #high24149.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Tommy felt sorry for the man</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Tommy was afraid of being nailed</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Tommy didn&#39;t like the plus sign</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Tommy liked playing jokes on others</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-010",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": "<p>Little Tommy was doing very badly in math. His parents had tried everything--tutors, cards, special learning centers--in short, everything they could think of. Finally they took Tommy to a catholic school. After the first day, little Tommy came home with a very serious look on his face. He didn&#39;t kiss his mother hello. Instead, he went straight to his room and started studying. Books and papers were spread out all over the room and little Tommy was hard at work. His mother was surprised. She called him down to dinner and as soon as he finished eating, he went back to his room, without a word. In no time he was back hitting the books as hard as before. This went on for some time, day after day while the mother tried to understand what was happening. Finally, little Tommy brought home his report card. He quietly put it on the table and went up to his room and hit the books. His mom looked at it and to her surprise, little Tommy got an A in math. She could no longer hold her curiosity. She went to his room and asked, &quot;Son, what was it? Was it the nuns ? &quot; Little Tommy looked at her and shook his head, &quot;No. &quot; &quot;Well then,&quot; she asked again. &quot;WHAT was it? &quot; Little Tommy looked at her and said, &quot;Well, on the first day of school, when I saw that man nailed to the plus sign , I knew they weren&#39;t joking. &quot;</p>",
+    "stem_html": "<p>From the passage, we can infer that _ .</p>",
+    "stem_text": "From the passage, we can infer that _ .",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>B</strong> (Referensi RACE High School #high24149.txt).</p>",
+    "source_ref": "RACE High School #high24149.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>teachers should be strict with their students</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>mistakes might do good sometimes</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>a catholic school is much better than other ones</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>nuns are good at helping children with their math</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-011",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": "<p>Give it five minutes I used to be a hothead. Whenever anyone said anything, I&#39;d think of a way to disagree. I&#39;d push back hard if something didn&#39;t fit my world-view. It&#39;s like I had to be first with an opinion -- as if being first meant something. But what it really meant was that I wasn&#39;t thinking hard enough about the problem. The faster you react, the less you think. Not always, but often. This came to a head back in 2007. I was speaking at the Business Innovation Factory conference in Providence, RI. So was Richard Saul Wurman. After my talk Richard came up to introduce himself and compliment my talk. That was very generous of him. He certainly didn&#39;t have to do that. And what did I do? I pushed back at him about the talk he gave. While he was making his points on stage, I was taking an inventory of the things I didn&#39;t agree with. And when presented with an opportunity to speak with him, I quickly pushed back at some of his ideas. I must have seemed like such an asshole. His response changed my life. It was a simple thing. He said &quot;Man, give it five minutes.&quot; I asked him what he meant by that? He said, it&#39;s fine to disagree, it&#39;s fine to push back, it&#39;s great to have strong opinions and beliefs, but give my ideas some time to set in before you&#39;re sure you want to argue against them. &quot;Five minutes&quot; represented &quot;think&quot;, not react. He was totally right. I came into the discussion looking to prove something, not learn something. This was a big moment for me. Richard has spent his career thinking about these problems. He&#39;s gi...</p>",
+    "stem_html": "<p>What did the author do while Richard was talking in the business conference?</p>",
+    "stem_text": "What did the author do while Richard was talking in the business conference?",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>A</strong> (Referensi RACE High School #high12033.txt).</p>",
+    "source_ref": "RACE High School #high12033.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>He kept notes for things that he did not agree with.</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>He pushed Richard and beat him.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>He was preparing for his own speech.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>He was getting ready to compliment him.</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-012",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": "<p>Give it five minutes I used to be a hothead. Whenever anyone said anything, I&#39;d think of a way to disagree. I&#39;d push back hard if something didn&#39;t fit my world-view. It&#39;s like I had to be first with an opinion -- as if being first meant something. But what it really meant was that I wasn&#39;t thinking hard enough about the problem. The faster you react, the less you think. Not always, but often. This came to a head back in 2007. I was speaking at the Business Innovation Factory conference in Providence, RI. So was Richard Saul Wurman. After my talk Richard came up to introduce himself and compliment my talk. That was very generous of him. He certainly didn&#39;t have to do that. And what did I do? I pushed back at him about the talk he gave. While he was making his points on stage, I was taking an inventory of the things I didn&#39;t agree with. And when presented with an opportunity to speak with him, I quickly pushed back at some of his ideas. I must have seemed like such an asshole. His response changed my life. It was a simple thing. He said &quot;Man, give it five minutes.&quot; I asked him what he meant by that? He said, it&#39;s fine to disagree, it&#39;s fine to push back, it&#39;s great to have strong opinions and beliefs, but give my ideas some time to set in before you&#39;re sure you want to argue against them. &quot;Five minutes&quot; represented &quot;think&quot;, not react. He was totally right. I came into the discussion looking to prove something, not learn something. This was a big moment for me. Richard has spent his career thinking about these problems. He&#39;s gi...</p>",
+    "stem_html": "<p>Which of the following is the reason for quoting Jonathan Ive?</p>",
+    "stem_text": "Which of the following is the reason for quoting Jonathan Ive?",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>B</strong> (Referensi RACE High School #high12033.txt).</p>",
+    "source_ref": "RACE High School #high12033.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>The author thinks Steve Job is the best when it comes to creativity.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>The author is inspired by Steve Job&#39;s attitude towards new ideas.</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>The author respects Steve Job because he is creative and he likes ideas.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>The author thinks Steve Job has ideas that are strong and powerful and are hard to miss.</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-013",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": "<p>Give it five minutes I used to be a hothead. Whenever anyone said anything, I&#39;d think of a way to disagree. I&#39;d push back hard if something didn&#39;t fit my world-view. It&#39;s like I had to be first with an opinion -- as if being first meant something. But what it really meant was that I wasn&#39;t thinking hard enough about the problem. The faster you react, the less you think. Not always, but often. This came to a head back in 2007. I was speaking at the Business Innovation Factory conference in Providence, RI. So was Richard Saul Wurman. After my talk Richard came up to introduce himself and compliment my talk. That was very generous of him. He certainly didn&#39;t have to do that. And what did I do? I pushed back at him about the talk he gave. While he was making his points on stage, I was taking an inventory of the things I didn&#39;t agree with. And when presented with an opportunity to speak with him, I quickly pushed back at some of his ideas. I must have seemed like such an asshole. His response changed my life. It was a simple thing. He said &quot;Man, give it five minutes.&quot; I asked him what he meant by that? He said, it&#39;s fine to disagree, it&#39;s fine to push back, it&#39;s great to have strong opinions and beliefs, but give my ideas some time to set in before you&#39;re sure you want to argue against them. &quot;Five minutes&quot; represented &quot;think&quot;, not react. He was totally right. I came into the discussion looking to prove something, not learn something. This was a big moment for me. Richard has spent his career thinking about these problems. He&#39;s gi...</p>",
+    "stem_html": "<p>What is the core argument that the author put forward?</p>",
+    "stem_text": "What is the core argument that the author put forward?",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>C</strong> (Referensi RACE High School #high12033.txt).</p>",
+    "source_ref": "RACE High School #high12033.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Dismissing ideas is an effortless thing to do so you should always protect ideas carefully.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>The right idea always starts from a wrong idea and you need to protect it from being dismissed.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>One should be careful when it comes to judge a new idea.</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Every idea, whether powerful or fragile deserves five minutes</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-014",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": "<p>Bungee jumping is an activity about jumping from a tall structure while connected to a large elastic cord . The tall structure is usually a fixed object, such as a building, bridge or crane; but it is also possible to jump from a movable object, such as a hot-air balloon or helicopter, that has the ability to stay over one place on the ground; fixed-wing aircraft are unsuitable because they only stay high when moving quickly forward. When the person jumps, the cord stretches to absorb the energy of the fall, then the jumper flies upwards again as the cord jumps back. The jumper oscillates up and down until all the energy is used up. The word bungee first appeared around 1930 and was the name for a rubber eraser. The first modern bungee jumps were made on 1 April 1979 from the 250-foot Clifton Suspension Bridge in Bristol, by David Kirk, Chris Baker and Alan Weston of the Dangerous Sports Club. The jumpers continued with jumps in the US from the Golden Gate and Royal Gorge bridges, spreading the concept worldwide. By 1982 they were jumping from mobile cranes and hot-air balloons. Later they put on commercial shows, which began in 1986. As with any sport, injuries can still happen, and there have been deaths. A relatively common mistake in the cases that may cause death is to use a cord that is too long. The cord should be fully shorter than the height of the jumping place to allow it room to jumper either starts to slow down or keeps speeding up depending upon the speed of falling.</p>",
+    "stem_html": "<p>Which of the following is NOT suitable for bungee jumping?</p>",
+    "stem_text": "Which of the following is NOT suitable for bungee jumping?",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>A</strong> (Referensi RACE High School #high2633.txt).</p>",
+    "source_ref": "RACE High School #high2633.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>The fixed-wing aircraft</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>The helicopter</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>The hot-air balloon</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>The mobile crane</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-015",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": "<p>Bungee jumping is an activity about jumping from a tall structure while connected to a large elastic cord . The tall structure is usually a fixed object, such as a building, bridge or crane; but it is also possible to jump from a movable object, such as a hot-air balloon or helicopter, that has the ability to stay over one place on the ground; fixed-wing aircraft are unsuitable because they only stay high when moving quickly forward. When the person jumps, the cord stretches to absorb the energy of the fall, then the jumper flies upwards again as the cord jumps back. The jumper oscillates up and down until all the energy is used up. The word bungee first appeared around 1930 and was the name for a rubber eraser. The first modern bungee jumps were made on 1 April 1979 from the 250-foot Clifton Suspension Bridge in Bristol, by David Kirk, Chris Baker and Alan Weston of the Dangerous Sports Club. The jumpers continued with jumps in the US from the Golden Gate and Royal Gorge bridges, spreading the concept worldwide. By 1982 they were jumping from mobile cranes and hot-air balloons. Later they put on commercial shows, which began in 1986. As with any sport, injuries can still happen, and there have been deaths. A relatively common mistake in the cases that may cause death is to use a cord that is too long. The cord should be fully shorter than the height of the jumping place to allow it room to jumper either starts to slow down or keeps speeding up depending upon the speed of falling.</p>",
+    "stem_html": "<p>The purpose of writing this passage is to _ .</p>",
+    "stem_text": "The purpose of writing this passage is to _ .",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>D</strong> (Referensi RACE High School #high2633.txt).</p>",
+    "source_ref": "RACE High School #high2633.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>teach people how to carry out a bungee jumping</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>remind people of the danger of bungee jumping</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>advise people not to take the risk of bungee jumping</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>introduce some knowledge about bungee jumping</p>",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-016",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": "<p>A girl with blue eyes is a blue-eyed girl. A man with long legs is a long-legged man. A woman with white hair is a white-haired woman. Children who have good looks are good-looking children. What do you do when you want to buy clothes? You go to a shop. If you can find clothes that are the right size for you, and if they are ready to wear, you will probably buy them. They are called ready-made clothes. If you can not find clothes that are the right size, you will go to a tailor&#39;s shop. A tailor is a man who makes clothes. He will measure you carefully and will then make clothes for you. Such clothes are called tailor-made clothes. What do we call a man who is dressed badly? We call him a badly-dressed man. A woman who is dressed well is called a well-dressed woman. What do you wear when it rains heavily? You wear a coat that will keep the rain out. Such a coat is called a raincoat. It is made of waterproof cloth--cloth that does not let water pass through. We have a lot of rain in England. If you come to England, bring a raincoat and an umbrella. You will find them useful. If the floor, walls and ceiling of a room are made so that sound cannot pass through the wall, we say that the room is sound-proof. There are sound-proof rooms in all broadcasting stations.</p>",
+    "stem_html": "<p>55. The clothes which you buy from the supermarket are called _ clothes.</p>",
+    "stem_text": "55. The clothes which you buy from the supermarket are called _ clothes.",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>B</strong> (Referensi RACE High School #high16066.txt).</p>",
+    "source_ref": "RACE High School #high16066.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>tailor-made</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>ready-made</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>hand-made</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>mass production</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-017",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": "<p>A girl with blue eyes is a blue-eyed girl. A man with long legs is a long-legged man. A woman with white hair is a white-haired woman. Children who have good looks are good-looking children. What do you do when you want to buy clothes? You go to a shop. If you can find clothes that are the right size for you, and if they are ready to wear, you will probably buy them. They are called ready-made clothes. If you can not find clothes that are the right size, you will go to a tailor&#39;s shop. A tailor is a man who makes clothes. He will measure you carefully and will then make clothes for you. Such clothes are called tailor-made clothes. What do we call a man who is dressed badly? We call him a badly-dressed man. A woman who is dressed well is called a well-dressed woman. What do you wear when it rains heavily? You wear a coat that will keep the rain out. Such a coat is called a raincoat. It is made of waterproof cloth--cloth that does not let water pass through. We have a lot of rain in England. If you come to England, bring a raincoat and an umbrella. You will find them useful. If the floor, walls and ceiling of a room are made so that sound cannot pass through the wall, we say that the room is sound-proof. There are sound-proof rooms in all broadcasting stations.</p>",
+    "stem_html": "<p>56. If you come to England, bring both a raincoat and an umbrella because _ .</p>",
+    "stem_text": "56. If you come to England, bring both a raincoat and an umbrella because _ .",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>A</strong> (Referensi RACE High School #high16066.txt).</p>",
+    "source_ref": "RACE High School #high16066.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>there is a lot of rain in England</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>there are few umbrellas in the country</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>gentlemen usually carry umbrellas with them in England</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>walking with an umbrella in hand is popular in England</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-018",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": "<p>A girl with blue eyes is a blue-eyed girl. A man with long legs is a long-legged man. A woman with white hair is a white-haired woman. Children who have good looks are good-looking children. What do you do when you want to buy clothes? You go to a shop. If you can find clothes that are the right size for you, and if they are ready to wear, you will probably buy them. They are called ready-made clothes. If you can not find clothes that are the right size, you will go to a tailor&#39;s shop. A tailor is a man who makes clothes. He will measure you carefully and will then make clothes for you. Such clothes are called tailor-made clothes. What do we call a man who is dressed badly? We call him a badly-dressed man. A woman who is dressed well is called a well-dressed woman. What do you wear when it rains heavily? You wear a coat that will keep the rain out. Such a coat is called a raincoat. It is made of waterproof cloth--cloth that does not let water pass through. We have a lot of rain in England. If you come to England, bring a raincoat and an umbrella. You will find them useful. If the floor, walls and ceiling of a room are made so that sound cannot pass through the wall, we say that the room is sound-proof. There are sound-proof rooms in all broadcasting stations.</p>",
+    "stem_html": "<p>57. On back of a watch we can often see the word &quot;water-proof&quot;. The word means_.</p>",
+    "stem_text": "57. On back of a watch we can often see the word \"water-proof\". The word means_.",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>A</strong> (Referensi RACE High School #high16066.txt).</p>",
+    "source_ref": "RACE High School #high16066.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>water won&#39;t get into the watch</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>you can put water into the watch</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>not putting the watch into water</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>you can see the watch clearly in water</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-019",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": "<p>A girl with blue eyes is a blue-eyed girl. A man with long legs is a long-legged man. A woman with white hair is a white-haired woman. Children who have good looks are good-looking children. What do you do when you want to buy clothes? You go to a shop. If you can find clothes that are the right size for you, and if they are ready to wear, you will probably buy them. They are called ready-made clothes. If you can not find clothes that are the right size, you will go to a tailor&#39;s shop. A tailor is a man who makes clothes. He will measure you carefully and will then make clothes for you. Such clothes are called tailor-made clothes. What do we call a man who is dressed badly? We call him a badly-dressed man. A woman who is dressed well is called a well-dressed woman. What do you wear when it rains heavily? You wear a coat that will keep the rain out. Such a coat is called a raincoat. It is made of waterproof cloth--cloth that does not let water pass through. We have a lot of rain in England. If you come to England, bring a raincoat and an umbrella. You will find them useful. If the floor, walls and ceiling of a room are made so that sound cannot pass through the wall, we say that the room is sound-proof. There are sound-proof rooms in all broadcasting stations.</p>",
+    "stem_html": "<p>58. What do you think is the best title for the article?</p>",
+    "stem_text": "58. What do you think is the best title for the article?",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>B</strong> (Referensi RACE High School #high16066.txt).</p>",
+    "source_ref": "RACE High School #high16066.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>The Forms of Compound Words.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Compound Words in Everyday Life</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>How to Use Compound Words.</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Water-proof Cloth in the Best.</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "BIG-PUB-020",
+    "subject_id": "bahasa-inggris",
+    "subject_code": "BIG-SMA",
+    "subject_name": "Bahasa Inggris",
+    "competency_id": "comp-big-sma-read",
+    "competency_name": "Reading Comprehension & Inference",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": "<p>My legs don&#39;t do much because I have a serious disease. _ just sit there and look pretty. When people look at me, they only see the chair -- my wheelchair. I&#39;ve been in one since I was 3 years old. And it doesn&#39;t matter if I graduate at the top of my class and go to law school. To some, I&#39;ll always be the girl in the chair. But I don&#39;t think of myself as the kid who can&#39;t walk. Most of my friends don&#39;t even notice the chair anymore. I&#39;m just the girl they&#39;ve been friends with. My friends are good at lifting me in and out of my small car when we go to the movies. We even took the car to the dance. One of the boys helped me out of the car and all the girls helped me to fix my dress. Even in the crowded school elevator, there&#39;s always someone around to carry me. There are a lot of things I can&#39;t do for myself, such as lifting my arms, dressing myself, and feeding myself. Even so, I do very well at school and I always tell myself that I&#39;m just like any other kid in my school. The truth is that my parents raised me to be proud of my disability . There are plenty of things I wish I could do differently. I wanted to be a doctor. But that&#39;s not going to work out. So I&#39;ll be a lawyer instead. I also wanted to dance and play soccer. My parents taught me that I&#39;m like this for a reason -- to educate people and show them that this disease affects my bones -- not my brain. My friends Erica once said to me, &quot;Kennedy, you&#39;re not disabled. You just can&#39;t walk.&quot;</p>",
+    "stem_html": "<p>Kennedy&#39;s story mainly tells us that we should _ .</p>",
+    "stem_text": "Kennedy's story mainly tells us that we should _ .",
+    "explanation_html": "<p>Berdasarkan informasi tersurat dan inferensi pada teks bacaan, jawaban yang paling tepat adalah opsi <strong>B</strong> (Referensi RACE High School #high11311.txt).</p>",
+    "source_ref": "RACE High School #high11311.txt",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>work hard</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>smile at life</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>have dreams</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>thank our parents</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-001",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-aljabar-spldv",
+    "competency_name": "Aljabar & SPLDV",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": null,
+    "stem_html": "<p>Koperasi sekolah menjual 3 buku catatan dan 2 pulpen seharga Rp31.000, sedangkan 2 buku catatan dan 5 pulpen seharga Rp39.000. Harga 1 buku catatan dan 1 pulpen adalah...</p>",
+    "stem_text": "Koperasi sekolah menjual 3 buku catatan dan 2 pulpen seharga Rp31.000, sedangkan 2 buku catatan dan 5 pulpen seharga Rp39.000. Harga 1 buku catatan dan 1 pulpen adalah...",
+    "explanation_html": "<p>Dari 3b + 2p = 31.000 dan 2b + 5p = 39.000 diperoleh b = 7.000 dan p = 5.000, sehingga b + p = Rp12.000.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Rp10.000</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Rp11.000</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Rp12.000</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Rp13.000</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Rp14.000</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-002",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-persamaan-fungsi-kuadrat",
+    "competency_name": "Persamaan & Fungsi Kuadrat",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": null,
+    "stem_html": "<p>Nilai minimum fungsi kuadrat f(x) = x&#178; − 6x + 14 adalah...</p>",
+    "stem_text": "Nilai minimum fungsi kuadrat f(x) = x² − 6x + 14 adalah...",
+    "explanation_html": "<p>Sumbu simetri x = -b/2a = 6/2 = 3. Maka nilai minimum f(3) = 9 − 18 + 14 = 5.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>3</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>5</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>8</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>11</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>14</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-003",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-barisan-deret-aritmetika",
+    "competency_name": "Barisan & Deret Aritmetika",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": null,
+    "stem_html": "<p>Di aula SMA, baris pertama memiliki 16 kursi dan setiap baris di belakangnya bertambah 4 kursi. Banyak kursi pada baris ke-8 adalah...</p>",
+    "stem_text": "Di aula SMA, baris pertama memiliki 16 kursi dan setiap baris di belakangnya bertambah 4 kursi. Banyak kursi pada baris ke-8 adalah...",
+    "explanation_html": "<p>Un = a + (n - 1)b = 16 + 7 &#215; 4 = 16 + 28 = 44 kursi.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>40 kursi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>44 kursi</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>48 kursi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>52 kursi</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>56 kursi</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-004",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-statistika-pengolahan-data",
+    "competency_name": "Statistika & Pengolahan Data",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Rata-rata nilai 4 ulangan Matematika Raka adalah 76. Agar rata-rata setelah ulangan ke-5 menjadi 80, nilai ulangan ke-5 minimal harus...</p>",
+    "stem_text": "Rata-rata nilai 4 ulangan Matematika Raka adalah 76. Agar rata-rata setelah ulangan ke-5 menjadi 80, nilai ulangan ke-5 minimal harus...",
+    "explanation_html": "<p>Total target 5 &#215; 80 = 400. Total saat ini 4 &#215; 76 = 304. Kekurangan = 400 − 304 = 96.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>84</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>88</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>92</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>96</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>98</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-005",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-peluang-kejadian",
+    "competency_name": "Peluang Kejadian",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": null,
+    "stem_html": "<p>Dalam sebuah kotak terdapat 5 bola merah, 3 bola biru, dan 2 bola hijau. Jika diambil 1 bola secara acak, peluang terambil bola merah adalah...</p>",
+    "stem_text": "Dalam sebuah kotak terdapat 5 bola merah, 3 bola biru, dan 2 bola hijau. Jika diambil 1 bola secara acak, peluang terambil bola merah adalah...",
+    "explanation_html": "<p>Total bola = 10, bola merah = 5, maka P(merah) = 5/10 = 1/2.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>1/5</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>3/10</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>1/2</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>3/5</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>2/3</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-006",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-fungsi-komposisi",
+    "competency_name": "Fungsi & Komposisi",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Diketahui f(x) = 3x − 2 dan g(x) = x + 4. Nilai dari (f ∘ g)(2) adalah...</p>",
+    "stem_text": "Diketahui f(x) = 3x − 2 dan g(x) = x + 4. Nilai dari (f ∘ g)(2) adalah...",
+    "explanation_html": "<p>g(2) = 2 + 4 = 6, lalu f(6) = 3(6) − 2 = 16.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>12</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>14</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>16</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>18</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>20</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-007",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-eksponen-logaritma",
+    "competency_name": "Eksponen & Logaritma",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Jika 2^(x+1) = 32, maka nilai dari 3x − 1 adalah...</p>",
+    "stem_text": "Jika 2^(x+1) = 32, maka nilai dari 3x − 1 adalah...",
+    "explanation_html": "<p>2^(x+1) = 2^5 ⇒ x + 1 = 5 ⇒ x = 4. Maka 3(4) − 1 = 11.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>8</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>11</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>14</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>15</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>17</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-008",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-barisan-deret-geometri",
+    "competency_name": "Barisan & Deret Geometri",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Seutas tali dipotong menjadi 5 bagian membentuk barisan geometri. Panjang potongan terpendek 3 cm dan rasio 2. Panjang tali semula adalah...</p>",
+    "stem_text": "Seutas tali dipotong menjadi 5 bagian membentuk barisan geometri. Panjang potongan terpendek 3 cm dan rasio 2. Panjang tali semula adalah...",
+    "explanation_html": "<p>S5 = a(r^5 − 1)/(r − 1) = 3(32 − 1)/1 = 93 cm.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>48 cm</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>63 cm</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>93 cm</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>96 cm</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>120 cm</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-009",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-trigonometri-dasar",
+    "competency_name": "Trigonometri Dasar",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Seorang siswa berdiri sejauh 12 m dari tiang bendera dan melihat puncak tiang dengan sudut elevasi 45&#176;. Jika tinggi mata siswa 1,6 m, tinggi tiang bendera adalah...</p>",
+    "stem_text": "Seorang siswa berdiri sejauh 12 m dari tiang bendera dan melihat puncak tiang dengan sudut elevasi 45°. Jika tinggi mata siswa 1,6 m, tinggi tiang bendera adalah...",
+    "explanation_html": "<p>tan 45&#176; = 1 ⇒ tinggi di atas mata = 12 m. Tinggi tiang = 12 + 1,6 = 13,6 m.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>12,0 m</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>13,2 m</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>13,6 m</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>14,4 m</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>15,6 m</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-010",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-persamaan-fungsi-kuadrat",
+    "competency_name": "Persamaan & Fungsi Kuadrat",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Akar-akar persamaan kuadrat x&#178; − 9x + 20 = 0 adalah x₁ dan x₂. Nilai dari x₁&#178; + x₂&#178; adalah...</p>",
+    "stem_text": "Akar-akar persamaan kuadrat x² − 9x + 20 = 0 adalah x₁ dan x₂. Nilai dari x₁² + x₂² adalah...",
+    "explanation_html": "<p>x₁ + x₂ = 9 dan x₁&#183;x₂ = 20. Maka x₁&#178; + x₂&#178; = (x₁ + x₂)&#178; − 2x₁x₂ = 81 − 40 = 41.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>36</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>41</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>45</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>61</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>81</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-011",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-kaidah-pencacahan",
+    "competency_name": "Kaidah Pencacahan",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Dari angka 1, 2, 3, 4, 5 akan disusun kode ujian 3 digit berbeda. Banyak kode berbeda yang dapat dibuat adalah...</p>",
+    "stem_text": "Dari angka 1, 2, 3, 4, 5 akan disusun kode ujian 3 digit berbeda. Banyak kode berbeda yang dapat dibuat adalah...",
+    "explanation_html": "<p>Permutasi P(5,3) = 5 &#215; 4 &#215; 3 = 60 susunan.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>30</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>45</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>60</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>90</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>125</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-012",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-invers-fungsi",
+    "competency_name": "Invers Fungsi",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Diketahui f(x) = (2x + 5) / 3. Nilai dari f⁻&#185;(7) adalah...</p>",
+    "stem_text": "Diketahui f(x) = (2x + 5) / 3. Nilai dari f⁻¹(7) adalah...",
+    "explanation_html": "<p>Setara dengan (2x + 5)/3 = 7 ⇒ 2x + 5 = 21 ⇒ 2x = 16 ⇒ x = 8.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>5</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>6</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>7</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>8</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>9</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-013",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-aljabar-spldv",
+    "competency_name": "Aljabar & SPLDV",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Harga 4 tiket pelajar dan 2 tiket umum di museum adalah Rp100.000. Jika harga tiket umum Rp10.000 lebih mahal daripada tiket pelajar, harga 1 tiket pelajar adalah...</p>",
+    "stem_text": "Harga 4 tiket pelajar dan 2 tiket umum di museum adalah Rp100.000. Jika harga tiket umum Rp10.000 lebih mahal daripada tiket pelajar, harga 1 tiket pelajar adalah...",
+    "explanation_html": "<p>Misal tiket pelajar = p, umum = p + 10.000. Maka 4p + 2(p + 10.000) = 100.000 ⇒ 6p = 80.000 ⇒ p ≈ Rp13.333.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>Rp12.000</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>Rp13.000</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>Rp13.333</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>Rp14.000</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>Rp15.000</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-014",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-geometri-bangun-ruang",
+    "competency_name": "Geometri Bangun Ruang",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Sebuah kubus memiliki panjang diagonal sisi 6√2 cm. Volume kubus tersebut adalah...</p>",
+    "stem_text": "Sebuah kubus memiliki panjang diagonal sisi 6√2 cm. Volume kubus tersebut adalah...",
+    "explanation_html": "<p>Diagonal sisi = s√2 = 6√2 ⇒ s = 6 cm. Volume = 6&#179; = 216 cm&#179;.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>108 cm&#179;</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>144 cm&#179;</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>216 cm&#179;</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>256 cm&#179;</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>432 cm&#179;</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-015",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-program-linear",
+    "competency_name": "Program Linear",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Nilai maksimum fungsi objektif Z = 4x + 3y pada daerah x ≥ 0, y ≥ 0, x + y ≤ 8, dan x ≤ 5 adalah...</p>",
+    "stem_text": "Nilai maksimum fungsi objektif Z = 4x + 3y pada daerah x ≥ 0, y ≥ 0, x + y ≤ 8, dan x ≤ 5 adalah...",
+    "explanation_html": "<p>Titik pojok: (0,0)→0; (5,0)→20; (5,3)→29; (0,8)→24. Nilai maksimum = 29.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>24</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>27</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>29</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>30</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>32</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-016",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-statistika-pengolahan-data",
+    "competency_name": "Statistika & Pengolahan Data",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": null,
+    "stem_html": "<p>Median dari data nilai kuis berikut: 70, 85, 75, 90, 80, 75, 95 adalah...</p>",
+    "stem_text": "Median dari data nilai kuis berikut: 70, 85, 75, 90, 80, 75, 95 adalah...",
+    "explanation_html": "<p>Urutkan data: 70, 75, 75, 80, 85, 90, 95. Nilai tengah (data ke-4) adalah 80.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>75</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>78</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>80</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>82,5</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>85</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-017",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-peluang-kejadian",
+    "competency_name": "Peluang Kejadian",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Dua dadu bermata 6 dilempar bersamaan satu kali. Peluang muncul jumlah kedua mata dadu sama dengan 8 adalah...</p>",
+    "stem_text": "Dua dadu bermata 6 dilempar bersamaan satu kali. Peluang muncul jumlah kedua mata dadu sama dengan 8 adalah...",
+    "explanation_html": "<p>Pasangan berjumlah 8: (2,6),(3,5),(4,4),(5,3),(6,2) = 5 dari 36 kemungkinan ⇒ 5/36.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>4/36</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>5/36</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>6/36</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>7/36</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>8/36</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-018",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-logaritma",
+    "competency_name": "Logaritma",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Nilai dari &#178;log 16 + &#178;log 8 − &#178;log 4 adalah...</p>",
+    "stem_text": "Nilai dari ²log 16 + ²log 8 − ²log 4 adalah...",
+    "explanation_html": "<p>&#178;log 16 = 4, &#178;log 8 = 3, &#178;log 4 = 2. Maka 4 + 3 − 2 = 5.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>3</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>4</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>5</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>6</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>7</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-019",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-matriks",
+    "competency_name": "Matriks",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Determinan matriks A = [[5, 3], [4, 6]] adalah...</p>",
+    "stem_text": "Determinan matriks A = [[5, 3], [4, 6]] adalah...",
+    "explanation_html": "<p>det(A) = (5 &#215; 6) − (3 &#215; 4) = 30 − 12 = 18.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>12</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>15</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>18</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>22</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>30</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-020",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-barisan-deret-aritmetika",
+    "competency_name": "Barisan & Deret Aritmetika",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Jumlah 10 suku pertama deret aritmetika 4 + 7 + 10 + 13 + ... adalah...</p>",
+    "stem_text": "Jumlah 10 suku pertama deret aritmetika 4 + 7 + 10 + 13 + ... adalah...",
+    "explanation_html": "<p>S10 = 10/2 &#215; (2(4) + 9(3)) = 5 &#215; (8 + 27) = 5 &#215; 35 = 175.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>155</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>165</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>175</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>185</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>195</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-021",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-trigonometri-dasar",
+    "competency_name": "Trigonometri Dasar",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Pada segitiga siku-siku ABC (siku-siku di B), diketahui sin A = 3/5. Nilai dari tan A adalah...</p>",
+    "stem_text": "Pada segitiga siku-siku ABC (siku-siku di B), diketahui sin A = 3/5. Nilai dari tan A adalah...",
+    "explanation_html": "<p>Sisi depan = 3, miring = 5 ⇒ sisi samping = √(25 − 9) = 4. Maka tan A = depan/samping = 3/4.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>3/4</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>4/5</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>4/3</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>5/4</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>3/2</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-022",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-turunan-fungsi",
+    "competency_name": "Turunan Fungsi",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Turunan pertama dari fungsi f(x) = 2x&#179; − 5x&#178; + 4x − 7 pada x = 2 adalah...</p>",
+    "stem_text": "Turunan pertama dari fungsi f(x) = 2x³ − 5x² + 4x − 7 pada x = 2 adalah...",
+    "explanation_html": "<p>f&#39;(x) = 6x&#178; − 10x + 4. Untuk x = 2: f&#39;(2) = 6(4) − 10(2) + 4 = 24 − 20 + 4 = 8.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>4</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>6</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>8</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>10</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>12</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-023",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-integral-tak-tentu",
+    "competency_name": "Integral Tak Tentu",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "MEDIUM",
+    "stimulus_html": null,
+    "stem_html": "<p>Nilai integral tentu ∫(dari 0 sampai 3) (2x + 1) dx adalah...</p>",
+    "stem_text": "Nilai integral tentu ∫(dari 0 sampai 3) (2x + 1) dx adalah...",
+    "explanation_html": "<p>Antiturunan = x&#178; + x. Evaluasi [9 + 3] − [0] = 12.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>9</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>10</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>12</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>14</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>15</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-024",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-geometri-pengukuran",
+    "competency_name": "Geometri & Pengukuran",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "EASY",
+    "stimulus_html": null,
+    "stem_html": "<p>Luas permukaan tabung tertutup berjari-jari 7 cm dan tinggi 10 cm (π = 22/7) adalah...</p>",
+    "stem_text": "Luas permukaan tabung tertutup berjari-jari 7 cm dan tinggi 10 cm (π = 22/7) adalah...",
+    "explanation_html": "<p>L = 2πr(r + t) = 2 &#215; (22/7) &#215; 7 &#215; (7 + 10) = 44 &#215; 17 = 748 cm&#178;.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>440 cm&#178;</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>594 cm&#178;</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>748 cm&#178;</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>880 cm&#178;</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>1.540 cm&#178;</p>",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "code": "MTK-TKA-025",
+    "subject_id": "matematika-wajib",
+    "subject_code": "MTK-SMA",
+    "subject_name": "Matematika Wajib",
+    "competency_id": "comp-mtk-statistika-pengolahan-data",
+    "competency_name": "Statistika & Pengolahan Data",
+    "question_type": "SINGLE_CHOICE",
+    "difficulty": "HARD",
+    "stimulus_html": null,
+    "stem_html": "<p>Rata-rata nilai 12 siswa adalah 75. Setelah 3 siswa susulan bergabung, rata-rata kelas naik menjadi 77. Rata-rata nilai 3 siswa susulan tersebut adalah...</p>",
+    "stem_text": "Rata-rata nilai 12 siswa adalah 75. Setelah 3 siswa susulan bergabung, rata-rata kelas naik menjadi 77. Rata-rata nilai 3 siswa susulan tersebut adalah...",
+    "explanation_html": "<p>Total awal = 12 &#215; 75 = 900. Total akhir = 15 &#215; 77 = 1.155. Selisih = 255 ⇒ rata-rata 3 siswa = 255/3 = 85.</p>",
+    "source_ref": "Kurasi TKA SMA Garuda Cerdas",
+    "options": [
+      {
+        "id": "o-a",
+        "label": "A",
+        "content_html": "<p>81</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-b",
+        "label": "B",
+        "content_html": "<p>83</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-c",
+        "label": "C",
+        "content_html": "<p>85</p>",
+        "is_correct": true
+      },
+      {
+        "id": "o-d",
+        "label": "D",
+        "content_html": "<p>87</p>",
+        "is_correct": false
+      },
+      {
+        "id": "o-e",
+        "label": "E",
+        "content_html": "<p>89</p>",
+        "is_correct": false
+      }
+    ]
+  }
+]

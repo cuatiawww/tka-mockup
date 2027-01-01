@@ -16,6 +16,7 @@ import {
   labelOutcome,
   labelResultState,
   loadLocalCanonicalResults,
+  loadLocalCanonicalReview,
   toneOutcome,
   toneResultState,
   type CanonicalResultDTO,
@@ -134,7 +135,8 @@ function CanonicalResultContent() {
     if (res.ok) {
       setReview(res.data);
     } else if (res.unreachable) {
-      setReview({ ...FALLBACK_PILOT_REVIEW, attempt_id: attemptId });
+      const saved = loadLocalCanonicalReview(attemptId);
+      setReview(saved ?? { ...FALLBACK_PILOT_REVIEW, attempt_id: attemptId });
     } else {
       setReviewBlockedReason(res.detail);
     }

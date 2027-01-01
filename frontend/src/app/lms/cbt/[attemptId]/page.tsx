@@ -11,12 +11,18 @@ import {
   IconClose,
   IconFlag,
 } from '@/components/Icons';
-import { formatJakartaDateTime } from '@/lib/tryout-packages-api';
+import {
+  formatJakartaDateTime,
+  loadLocalGrants,
+  saveLocalGrants,
+} from '@/lib/tryout-packages-api';
 import {
   FALLBACK_PILOT_RESULT,
   loadLocalCanonicalResults,
   saveLocalCanonicalResults,
+  saveLocalCanonicalReview,
   type CanonicalResultDTO,
+  type ResultReviewResponse,
 } from '@/lib/results-api';
 import {
   apiCbtBatchEvents,
@@ -31,6 +37,7 @@ import {
   labelAttemptState,
   labelScoringStatus,
   loadOfflineQueue,
+  lookupPublicBankQuestionByAqId,
   newUuid,
   saveLocalAttempt,
   saveOfflineQueue,
@@ -313,18 +320,92 @@ function CbtExamRoomInner() {
         ).length;
         const totalQ = Math.max(1, attempt.questions.length);
         const unanswered = totalQ - ansCount;
-        const isItemCorrect = (q: CbtAttemptDTO['questions'][number]): boolean => {
-          const sel = q.saved_answer.answer_spec?.selected_option_ids?.[0];
-          if (sel) return q.options[0]?.id === sel || q.options[1]?.id === sel;
-          const tf = q.saved_answer.answer_spec?.statement_truth;
-          return Boolean(tf && Object.keys(tf).length > 0);
-        };
-
         const evaluatedItems = attempt.questions.map((q) => {
           const filled = isCbtAnswerFilled(q.saved_answer.answer_spec);
-          const correct = filled && isItemCorrect(q);
-          return { q, filled, correct };
+          const pubItem = lookupPublicBankQuestionByAqId(q.attempt_question_id);
+          const selIds = q.saved_answer.answer_spec?.selected_option_ids ?? [];
+          let correct = false;
+          if (filled && pubItem) {
+            const trueOptIds = pubItem.options
+              .filter((o) => o.is_correct)
+              .map((o) => `${pubItem.code}-${o.id}`);
+            correct =
+              trueOptIds.length > 0 &&
+              selIds.length === trueOptIds.length &&
+              selIds.every((id) => trueOptIds.includes(id));
+          } else if (filled) {
+            const sel = selIds[0];
+            if (sel) correct = q.options[0]?.id === sel || q.options[1]?.id === sel;
+            else correct = Boolean(q.saved_answer.answer_spec?.statement_truth);
+          }
+          return { q, pubItem, filled, correct, selIds };
         });
+
+        // Persist exact per-question Pembahasan review for this attempt
+        const localReview: ResultReviewResponse = {
+          attempt_id: attempt.attempt_id,
+          result_id: `res-local-${Date.now().toString(36)}`,
+          result_version: 1,
+          scoring_policy: 'EXACT_MATCH_V1',
+          items: evaluatedItems.map(({ q, pubItem, filled, correct, selIds }) => {
+            const outcome = !filled ? 'UNANSWERED' : correct ? 'CORRECT' : 'INCORRECT';
+            return {
+              position: q.position,
+              attempt_question_id: q.attempt_question_id,
+              question_code: pubItem?.code || `SOAL-${q.position}`,
+              question_version_no: 1,
+              subject_id: q.subject_id,
+              subject_name: q.subject_name,
+              competency_name: pubItem?.competency_name || `Penguasaan Inti ${q.subject_name}`,
+              question_type: q.question_type,
+              difficulty: pubItem?.difficulty || 'MEDIUM',
+              stimulus_html: q.stimulus_html,
+              stem_html: q.stem_html,
+              image_url: q.image_url,
+              image_alt: q.image_alt,
+              explanation_html:
+                pubItem?.explanation_html ||
+                '<p>Pelajari kembali konsep utama pada topik ini untuk memastikan ketepatan jawaban.</p>',
+              outcome,
+              earned_points: correct ? q.points || 10 : 0,
+              max_points: q.points || 10,
+              answer_revision_no: q.saved_answer.revision_no,
+              options: q.options.map((opt) => {
+                const matchedPubOpt = pubItem?.options.find(
+                  (po) => `${pubItem.code}-${po.id}` === opt.id
+                );
+                return {
+                  id: opt.id,
+                  label: opt.label,
+                  content_html: opt.content_html,
+                  is_correct: Boolean(matchedPubOpt?.is_correct),
+                  is_selected: selIds.includes(opt.id),
+                  student_truth: null,
+                };
+              }),
+            };
+          }),
+        };
+        saveLocalCanonicalReview(attempt.attempt_id, localReview);
+
+        // Update matching local grant remaining_attempts cleanly
+        const currentGrants = loadLocalGrants();
+        if (currentGrants.some((g) => g.id === attempt.grant_id)) {
+          saveLocalGrants(
+            currentGrants.map((g) => {
+              if (g.id !== attempt.grant_id) return g;
+              const nextUsed = g.used_attempts + 1;
+              const nextRem = Math.max(0, g.max_attempts - nextUsed);
+              return {
+                ...g,
+                used_attempts: nextUsed,
+                remaining_attempts: nextRem,
+                is_eligible: nextRem > 0,
+                eligibility_reason: nextRem > 0 ? null : 'Kuota percobaan untuk akses ini telah habis.',
+              };
+            })
+          );
+        }
 
         const correctCount = evaluatedItems.filter((e) => e.correct).length;
         const incorrectCount = Math.max(0, ansCount - correctCount);

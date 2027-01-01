@@ -47,7 +47,7 @@ interface ProgressPoint {
 function LearningProgressChart({ points }: { points: ProgressPoint[] }) {
   const width = 420;
   const height = 148;
-  const padLeft = 34;
+  const padLeft = 44;
   const padRight = 24;
   const padTop = 26;
   const padBottom = 26;
@@ -60,12 +60,13 @@ function LearningProgressChart({ points }: { points: ProgressPoint[] }) {
 
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
+  const innerPadX = 16;
 
   const coords = points.map((p, idx) => {
     const x =
       points.length === 1
         ? padLeft + plotW / 2
-        : padLeft + (idx / (points.length - 1)) * plotW;
+        : padLeft + innerPadX + (idx / (points.length - 1)) * Math.max(10, plotW - innerPadX * 2);
     const y = padTop + ((maxVal - p.score) / span) * plotH;
     return { x, y, ...p };
   });

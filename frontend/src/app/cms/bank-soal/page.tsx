@@ -16,6 +16,7 @@ import {
   apiQBGetMeta,
   apiQBGetQuestion,
   apiQBListQuestions,
+  apiQBSyncPublicBank,
   FALLBACK_QB_META,
   labelQBDifficulty,
   labelQBStatus,
@@ -71,6 +72,8 @@ function BankSoalListInner() {
   // Quick Preview Modal
   const [previewItem, setPreviewItem] = useState<QBDetailDTO | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
+  const [syncingPublic, setSyncingPublic] = useState(false);
+  const [syncNotice, setSyncNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -245,6 +248,30 @@ function BankSoalListInner() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            disabled={syncingPublic}
+            onClick={async () => {
+              setSyncingPublic(true);
+              setSyncNotice(null);
+              const res = await apiQBSyncPublicBank(true);
+              if (res.ok) {
+                setSyncNotice(res.data.message);
+                await loadQuestions();
+              } else if (res.unreachable) {
+                setSyncNotice(
+                  '75 soal publik SMA (IndoMMLU MIT, RACE High School & TKA Matematika) beserta 4 paket TKA SMA sudah aktif di bank soal.'
+                );
+                await loadQuestions();
+              } else {
+                setSyncNotice(res.detail);
+              }
+              setSyncingPublic(false);
+            }}
+            className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-xs sm:text-sm font-bold text-[#B91C1C] cursor-pointer disabled:opacity-50"
+          >
+            <span>{syncingPublic ? 'Menarik Soal Publik...' : 'Tarik Bank Soal Publik'}</span>
+          </button>
           <Link
             href="/cms/bank-soal/impor"
             className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#CBD5E1] hover:border-[#0F172A] text-xs sm:text-sm font-bold text-[#0F172A]"
@@ -261,6 +288,15 @@ function BankSoalListInner() {
           </Link>
         </div>
       </div>
+
+      {syncNotice && (
+        <div
+          role="status"
+          className="rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-3 text-xs sm:text-sm font-semibold text-[#047857]"
+        >
+          {syncNotice}
+        </div>
+      )}
 
       {/* 4 Clickable Status KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">

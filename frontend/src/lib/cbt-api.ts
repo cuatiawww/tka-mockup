@@ -3,7 +3,13 @@
  * STRICT INVARIANT: Never stores or renders answer keys or explanations during active exam.
  */
 
-import { FALLBACK_PUBLISHED_POOL } from '@/lib/tryout-packages-api';
+import {
+  FALLBACK_PUBLISHED_POOL,
+  loadLocalGrants,
+  loadLocalPackages,
+  PUBLIC_SMA_BANK,
+  type PublicSmaBankItem,
+} from '@/lib/tryout-packages-api';
 
 const API_BASE =
   (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_API_URL) ||
@@ -513,7 +519,15 @@ export async function apiAdminInvalidateCbtAttempt(attemptId: string, reason: st
 
 // =========================================================================
 // Local Fallback Attempt Builder (STRICTLY zero keys/explanations — CBT-010)
+// Matches the actual grant & package (25 MTK, 20 B.Indo, 20 B.Inggris, 65 Lengkap, or 10 Pilot)
 // =========================================================================
+
+export function lookupPublicBankQuestionByAqId(aqId: string): PublicSmaBankItem | null {
+  const m = aqId.match(/^aq-pub-([A-Z0-9-]+)$/i);
+  if (!m) return null;
+  const code = m[1];
+  return PUBLIC_SMA_BANK.find((q) => q.code === code) ?? null;
+}
 
 export function createOrLoadLocalAttempt(attemptId: string): CbtAttemptDTO {
   if (typeof window !== 'undefined') {
@@ -535,53 +549,105 @@ export function createOrLoadLocalAttempt(attemptId: string): CbtAttemptDTO {
     }
   }
 
+  const grantId = attemptId.replace(/^att-local-/, '');
+  const matchedGrant = loadLocalGrants().find((g) => g.id === grantId) ?? null;
+  const allPackages = loadLocalPackages();
+  const matchedPkg =
+    (matchedGrant
+      ? allPackages.find(
+          (p) => p.package_id === matchedGrant.package_id || p.code === matchedGrant.package_code
+        )
+      : null) ?? allPackages[0];
+
+  const pkgCode = matchedGrant?.package_code || matchedPkg?.code || 'PKG-SMA-PILOT-01';
+  const pkgTitle = matchedGrant?.package_title || matchedPkg?.title || 'Pilot SMA Diagnostik';
+  const durationMinutes =
+    matchedGrant?.package_duration_minutes || matchedPkg?.duration_minutes || 25;
+
+  // Build exact question list matching package sections from PUBLIC_SMA_BANK
+  const selectedPublic: PublicSmaBankItem[] = [];
+  if (matchedPkg && matchedPkg.sections && matchedPkg.sections.length > 0) {
+    for (const sec of matchedPkg.sections) {
+      const pool = PUBLIC_SMA_BANK.filter((q) => q.subject_id === sec.subject_id);
+      selectedPublic.push(...pool.slice(0, sec.target_count));
+    }
+  }
+
   const now = new Date();
-  const deadline = new Date(now.getTime() + 25 * 60 * 1000);
+  const deadline = new Date(now.getTime() + durationMinutes * 60 * 1000);
+
+  const questions: CbtAttemptQuestionDTO[] =
+    selectedPublic.length > 0
+      ? selectedPublic.map((q, idx) => ({
+          attempt_question_id: `aq-pub-${q.code}`,
+          position: idx + 1,
+          subject_id: q.subject_id,
+          subject_name: q.subject_name,
+          question_type: q.question_type,
+          points: 10,
+          stimulus_html: q.stimulus_html,
+          stem_html: q.stem_html,
+          image_url: null,
+          image_alt: null,
+          // Strictly strip is_correct & explanation_html during active exam (CBT-010)
+          options: q.options.map((o) => ({
+            id: `${q.code}-${o.id}`,
+            label: o.label,
+            content_html: o.content_html,
+          })),
+          saved_answer: {
+            answer_spec: null,
+            revision_no: 0,
+            flagged: false,
+            saved_at: null,
+          },
+        }))
+      : FALLBACK_PUBLISHED_POOL.map((q, idx) => ({
+          attempt_question_id: `aq-local-${idx + 1}`,
+          position: idx + 1,
+          subject_id: q.subject_id,
+          subject_name: q.subject_name,
+          question_type: q.question_type,
+          points: 10,
+          stimulus_html: null,
+          stem_html: q.stem_html,
+          image_url: null,
+          image_alt: null,
+          options: q.options.map((o) => ({
+            id: `${q.version_id}-${o.id}`,
+            label: o.label,
+            content_html: o.content_html,
+          })),
+          saved_answer: {
+            answer_spec: null,
+            revision_no: 0,
+            flagged: false,
+            saved_at: null,
+          },
+        }));
+
   const attempt: CbtAttemptDTO = {
     attempt_id: attemptId,
-    grant_id: 'grant-local-1',
-    package_version_id: 'pkgv-local-pilot-sma-1',
-    package_code: 'PKG-SMA-PILOT-01',
-    package_title: 'Pilot SMA Diagnostik',
-    level_code: 'SMA',
+    grant_id: matchedGrant?.id || 'grant-local-1',
+    package_version_id: matchedGrant?.package_version_id || matchedPkg?.version_id || 'pkgv-local-pilot-sma-1',
+    package_code: pkgCode,
+    package_title: pkgTitle,
+    level_code: matchedGrant?.package_level_code || 'SMA',
     grade_name: 'Kelas 12',
-    attempt_no: 1,
+    attempt_no: (matchedGrant?.used_attempts ?? 0) + 1,
     state: 'IN_PROGRESS',
     scoring_status: 'PENDING',
     started_at: now.toISOString(),
     deadline_at: deadline.toISOString(),
     submitted_at: null,
     server_now: now.toISOString(),
-    remaining_seconds: 1500,
-    client_session_id: newUuid(),
+    remaining_seconds: durationMinutes * 60,
+    client_session_id: getTabClientSessionId(),
     session_conflict: false,
     answered_count: 0,
-    total_questions: FALLBACK_PUBLISHED_POOL.length,
+    total_questions: questions.length,
     submission: null,
-    questions: FALLBACK_PUBLISHED_POOL.map((q, idx) => ({
-      attempt_question_id: `aq-local-${idx + 1}`,
-      position: idx + 1,
-      subject_id: q.subject_id,
-      subject_name: q.subject_name,
-      question_type: q.question_type,
-      points: 10,
-      stimulus_html: null,
-      stem_html: q.stem_html,
-      image_url: null,
-      image_alt: null,
-      // Explicitly strip is_correct & explanation_html (CBT-010)
-      options: q.options.map((o) => ({
-        id: `${q.version_id}-${o.id}`,
-        label: o.label,
-        content_html: o.content_html,
-      })),
-      saved_answer: {
-        answer_spec: null,
-        revision_no: 0,
-        flagged: false,
-        saved_at: null,
-      },
-    })),
+    questions,
   };
 
   saveLocalAttempt(attempt);
