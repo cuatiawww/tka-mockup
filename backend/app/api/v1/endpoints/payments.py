@@ -1337,7 +1337,7 @@ def student_list_mentoring_requests(
             "meeting_link": r.meeting_link,
             "counselor_note": r.counselor_note,
             "assigned_counselor_name": (
-                (db.get(User, r.assigned_user_id).full_name if db.get(User, r.assigned_user_id) else None)
+                getattr(db.get(User, r.assigned_user_id), "name", None)
                 if r.assigned_user_id
                 else None
             ),
@@ -1404,6 +1404,7 @@ def admin_list_mentoring_requests(
     _: User = Depends(_require_finance_viewer),
     db: Session = Depends(get_db),
 ) -> list[dict[str, Any]]:
+    from app.models.cbt_attempts import CbtAttempt
     from app.models.results_evaluation import AttemptResult
     from app.models.study_planner import StudentGoal
 
@@ -1423,8 +1424,9 @@ def admin_list_mentoring_requests(
             if r.result_id
             else db.scalar(
                 select(AttemptResult)
+                .join(CbtAttempt, AttemptResult.attempt_id == CbtAttempt.id)
                 .where(
-                    AttemptResult.student_id == r.student_id,
+                    CbtAttempt.student_id == r.student_id,
                     AttemptResult.is_current.is_(True),
                     AttemptResult.state == "READY",
                 )
@@ -1457,7 +1459,7 @@ def admin_list_mentoring_requests(
                 "confirmed_schedule": r.confirmed_schedule,
                 "meeting_link": r.meeting_link,
                 "counselor_note": r.counselor_note,
-                "assigned_counselor_name": assigned.full_name if assigned else None,
+                "assigned_counselor_name": assigned.name if assigned else None,
                 "created_at": r.created_at.isoformat(),
             }
         )
@@ -1504,5 +1506,5 @@ def admin_update_mentoring_request(
         "confirmed_schedule": row.confirmed_schedule,
         "meeting_link": row.meeting_link,
         "counselor_note": row.counselor_note,
-        "assigned_counselor_name": actor.full_name,
+        "assigned_counselor_name": actor.name,
     }
