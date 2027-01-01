@@ -37,6 +37,7 @@ import {
   type StudentGrantDTO,
 } from '@/lib/tryout-packages-api';
 import { formatDateTimeID, labelJenjang } from '@/lib/formatters';
+import { useStudentMentoring } from '@/lib/use-student-mentoring';
 import type { ExamPackage } from '@/types/tka';
 
 interface ProgressPoint {
@@ -139,6 +140,8 @@ function LearningProgressChart({ points }: { points: ProgressPoint[] }) {
 }
 
 export default function LMSHomePage() {
+  const { upcoming: upcomingMentoring } = useStudentMentoring(true);
+  const nextMentoring = upcomingMentoring[0] ?? null;
   const { store, currentUser, authContext, getStudentProfile, createAdaptivePractice } = useTKA();
   const router = useRouter();
 
@@ -320,6 +323,55 @@ export default function LMSHomePage() {
           >
             {remoteError}
           </div>
+        )}
+
+        {/* Upcoming confirmed mentoring session (notification surfaced on Beranda) */}
+        {nextMentoring && (
+          <section
+            aria-label="Sesi bimbingan terjadwal"
+            className="rounded-3xl bg-gradient-to-r from-[#ECFDF5] to-white border border-[#A7F3D0] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div className="flex items-start gap-3 min-w-0">
+              <span className="w-10 h-10 rounded-2xl bg-[#0F766E] text-white inline-flex items-center justify-center shrink-0">
+                <IconClock className="w-5 h-5" />
+              </span>
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#0F766E] flex items-center gap-2">
+                  Sesi bimbingan terjadwal
+                  {nextMentoring.is_unread && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#B91C1C] text-white text-[10px] normal-case tracking-normal">
+                      Baru
+                    </span>
+                  )}
+                </p>
+                <p className="text-sm font-extrabold text-[#0F172A]">
+                  {nextMentoring.confirmed_schedule ?? nextMentoring.preferred_schedule}
+                </p>
+                <p className="text-xs text-[#475569] truncate">
+                  {nextMentoring.mentor_type === 'PSYCHOLOGIST' ? 'Psikolog Pendidikan' : 'Guru Pembimbing Akademik'}
+                  {nextMentoring.assigned_counselor_name ? ` — ${nextMentoring.assigned_counselor_name}` : ''}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {nextMentoring.meeting_link?.startsWith('http') && (
+                <a
+                  href={nextMentoring.meeting_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[40px] px-4 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-extrabold inline-flex items-center"
+                >
+                  Gabung Pertemuan ↗
+                </a>
+              )}
+              <Link
+                href="/lms/bimbingan"
+                className="min-h-[40px] px-4 py-1.5 rounded-xl border border-[#A7F3D0] bg-white hover:bg-[#F0FDF4] text-[#0F172A] text-xs font-bold inline-flex items-center"
+              >
+                Lihat detail
+              </Link>
+            </div>
+          </section>
         )}
 
         {/* SMA Flowchart Entry Strip: Isi Profil & Minat -> Target Kuliah / Eksplorasi */}

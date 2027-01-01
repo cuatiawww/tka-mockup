@@ -7,6 +7,7 @@ import { useTKA } from '@/components/TKAProvider';
 import {
   IconBook,
   IconChart,
+  IconChat,
   IconChevronDown,
   IconClipboard,
   IconClose,
@@ -33,6 +34,8 @@ import {
   tkaCategoryTone,
 } from '@/lib/formatters';
 import { apiAdminListMentoring, loadLocalMentoring } from '@/lib/payments-api';
+import { useStudentMentoring } from '@/lib/use-student-mentoring';
+import { StudentNotificationBell } from '@/components/StudentNotificationBell';
 import type { UserRole } from '@/types/tka';
 
 interface SubNavItem {
@@ -46,6 +49,7 @@ interface NavItem {
   shortLabel?: string;
   icon: React.ReactNode;
   badge?: number;
+  badgeTone?: 'alert';
   children?: SubNavItem[];
 }
 
@@ -128,6 +132,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [panelQuery, setPanelQuery] = useState('');
   const [pendingMentoringCount, setPendingMentoringCount] = useState(0);
+  const studentMentoring = useStudentMentoring(ready && currentUser?.role === 'murid');
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     'Master Data': true,
     'Bank Soal': true,
@@ -311,7 +316,18 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
         shortLabel: 'Akun',
         icon: <IconUser className="w-4 h-4" />,
       },
+      {
+        href: '/lms/bimbingan',
+        label: 'Bimbingan',
+        shortLabel: 'Bimbingan',
+        icon: <IconChat className="w-4 h-4" />,
+        badge: studentMentoring.unreadCount > 0 ? studentMentoring.unreadCount : undefined,
+        badgeTone: 'alert',
+      },
     ];
+    // Keep "Akun" as the last menu item; Bimbingan sits right after Target & Karier.
+    const akunItem = studentNav.splice(6, 1)[0];
+    studentNav.push(akunItem);
 
     const mobileTabs = [studentNav[0], studentNav[1], studentNav[2], studentNav[5]];
     const studentCharacter = getStudentCharacterAsset(currentUser.jenjang);
@@ -337,10 +353,15 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
             </div>
 
             <div className="flex items-center gap-2 shrink-0 relative">
+              <StudentNotificationBell
+                items={studentMentoring.items}
+                unreadCount={studentMentoring.unreadCount}
+                onMarkAllSeen={() => void studentMentoring.markAllSeen()}
+              />
               {studentProfile && (
                 <Link
                   href="/lms/profil-ai"
-                  className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[11px] font-extrabold text-[#B45309] tabular-nums-mono"
+                  className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[11px] font-extrabold text-[#B45309] tabular-nums-mono"
                 >
                   Skor {studentProfile.overallScore}
                 </Link>
@@ -431,11 +452,10 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                         key={item.href}
                         href={item.href}
                         onClick={() => setMobileLeftOpen(false)}
-                        className={`min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-colors ${
-                          active
-                            ? 'bg-[#B91C1C] text-white font-bold shadow-xs'
-                            : 'text-[#334155] font-semibold hover:bg-[#FEF2F2] hover:text-[#B91C1C]'
-                        }`}
+                        className={`min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-colors ${active
+                          ? 'bg-[#B91C1C] text-white font-bold shadow-xs'
+                          : 'text-[#334155] font-semibold hover:bg-[#FEF2F2] hover:text-[#B91C1C]'
+                          }`}
                       >
                         <span className="flex items-center gap-3">
                           {item.icon}
@@ -444,7 +464,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                         {item.badge !== undefined && (
                           <span
                             className={`px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums-mono ${
-                              active ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] text-[#0F172A]'
+                              active ? 'bg-white/20 text-white' : item.badgeTone === 'alert' ? 'bg-[#B91C1C] text-white' : 'bg-[#F1F5F9] text-[#0F172A]'
                             }`}
                           >
                             {item.badge}
@@ -472,16 +492,14 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
 
         {/* Desktop Bright Friendly Student Sidebar (lg+) */}
         <aside
-          className={`hidden lg:flex lg:flex-col shrink-0 bg-white border-r border-[#F1E4E4] h-screen py-5 justify-between transition-[width,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            leftCollapsed ? 'w-[78px] px-2.5' : 'w-[256px] px-4'
-          }`}
+          className={`hidden lg:flex lg:flex-col shrink-0 bg-white border-r border-[#F1E4E4] h-screen py-5 justify-between transition-[width,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${leftCollapsed ? 'w-[78px] px-2.5' : 'w-[256px] px-4'
+            }`}
         >
           <div className="space-y-6 overflow-y-auto tka-scroll">
             {/* Brand + Collapse Toggle */}
             <div
-              className={`flex items-center ${
-                leftCollapsed ? 'flex-col gap-2.5 justify-center' : 'justify-between px-1 gap-2'
-              }`}
+              className={`flex items-center ${leftCollapsed ? 'flex-col gap-2.5 justify-center' : 'justify-between px-1 gap-2'
+                }`}
             >
               <Link href="/lms" title="GARUDACERDAS" className="flex items-center min-w-0">
                 <BrandLogo size="sm" showWordmark={!leftCollapsed} />
@@ -510,22 +528,23 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                     title={leftCollapsed ? item.label : undefined}
                     aria-label={leftCollapsed ? item.label : undefined}
                     aria-current={active ? 'page' : undefined}
-                    className={`min-h-[44px] flex items-center rounded-xl text-[13.5px] transition-all relative ${
-                      leftCollapsed ? 'justify-center px-0' : 'justify-between px-3.5 py-2.5'
-                    } ${
-                      active
+                    className={`min-h-[44px] flex items-center rounded-xl text-[13.5px] transition-all relative ${leftCollapsed ? 'justify-center px-0' : 'justify-between px-3.5 py-2.5'
+                      } ${active
                         ? 'bg-[#B91C1C] text-white font-bold shadow-[0_6px_16px_rgba(185,28,28,0.22)]'
                         : 'text-[#334155] font-semibold hover:bg-[#FFF5F5] hover:text-[#B91C1C]'
-                    }`}
+                      }`}
                   >
                     <span className={`flex items-center ${leftCollapsed ? 'justify-center' : 'gap-3 min-w-0'}`}>
                       {item.icon}
                       {!leftCollapsed && <span className="truncate">{item.label}</span>}
+                      {leftCollapsed && item.badgeTone === 'alert' && item.badge !== undefined && (
+                        <span className="absolute top-1.5 right-2 w-2.5 h-2.5 rounded-full bg-[#B91C1C] ring-2 ring-white" aria-hidden="true" />
+                      )}
                     </span>
                     {!leftCollapsed && item.badge !== undefined && (
                       <span
                         className={`px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums-mono ${
-                          active ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] text-[#0F172A]'
+                          active ? 'bg-white/20 text-white' : item.badgeTone === 'alert' ? 'bg-[#B91C1C] text-white' : 'bg-[#F1F5F9] text-[#0F172A]'
                         }`}
                       >
                         {item.badge}
@@ -601,9 +620,8 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
               onClick={() => setAccountMenuOpen((v) => !v)}
               aria-expanded={accountMenuOpen}
               aria-label="Menu akun siswa"
-              className={`w-full rounded-2xl bg-[#F8FAFC] hover:bg-[#FEF2F2] border border-[#E2E8F0] hover:border-[#FECACA] p-2.5 flex items-center transition-colors cursor-pointer ${
-                leftCollapsed ? 'justify-center' : 'gap-2.5 text-left'
-              }`}
+              className={`w-full rounded-2xl bg-[#F8FAFC] hover:bg-[#FEF2F2] border border-[#E2E8F0] hover:border-[#FECACA] p-2.5 flex items-center transition-colors cursor-pointer ${leftCollapsed ? 'justify-center' : 'gap-2.5 text-left'
+                }`}
             >
               <span className="w-8 h-8 rounded-full bg-[#B91C1C] text-white font-extrabold text-xs inline-flex items-center justify-center shrink-0">
                 {getInitials(cleanName)}
@@ -638,6 +656,27 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
               </button>
             </div>
           )}
+          {/* Desktop slim topbar: page title + notifications (lg+) */}
+          <div className="hidden lg:flex shrink-0 h-16 items-center justify-between gap-4 px-9 xl:px-10 bg-white/80 backdrop-blur-md border-b border-[#F1E4E4]">
+            <p className="text-sm font-extrabold text-[#0F172A] truncate">
+              {studentNav.find((n) => isNavActive(n.href))?.label ?? 'Ruang Belajar'}
+            </p>
+            <div className="flex items-center gap-2.5 shrink-0">
+              {studentProfile && (
+                <Link
+                  href="/lms/profil-ai"
+                  className="inline-flex items-center px-3 py-1.5 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-xs font-extrabold text-[#B45309] tabular-nums-mono"
+                >
+                  Skor {studentProfile.overallScore}
+                </Link>
+              )}
+              <StudentNotificationBell
+                items={studentMentoring.items}
+                unreadCount={studentMentoring.unreadCount}
+                onMarkAllSeen={() => void studentMentoring.markAllSeen()}
+              />
+            </div>
+          </div>
           <div className="flex-1 min-h-0 lg:overflow-y-auto scroll-smooth tka-scroll">
             <main
               key={pathname}
@@ -660,9 +699,8 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors ${
-                    active ? 'bg-[#FEF2F2] text-[#B91C1C]' : 'text-[#64748B] hover:text-[#0F172A]'
-                  }`}
+                  className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors ${active ? 'bg-[#FEF2F2] text-[#B91C1C]' : 'text-[#64748B] hover:text-[#0F172A]'
+                    }`}
                 >
                   {item.icon}
                   <span>{item.shortLabel ?? item.label}</span>
@@ -772,13 +810,13 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
     },
     ...(currentUser.role === 'super_admin'
       ? [
-          {
-            href: '/cms/pengguna',
-            label: 'Akun & Guru',
-            icon: <IconUsers className="w-4 h-4" />,
-            badge: store.users.length,
-          },
-        ]
+        {
+          href: '/cms/pengguna',
+          label: 'Akun & Guru',
+          icon: <IconUsers className="w-4 h-4" />,
+          badge: store.users.length,
+        },
+      ]
       : []),
     {
       href: '/cms/panduan',
@@ -873,20 +911,18 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                           type="button"
                           onClick={() => toggleMenuGroup(item.label)}
                           aria-expanded={expanded}
-                          className={`w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-colors cursor-pointer ${
-                            groupActive
-                              ? 'bg-[#B91C1C] text-white font-bold'
-                              : 'text-slate-300 font-medium hover:bg-white/10 hover:text-white'
-                          }`}
+                          className={`w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-colors cursor-pointer ${groupActive
+                            ? 'bg-[#B91C1C] text-white font-bold'
+                            : 'text-slate-300 font-medium hover:bg-white/10 hover:text-white'
+                            }`}
                         >
                           <span className="flex items-center gap-2.5">
                             {item.icon}
                             <span>{item.label}</span>
                           </span>
                           <IconChevronDown
-                            className={`w-4 h-4 transition-transform duration-200 ${
-                              expanded ? 'rotate-180' : ''
-                            }`}
+                            className={`w-4 h-4 transition-transform duration-200 ${expanded ? 'rotate-180' : ''
+                              }`}
                           />
                         </button>
                         {expanded && (
@@ -898,11 +934,10 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                                   key={sub.href}
                                   href={sub.href}
                                   onClick={() => setMobileLeftOpen(false)}
-                                  className={`min-h-[40px] flex items-center px-3 py-2 rounded-lg text-xs transition-colors ${
-                                    subActive
-                                      ? 'bg-white/15 text-white font-extrabold'
-                                      : 'text-slate-300 font-medium hover:bg-white/10 hover:text-white'
-                                  }`}
+                                  className={`min-h-[40px] flex items-center px-3 py-2 rounded-lg text-xs transition-colors ${subActive
+                                    ? 'bg-white/15 text-white font-extrabold'
+                                    : 'text-slate-300 font-medium hover:bg-white/10 hover:text-white'
+                                    }`}
                                 >
                                   {sub.label}
                                 </Link>
@@ -919,11 +954,10 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileLeftOpen(false)}
-                      className={`min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-colors ${
-                        active
-                          ? 'bg-[#B91C1C] text-white font-bold'
-                          : 'text-slate-300 font-medium hover:bg-white/10 hover:text-white'
-                      }`}
+                      className={`min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-colors ${active
+                        ? 'bg-[#B91C1C] text-white font-bold'
+                        : 'text-slate-300 font-medium hover:bg-white/10 hover:text-white'
+                        }`}
                     >
                       <span className="flex items-center gap-2.5">
                         {item.icon}
@@ -931,9 +965,8 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                       </span>
                       {item.badge !== undefined && (
                         <span
-                          className={`px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums-mono ${
-                            active ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-200'
-                          }`}
+                          className={`px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums-mono ${active ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-200'
+                            }`}
                         >
                           {item.badge}
                         </span>
@@ -965,15 +998,13 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
 
       {/* Desktop Executive Dark Sidebar (lg+) */}
       <aside
-        className={`hidden lg:flex lg:flex-col shrink-0 bg-[#0F172A] text-white h-screen py-4 justify-between transition-[width,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          leftCollapsed ? 'w-[76px] px-2.5' : 'w-[248px] px-3.5'
-        }`}
+        className={`hidden lg:flex lg:flex-col shrink-0 bg-[#0F172A] text-white h-screen py-4 justify-between transition-[width,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${leftCollapsed ? 'w-[76px] px-2.5' : 'w-[248px] px-3.5'
+          }`}
       >
         <div className="space-y-5 overflow-y-auto tka-scroll">
           <div
-            className={`flex items-center ${
-              leftCollapsed ? 'flex-col gap-2.5 justify-center' : 'justify-between px-1 gap-2'
-            }`}
+            className={`flex items-center ${leftCollapsed ? 'flex-col gap-2.5 justify-center' : 'justify-between px-1 gap-2'
+              }`}
           >
             <Link href="/cms" title="GARUDACERDAS CMS" className="flex items-center min-w-0">
               <BrandLogo
@@ -1008,11 +1039,10 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                       href={item.href}
                       title={item.label}
                       aria-label={item.label}
-                      className={`min-h-[42px] flex items-center justify-center rounded-xl transition-all ${
-                        groupActive
-                          ? 'bg-[#B91C1C] text-white font-bold shadow-xs'
-                          : 'text-slate-300 font-semibold hover:bg-white/10 hover:text-white'
-                      }`}
+                      className={`min-h-[42px] flex items-center justify-center rounded-xl transition-all ${groupActive
+                        ? 'bg-[#B91C1C] text-white font-bold shadow-xs'
+                        : 'text-slate-300 font-semibold hover:bg-white/10 hover:text-white'
+                        }`}
                     >
                       {item.icon}
                     </Link>
@@ -1025,20 +1055,18 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                       type="button"
                       onClick={() => toggleMenuGroup(item.label)}
                       aria-expanded={expanded}
-                      className={`w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-all cursor-pointer ${
-                        groupActive
-                          ? 'bg-[#B91C1C] text-white font-bold shadow-xs'
-                          : 'text-slate-300 font-semibold hover:bg-white/10 hover:text-white'
-                      }`}
+                      className={`w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-all cursor-pointer ${groupActive
+                        ? 'bg-[#B91C1C] text-white font-bold shadow-xs'
+                        : 'text-slate-300 font-semibold hover:bg-white/10 hover:text-white'
+                        }`}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
                         {item.icon}
                         <span className="truncate">{item.label}</span>
                       </span>
                       <IconChevronDown
-                        className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-                          expanded ? 'rotate-180' : ''
-                        }`}
+                        className={`w-4 h-4 shrink-0 transition-transform duration-200 ${expanded ? 'rotate-180' : ''
+                          }`}
                       />
                     </button>
 
@@ -1051,16 +1079,14 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                               key={sub.href}
                               href={sub.href}
                               aria-current={subActive ? 'page' : undefined}
-                              className={`min-h-[36px] flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[12.5px] transition-colors ${
-                                subActive
-                                  ? 'bg-white/15 text-white font-extrabold'
-                                  : 'text-slate-300 font-medium hover:bg-white/10 hover:text-white'
-                              }`}
+                              className={`min-h-[36px] flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[12.5px] transition-colors ${subActive
+                                ? 'bg-white/15 text-white font-extrabold'
+                                : 'text-slate-300 font-medium hover:bg-white/10 hover:text-white'
+                                }`}
                             >
                               <span
-                                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                  subActive ? 'bg-[#FCA5A5]' : 'bg-slate-500'
-                                }`}
+                                className={`w-1.5 h-1.5 rounded-full shrink-0 ${subActive ? 'bg-[#FCA5A5]' : 'bg-slate-500'
+                                  }`}
                                 aria-hidden="true"
                               />
                               <span className="truncate">{sub.label}</span>
@@ -1080,23 +1106,23 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                   href={item.href}
                   title={leftCollapsed ? item.label : undefined}
                   aria-label={leftCollapsed ? item.label : undefined}
-                  className={`min-h-[42px] flex items-center rounded-xl text-[13px] transition-all relative ${
-                    leftCollapsed ? 'justify-center px-0' : 'justify-between px-3 py-2'
-                  } ${
-                    active
+                  className={`min-h-[42px] flex items-center rounded-xl text-[13px] transition-all relative ${leftCollapsed ? 'justify-center px-0' : 'justify-between px-3 py-2'
+                    } ${active
                       ? 'bg-[#B91C1C] text-white font-bold shadow-xs'
                       : 'text-slate-300 font-semibold hover:bg-white/10 hover:text-white'
-                  }`}
+                    }`}
                 >
                   <span className={`flex items-center ${leftCollapsed ? 'justify-center' : 'gap-2.5 min-w-0'}`}>
                     {item.icon}
                     {!leftCollapsed && <span className="truncate">{item.label}</span>}
+                      {leftCollapsed && item.badgeTone === 'alert' && item.badge !== undefined && (
+                        <span className="absolute top-1.5 right-2 w-2.5 h-2.5 rounded-full bg-[#B91C1C] ring-2 ring-white" aria-hidden="true" />
+                      )}
                   </span>
                   {!leftCollapsed && item.badge !== undefined && (
                     <span
-                      className={`px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums-mono ${
-                        active ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-300'
-                      }`}
+                      className={`px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums-mono ${active ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-300'
+                        }`}
                     >
                       {item.badge}
                     </span>
@@ -1153,9 +1179,8 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
             type="button"
             onClick={() => setAccountMenuOpen((v) => !v)}
             aria-expanded={accountMenuOpen}
-            className={`w-full rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 p-2.5 flex items-center transition-colors cursor-pointer ${
-              leftCollapsed ? 'justify-center' : 'gap-2.5 text-left'
-            }`}
+            className={`w-full rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 p-2.5 flex items-center transition-colors cursor-pointer ${leftCollapsed ? 'justify-center' : 'gap-2.5 text-left'
+              }`}
           >
             <span className="w-8 h-8 rounded-full bg-[#B91C1C] text-white font-extrabold text-xs inline-flex items-center justify-center shrink-0">
               {getInitials(cleanName)}

@@ -1310,6 +1310,12 @@ def admin_refund_order(
 # ---------------------------------------------------------------------------
 
 
+def _mentoring_is_unread(r: MentoringRequest) -> bool:
+    if r.status == "PENDING" or r.status_changed_at is None:
+        return False
+    return r.student_seen_at is None or r.student_seen_at < r.status_changed_at
+
+
 @router.get("/me/mentoring-requests")
 def student_list_mentoring_requests(
     bundle: AuthBundle = Depends(get_full_scope_bundle),
@@ -1326,6 +1332,9 @@ def student_list_mentoring_requests(
     )
     return [
         {
+            "is_unread": _mentoring_is_unread(r),
+            "status_changed_at": r.status_changed_at.isoformat() if r.status_changed_at else None,
+            "student_seen_at": r.student_seen_at.isoformat() if r.student_seen_at else None,
             "id": str(r.id),
             "result_id": str(r.result_id) if r.result_id else None,
             "mentor_type": r.mentor_type,
@@ -1345,6 +1354,32 @@ def student_list_mentoring_requests(
         }
         for r in rows
     ]
+
+
+@router.post("/me/mentoring-requests/mark-seen")
+def student_mark_mentoring_seen(
+    bundle: AuthBundle = Depends(get_full_scope_bundle),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Mark every unread schedule/status update of the active student as seen."""
+    student = _resolve_active_student(bundle, db)
+    rows = list(
+        db.scalars(
+            select(MentoringRequest).where(
+                MentoringRequest.student_id == student.id,
+                MentoringRequest.status_changed_at.is_not(None),
+            )
+        ).all()
+    )
+    now = _utcnow()
+    updated = 0
+    for r in rows:
+        if _mentoring_is_unread(r):
+            r.student_seen_at = now
+            updated += 1
+    if updated:
+        db.commit()
+    return {"updated": updated}
 
 
 @router.post("/me/mentoring-requests", status_code=status.HTTP_201_CREATED)
@@ -1477,6 +1512,7 @@ def admin_update_mentoring_request(
     row = db.get(MentoringRequest, request_id)
     if not row:
         raise HTTPException(status_code=404, detail="Permintaan bimbingan tidak ditemukan.")
+    before = (row.status, row.confirmed_schedule, row.meeting_link, row.counselor_note)
     row.status = payload.status
     row.assigned_user_id = actor.id
     if payload.confirmed_schedule is not None:
@@ -1485,6 +1521,10 @@ def admin_update_mentoring_request(
         row.meeting_link = payload.meeting_link.strip() or None
     if payload.counselor_note is not None:
         row.counselor_note = payload.counselor_note.strip() or None
+    after = (row.status, row.confirmed_schedule, row.meeting_link, row.counselor_note)
+    if after != before and row.status != "PENDING":
+        # New student-facing update -> shows up as an unread notification.
+        row.status_changed_at = _utcnow()
 
     db.add(
         AuditLog(

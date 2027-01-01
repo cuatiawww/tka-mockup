@@ -4,11 +4,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AppShell } from '@/components/AppShell';
 import { MASCOT_POSES } from '@/components/BrandLogo';
+import { MentoringRequestModal } from '@/components/MentoringRequestModal';
 import {
-  apiMeCreateMentoring,
   apiMeListMentoring,
   loadLocalMentoring,
-  saveLocalMentoring,
   type MentoringRequestDTO,
 } from '@/lib/payments-api';
 import {
@@ -25,13 +24,8 @@ export default function LMSProfilAIHubPage() {
   const [loading, setLoading] = useState(true);
   const [activeBranch, setActiveBranch] = useState<HubBranch>('evaluasi_target');
 
-  // Optional Guru / Psychologist Mentoring Modal (Flowchart Branch: Rekomendasi Jurusan -> Bimbingan Guru atau Psikolog Opsional)
+  // Optional Guru / Psychologist mentoring (shared modal; full tracking lives in /lms/bimbingan)
   const [mentoringOpen, setMentoringOpen] = useState(false);
-  const [mentorType, setMentorType] = useState<'TEACHER' | 'PSYCHOLOGIST'>('TEACHER');
-  const [mentorSchedule, setMentorSchedule] = useState('Sabtu, 10:00 WIB');
-  const [mentorTopic, setMentorTopic] = useState('');
-  const [mentorConsent, setMentorConsent] = useState(false);
-  const [savingMentoring, setSavingMentoring] = useState(false);
   const [mentoringNotice, setMentoringNotice] = useState<string | null>(null);
 
   const loadPlanner = useCallback(async () => {
@@ -91,61 +85,6 @@ export default function LMSProfilAIHubPage() {
     };
   }, [planner]);
 
-  const handleSubmitMentoring = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!mentorConsent || mentorTopic.trim().length < 5) return;
-    setSavingMentoring(true);
-    const res = await apiMeCreateMentoring({
-      result_id: null,
-      mentor_type: mentorType,
-      preferred_schedule: mentorSchedule.trim() || 'Jadwal fleksibel',
-      topic_note: mentorTopic.trim(),
-      consent_accepted: mentorConsent,
-    });
-    if (res.ok) {
-      setMyMentoring((prev) => [res.data, ...prev]);
-      setMentoringNotice(
-        `Permintaan bimbingan dengan ${
-          mentorType === 'PSYCHOLOGIST' ? 'Psikolog Pendidikan' : 'Guru Pembimbing'
-        } telah terkirim ke panel guru untuk dijadwalkan.`
-      );
-      setMentoringOpen(false);
-      setMentorTopic('');
-      setMentorConsent(false);
-    } else if (res.unreachable) {
-      const created: MentoringRequestDTO = {
-        id: `mnt-${Date.now()}`,
-        student_name: 'Alya Pratama',
-        student_email: 'siswa@garudacerdas.id',
-        latest_score: planner?.evidence_summary.latest_score ?? null,
-        target_program_label:
-          planner?.goal.exploration_mode === 'TARGETED' && planner.goal.target_program_label
-            ? planner.goal.target_institution_name
-              ? `${planner.goal.target_program_label} — ${planner.goal.target_institution_name}`
-              : planner.goal.target_program_label
-            : 'Eksplorasi Jurusan',
-        result_id: null,
-        mentor_type: mentorType,
-        preferred_schedule: mentorSchedule.trim() || 'Jadwal fleksibel',
-        topic_note: mentorTopic.trim(),
-        consent_accepted: true,
-        status: 'PENDING',
-        created_at: new Date().toISOString(),
-      };
-      const existing = loadLocalMentoring();
-      saveLocalMentoring([created, ...existing]);
-      setMyMentoring([created, ...existing]);
-      setMentoringNotice(
-        `Permintaan bimbingan dengan ${
-          mentorType === 'PSYCHOLOGIST' ? 'Psikolog Pendidikan' : 'Guru Pembimbing'
-        } telah terkirim ke panel guru untuk dijadwalkan.`
-      );
-      setMentoringOpen(false);
-      setMentorTopic('');
-      setMentorConsent(false);
-    }
-    setSavingMentoring(false);
-  };
 
   return (
     <AppShell allowedRoles={['murid']} hideRightPanel>
@@ -525,79 +464,19 @@ export default function LMSProfilAIHubPage() {
                   </button>
                 </section>
 
-                {/* Student's Submitted Mentoring Requests & Confirmed Schedules */}
+                {/* Mentoring summary -> dedicated Bimbingan menu */}
                 {myMentoring.length > 0 && (
-                  <section className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-4">
-                    <div>
-                      <h3 className="text-base font-extrabold text-[#0F172A]">
-                        Status Permintaan Bimbinganmu ({myMentoring.length})
-                      </h3>
-                      <p className="text-xs text-[#64748B]">
-                        Jadwal sesi dan tautan pertemuan akan muncul di sini setelah dikonfirmasi oleh guru atau psikolog.
-                      </p>
-                    </div>
-                    <div className="divide-y divide-[#F1F5F9]">
-                      {myMentoring.map((m) => (
-                        <div key={m.id} className="py-3.5 first:pt-0 last:pb-0 space-y-1.5">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="text-sm font-extrabold text-[#0F172A]">
-                              {m.mentor_type === 'PSYCHOLOGIST'
-                                ? 'Psikolog Pendidikan'
-                                : 'Guru Pembimbing Akademik'}
-                              {m.assigned_counselor_name ? ` — ${m.assigned_counselor_name}` : ''}
-                            </p>
-                            <span
-                              className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
-                                m.status === 'CONFIRMED'
-                                  ? 'bg-[#ECFDF5] text-[#047857]'
-                                  : m.status === 'COMPLETED'
-                                  ? 'bg-[#EFF6FF] text-[#1D4ED8]'
-                                  : m.status === 'CANCELLED'
-                                  ? 'bg-[#F1F5F9] text-[#64748B]'
-                                  : 'bg-[#FFFBEB] text-[#B45309]'
-                              }`}
-                            >
-                              {m.status === 'CONFIRMED'
-                                ? 'Dijadwalkan'
-                                : m.status === 'COMPLETED'
-                                ? 'Selesai'
-                                : m.status === 'CANCELLED'
-                                ? 'Dibatalkan'
-                                : 'Menunggu Jadwal Guru'}
-                            </span>
-                          </div>
-                          <p className="text-xs text-[#475569]">Topik: {m.topic_note}</p>
-                          <p className="text-xs font-semibold text-[#334155]">
-                            {m.confirmed_schedule
-                              ? `Jadwal terkonfirmasi: ${m.confirmed_schedule}`
-                              : `Preferensi jadwalmu: ${m.preferred_schedule}`}
-                          </p>
-                          {m.meeting_link && (
-                            <p className="text-xs text-[#0F766E] font-bold">
-                              Tautan / Lokasi:{' '}
-                              {m.meeting_link.startsWith('http') ? (
-                                <a
-                                  href={m.meeting_link}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="underline"
-                                >
-                                  {m.meeting_link} ↗
-                                </a>
-                              ) : (
-                                <span>{m.meeting_link}</span>
-                              )}
-                            </p>
-                          )}
-                          {m.counselor_note && (
-                            <p className="text-xs text-[#475569] bg-[#F8FAFC] rounded-xl px-3 py-2">
-                              Catatan pendamping: {m.counselor_note}
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </section>
+                  <Link
+                    href="/lms/bimbingan"
+                    className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-3xl px-6 py-4 shadow-[0_8px_30px_rgba(15,23,42,0.05)] hover:shadow-[0_10px_34px_rgba(15,23,42,0.08)] transition-shadow"
+                  >
+                    <span className="text-sm font-extrabold text-[#0F172A]">
+                      {myMentoring.filter((m) => m.status === 'CONFIRMED').length > 0
+                        ? `${myMentoring.filter((m) => m.status === 'CONFIRMED').length} sesi bimbingan sudah dijadwalkan`
+                        : `${myMentoring.length} permintaan bimbingan sedang diproses`}
+                    </span>
+                    <span className="text-xs font-extrabold text-[#B91C1C]">Buka menu Bimbingan →</span>
+                  </Link>
                 )}
               </div>
             )}
@@ -687,118 +566,17 @@ export default function LMSProfilAIHubPage() {
           </>
         )}
 
-        {/* Voluntary Consent-Gated Mentoring Modal */}
-        {mentoringOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div
-              className="fixed inset-0 bg-[#0F172A]/50"
-              onClick={() => setMentoringOpen(false)}
-              aria-hidden="true"
-            />
-            <form
-              onSubmit={handleSubmitMentoring}
-              role="dialog"
-              aria-modal="true"
-              aria-label="Ajukan bimbingan guru atau psikolog"
-              className="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 space-y-4"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="text-lg font-extrabold text-[#0F172A]">
-                    Bimbingan Guru / Psikolog (Opsional)
-                  </h3>
-                  <p className="text-xs text-[#64748B] mt-0.5">
-                    Pilih pendamping secara sukarela untuk mendiskusikan pilihan jurusan atau strategi belajarmu.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMentoringOpen(false)}
-                  className="min-h-[34px] min-w-[34px] rounded-xl bg-[#F1F5F9] text-[#475569] font-bold cursor-pointer"
-                >
-                  ×
-                </button>
-              </div>
-
-              <div className="space-y-3 text-sm">
-                <div>
-                  <label htmlFor="hub-mentor-type" className="block text-xs font-bold text-[#334155] mb-1">
-                    Pilih Pendamping
-                  </label>
-                  <select
-                    id="hub-mentor-type"
-                    value={mentorType}
-                    onChange={(e) => setMentorType(e.target.value as 'TEACHER' | 'PSYCHOLOGIST')}
-                    className="w-full min-h-[42px] rounded-xl border border-[#CBD5E1] px-3 text-sm"
-                  >
-                    <option value="TEACHER">Guru Pembimbing Akademik</option>
-                    <option value="PSYCHOLOGIST">Psikolog Pendidikan (Konsultasi Minat &amp; Belajar)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="hub-mentor-sched" className="block text-xs font-bold text-[#334155] mb-1">
-                    Preferensi Jadwal
-                  </label>
-                  <input
-                    id="hub-mentor-sched"
-                    type="text"
-                    required
-                    value={mentorSchedule}
-                    onChange={(e) => setMentorSchedule(e.target.value)}
-                    className="w-full min-h-[42px] rounded-xl border border-[#CBD5E1] px-3 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="hub-mentor-topic" className="block text-xs font-bold text-[#334155] mb-1">
-                    Topik Diskusi
-                  </label>
-                  <textarea
-                    id="hub-mentor-topic"
-                    required
-                    minLength={5}
-                    rows={3}
-                    value={mentorTopic}
-                    onChange={(e) => setMentorTopic(e.target.value)}
-                    placeholder="Contoh: Ingin mendiskusikan pilihan Informatika vs Sistem Informasi dan strategi Matematika."
-                    className="w-full rounded-xl border border-[#CBD5E1] p-3 text-sm"
-                  />
-                </div>
-
-                <label className="flex items-start gap-2.5 text-xs text-[#334155] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    required
-                    checked={mentorConsent}
-                    onChange={(e) => setMentorConsent(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 accent-[#B91C1C] shrink-0"
-                  />
-                  <span>
-                    Saya menyetujui secara sukarela agar ringkasan profil minat dan hasil try out dibagikan terbatas kepada pendamping yang saya pilih.
-                  </span>
-                </label>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setMentoringOpen(false)}
-                  className="min-h-[40px] px-4 rounded-xl bg-[#F1F5F9] text-xs font-bold text-[#334155] cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingMentoring || !mentorConsent || mentorTopic.trim().length < 5}
-                  className="min-h-[40px] px-5 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
-                >
-                  {savingMentoring ? 'Mengirim...' : 'Kirim Permintaan'}
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
+        <MentoringRequestModal
+          open={mentoringOpen}
+          onClose={() => setMentoringOpen(false)}
+          fallbackLatestScore={planner?.evidence_summary.latest_score ?? null}
+          fallbackTargetLabel={planner?.goal.target_program_label ?? null}
+          onCreated={(created, message) => {
+            setMyMentoring((prev) => [created, ...prev]);
+            setMentoringNotice(message);
+            setMentoringOpen(false);
+          }}
+        />
       </div>
     </AppShell>
   );

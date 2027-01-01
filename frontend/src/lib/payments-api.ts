@@ -211,6 +211,9 @@ export interface MentoringRequestDTO {
   meeting_link?: string | null;
   counselor_note?: string | null;
   assigned_counselor_name?: string | null;
+  is_unread?: boolean;
+  status_changed_at?: string | null;
+  student_seen_at?: string | null;
   created_at: string;
 }
 
@@ -308,6 +311,10 @@ export async function apiAdminRefundOrder(orderId: string, reason: string) {
 
 export async function apiMeListMentoring() {
   return callPayApi<MentoringRequestDTO[]>('/me/mentoring-requests');
+}
+
+export async function apiMeMarkMentoringSeen() {
+  return callPayApi<{ updated: number }>('/me/mentoring-requests/mark-seen', { method: 'POST' });
 }
 
 export async function apiMeCreateMentoring(payload: {

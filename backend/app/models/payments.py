@@ -269,6 +269,10 @@ class MentoringRequest(Base):
     confirmed_schedule: Mapped[str | None] = mapped_column(String(160), nullable=True)
     meeting_link: Mapped[str | None] = mapped_column(String(300), nullable=True)
     counselor_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Student-facing notification tracking: an update is unread while
+    # status_changed_at is newer than student_seen_at.
+    status_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    student_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow
     )
