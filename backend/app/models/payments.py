@@ -261,14 +261,21 @@ class MentoringRequest(Base):
     preferred_schedule: Mapped[str] = mapped_column(String(120), nullable=False)
     topic_note: Mapped[str] = mapped_column(Text, nullable=False)
     consent_accepted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
-    # PENDING | CONFIRMED | COMPLETED | CANCELLED
+    # PENDING | OFFERED | CONFIRMED | COMPLETED | CANCELLED
     status: Mapped[str] = mapped_column(String(24), nullable=False, default="PENDING")
+    # STUDENT | TEACHER
+    initiated_by: Mapped[str] = mapped_column(String(20), nullable=False, default="STUDENT")
     assigned_user_id: Mapped[UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
     confirmed_schedule: Mapped[str | None] = mapped_column(String(160), nullable=True)
     meeting_link: Mapped[str | None] = mapped_column(String(300), nullable=True)
     counselor_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Student review & rating after COMPLETED + proposal session honor
+    student_rating: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    student_review: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    session_fee_idr: Mapped[int | None] = mapped_column(Integer, nullable=True)
     # Student-facing notification tracking: an update is unread while
     # status_changed_at is newer than student_seen_at.
     status_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

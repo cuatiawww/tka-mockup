@@ -136,6 +136,7 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     'Master Data': true,
     'Bank Soal': true,
+    'Usulan Soal': true,
     'Paket Try Out': true,
   });
 
@@ -716,22 +717,27 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
   // =========================================================================
   // 2. ADMIN & GURU MANAGEMENT SHELL (Dark Executive Sidebar + Master Data Submenu)
   // =========================================================================
+  const isSuperAdmin = currentUser.role === 'super_admin';
+
   const masterSubNav: SubNavItem[] = [
     { href: '/cms/master/sekolah', label: 'Sekolah' },
     { href: '/cms/master/jenjang', label: 'Jenjang & Kelas' },
     { href: '/cms/master/mata-pelajaran', label: 'Mata Pelajaran' },
     { href: '/cms/master/tahun-ajaran', label: 'Tahun Ajaran' },
     { href: '/cms/master/sumber-data', label: 'Sumber Data & Impor' },
-    ...(currentUser.role === 'super_admin'
-      ? [{ href: '/cms/kelas', label: 'Kelas & Voucher' }]
-      : []),
+    ...(isSuperAdmin ? [{ href: '/cms/kelas', label: 'Kelas & Voucher' }] : []),
   ];
 
-  const bankSoalSubNav: SubNavItem[] = [
-    { href: '/cms/bank-soal', label: 'Daftar Soal' },
-    { href: '/cms/bank-soal/tambah', label: 'Tambah Soal' },
-    { href: '/cms/bank-soal/impor', label: 'Impor Soal' },
-  ];
+  const bankSoalSubNav: SubNavItem[] = isSuperAdmin
+    ? [
+        { href: '/cms/bank-soal', label: 'Daftar Soal' },
+        { href: '/cms/bank-soal/tambah', label: 'Tambah Soal' },
+        { href: '/cms/bank-soal/impor', label: 'Impor Soal' },
+      ]
+    : [
+        { href: '/cms/bank-soal', label: 'Usulan Soal Saya' },
+        { href: '/cms/bank-soal/tambah', label: 'Input Soal Baru' },
+      ];
 
   const paketTryOutSubNav: SubNavItem[] = [
     { href: '/cms/paket-ujian', label: 'Daftar Paket' },
@@ -771,45 +777,49 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
     return item.children.some((sub) => isSubNavActive(sub.href));
   };
 
-  const adminNav: NavItem[] = [
-    { href: '/cms', label: 'Ringkasan', icon: <IconChart className="w-4 h-4" /> },
-    {
-      href: '/cms/master/sekolah',
-      label: 'Master Data',
-      icon: <IconLayers className="w-4 h-4" />,
-      children: masterSubNav,
-    },
-    {
-      href: '/cms/bank-soal',
-      label: 'Bank Soal',
-      icon: <IconBook className="w-4 h-4" />,
-      children: bankSoalSubNav,
-    },
-    {
-      href: '/cms/paket-ujian',
-      label: 'Paket Try Out',
-      icon: <IconClipboard className="w-4 h-4" />,
-      children: paketTryOutSubNav,
-    },
-    {
-      href: '/cms/pembayaran',
-      label: 'Pembayaran & Voucher',
-      icon: <IconLayers className="w-4 h-4" />,
-    },
-    {
-      href: '/cms/integrasi',
-      label: 'Audit Integrasi',
-      icon: <IconSparkles className="w-4 h-4" />,
-    },
-    { href: '/cms/siswa', label: 'Analitik Siswa', icon: <IconTarget className="w-4 h-4" /> },
-    {
-      href: '/cms/bimbingan',
-      label: 'Konsultasi & Bimbingan',
-      icon: <IconUser className="w-4 h-4" />,
-      badge: pendingMentoringCount > 0 ? pendingMentoringCount : undefined,
-    },
-    ...(currentUser.role === 'super_admin'
-      ? [
+  const adminNav: NavItem[] = isSuperAdmin
+    ? [
+        { href: '/cms', label: 'Ringkasan', icon: <IconChart className="w-4 h-4" /> },
+        {
+          href: '/cms/master/sekolah',
+          label: 'Master Data',
+          icon: <IconLayers className="w-4 h-4" />,
+          children: masterSubNav,
+        },
+        {
+          href: '/cms/bank-soal',
+          label: 'Bank Soal',
+          icon: <IconBook className="w-4 h-4" />,
+          children: bankSoalSubNav,
+        },
+        {
+          href: '/cms/paket-ujian',
+          label: 'Paket Try Out',
+          icon: <IconClipboard className="w-4 h-4" />,
+          children: paketTryOutSubNav,
+        },
+        {
+          href: '/cms/pembayaran',
+          label: 'Pembayaran & Voucher',
+          icon: <IconLayers className="w-4 h-4" />,
+        },
+        {
+          href: '/cms/integrasi',
+          label: 'Audit Integrasi',
+          icon: <IconSparkles className="w-4 h-4" />,
+        },
+        { href: '/cms/siswa', label: 'Analitik Siswa', icon: <IconTarget className="w-4 h-4" /> },
+        {
+          href: '/cms/bimbingan',
+          label: 'Konsultasi & Bimbingan',
+          icon: <IconChat className="w-4 h-4" />,
+          badge: pendingMentoringCount > 0 ? pendingMentoringCount : undefined,
+        },
+        {
+          href: '/cms/honor',
+          label: 'Honor & Ulasan',
+          icon: <IconSparkles className="w-4 h-4" />,
+        },
         {
           href: '/cms/pengguna',
           label: 'Akun & Guru',
@@ -817,13 +827,32 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
           badge: store.users.length,
         },
       ]
-      : []),
-    {
-      href: '/cms/panduan',
-      label: 'Panduan CMS',
-      icon: <IconBook className="w-4 h-4" />,
-    },
-  ];
+    : [
+        { href: '/cms', label: 'Ringkasan', icon: <IconChart className="w-4 h-4" /> },
+        { href: '/cms/siswa', label: 'Analitik Siswa', icon: <IconTarget className="w-4 h-4" /> },
+        {
+          href: '/cms/bimbingan',
+          label: 'Konsultasi & Bimbingan',
+          icon: <IconChat className="w-4 h-4" />,
+          badge: pendingMentoringCount > 0 ? pendingMentoringCount : undefined,
+        },
+        {
+          href: '/cms/bank-soal',
+          label: 'Usulan Soal',
+          icon: <IconBook className="w-4 h-4" />,
+          children: bankSoalSubNav,
+        },
+        {
+          href: '/cms/honor',
+          label: 'Honor & Ulasan',
+          icon: <IconSparkles className="w-4 h-4" />,
+        },
+        {
+          href: '/cms/panduan',
+          label: 'Panduan',
+          icon: <IconBook className="w-4 h-4" />,
+        },
+      ];
 
   const activeNavLabel = (() => {
     const matchedMaster = masterSubNav.find((s) => isSubNavActive(s.href));

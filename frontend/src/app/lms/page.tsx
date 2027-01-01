@@ -140,8 +140,9 @@ function LearningProgressChart({ points }: { points: ProgressPoint[] }) {
 }
 
 export default function LMSHomePage() {
-  const { upcoming: upcomingMentoring } = useStudentMentoring(true);
+  const { upcoming: upcomingMentoring, offers: mentoringOffers } = useStudentMentoring(true);
   const nextMentoring = upcomingMentoring[0] ?? null;
+  const activeOffer = mentoringOffers[0] ?? null;
   const { store, currentUser, authContext, getStudentProfile, createAdaptivePractice } = useTKA();
   const router = useRouter();
 
@@ -323,6 +324,32 @@ export default function LMSHomePage() {
           >
             {remoteError}
           </div>
+        )}
+
+        {/* Proactive Teacher Offer Banner on Beranda */}
+        {activeOffer && (
+          <section
+            aria-label="Tawaran bantuan dari guru"
+            className="rounded-3xl bg-gradient-to-r from-[#FFFBEB] to-white border border-[#FDE68A] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div className="space-y-0.5 min-w-0">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#B45309]">
+                Tawaran Bantuan dari Guru
+              </p>
+              <p className="text-sm font-extrabold text-[#0F172A] truncate">
+                {activeOffer.assigned_counselor_name || 'Guru Pembimbing'}: {activeOffer.topic_note}
+              </p>
+              <p className="text-xs text-[#475569]">
+                Usulan jadwal: {activeOffer.confirmed_schedule ?? activeOffer.preferred_schedule}
+              </p>
+            </div>
+            <Link
+              href="/lms/bimbingan"
+              className="min-h-[40px] px-4 py-1.5 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-extrabold inline-flex items-center shrink-0"
+            >
+              Tinjau &amp; Terima →
+            </Link>
+          </section>
         )}
 
         {/* Upcoming confirmed mentoring session (notification surfaced on Beranda) */}

@@ -203,18 +203,61 @@ export interface MentoringRequestDTO {
   target_program_label?: string | null;
   result_id: string | null;
   mentor_type: 'TEACHER' | 'PSYCHOLOGIST';
+  initiated_by?: 'STUDENT' | 'TEACHER';
   preferred_schedule: string;
   topic_note: string;
   consent_accepted: boolean;
-  status: 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
+  status: 'PENDING' | 'OFFERED' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
   confirmed_schedule?: string | null;
   meeting_link?: string | null;
   counselor_note?: string | null;
   assigned_counselor_name?: string | null;
+  student_rating?: number | null;
+  student_review?: string | null;
+  reviewed_at?: string | null;
+  session_fee_idr?: number | null;
   is_unread?: boolean;
   status_changed_at?: string | null;
   student_seen_at?: string | null;
   created_at: string;
+}
+
+export interface GuruEarningsDTO {
+  counselor_name: string;
+  role: string;
+  mentoring_rate_idr: number;
+  question_fee_idr: number;
+  completed_sessions_count: number;
+  upcoming_sessions_count: number;
+  mentoring_earnings_idr: number;
+  published_questions_count: number;
+  in_review_questions_count: number;
+  draft_questions_count: number;
+  question_earnings_idr: number;
+  total_earnings_idr: number;
+  average_rating: number | null;
+  total_reviews: number;
+  rating_breakdown: Record<string, number>;
+  reviews: Array<{
+    id: string;
+    student_name: string;
+    mentor_type: 'TEACHER' | 'PSYCHOLOGIST';
+    confirmed_schedule: string;
+    topic_note: string;
+    student_rating: number | null;
+    student_review: string | null;
+    reviewed_at: string | null;
+    session_fee_idr: number;
+  }>;
+  question_contributions: Array<{
+    id: string;
+    code: string;
+    subject_name: string;
+    level_code: string;
+    status: string;
+    fee_idr: number;
+    updated_at: string;
+  }>;
 }
 
 // =========================================================================
@@ -317,6 +360,57 @@ export async function apiMeMarkMentoringSeen() {
   return callPayApi<{ updated: number }>('/me/mentoring-requests/mark-seen', { method: 'POST' });
 }
 
+export async function apiMeRespondMentoringOffer(
+  requestId: string,
+  payload: { action: 'ACCEPT' | 'DECLINE'; student_note?: string | null }
+) {
+  return callPayApi<{
+    id: string;
+    status: MentoringRequestDTO['status'];
+    confirmed_schedule?: string | null;
+    meeting_link?: string | null;
+    counselor_note?: string | null;
+    assigned_counselor_name?: string | null;
+    is_unread?: boolean;
+  }>(`/me/mentoring-requests/${encodeURIComponent(requestId)}/respond-offer`, {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function apiMeReviewMentoring(
+  requestId: string,
+  payload: { rating: number; review: string }
+) {
+  return callPayApi<{
+    id: string;
+    student_rating: number;
+    student_review: string;
+    reviewed_at: string | null;
+  }>(`/me/mentoring-requests/${encodeURIComponent(requestId)}/review`, {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function apiAdminOfferMentoring(payload: {
+  student_id: string;
+  mentor_type?: 'TEACHER' | 'PSYCHOLOGIST';
+  proposed_schedule: string;
+  topic_note: string;
+  meeting_link?: string | null;
+  counselor_note?: string | null;
+}) {
+  return callPayApi<MentoringRequestDTO>('/admin/mentoring-requests/offer', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function apiGuruGetEarnings() {
+  return callPayApi<GuruEarningsDTO>('/guru/earnings');
+}
+
 export async function apiMeCreateMentoring(payload: {
   result_id?: string | null;
   mentor_type: 'TEACHER' | 'PSYCHOLOGIST';
@@ -338,11 +432,12 @@ export async function apiAdminUpdateMentoring(
   requestId: string,
   statusOrPayload:
     | 'PENDING'
+    | 'OFFERED'
     | 'CONFIRMED'
     | 'COMPLETED'
     | 'CANCELLED'
     | {
-        status: 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
+        status: 'PENDING' | 'OFFERED' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
         confirmed_schedule?: string | null;
         meeting_link?: string | null;
         counselor_note?: string | null;
@@ -357,6 +452,7 @@ export async function apiAdminUpdateMentoring(
     meeting_link?: string | null;
     counselor_note?: string | null;
     assigned_counselor_name?: string | null;
+    session_fee_idr?: number | null;
   }>(`/admin/mentoring-requests/${encodeURIComponent(requestId)}`, {
     method: 'PATCH',
     body,

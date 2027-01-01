@@ -69,13 +69,13 @@ def _resolve_active_student(bundle: AuthBundle, db: Session) -> StudentProfile:
     return stu
 
 
-def _require_finance_viewer(bundle: AuthBundle = Depends(get_full_scope_bundle)) -> User:
-    allowed = {"SUPER_ADMIN", "ADMIN", "GURU", "TEACHER"}
+def _require_counselor_or_admin(bundle: AuthBundle = Depends(get_full_scope_bundle)) -> User:
+    allowed = {"SUPER_ADMIN", "ADMIN", "GURU", "TEACHER", "PSIKOLOG"}
     if bundle.user.role.upper() in allowed or bool({c.upper() for c in bundle.role_codes} & allowed):
         return bundle.user
     raise HTTPException(
         status_code=status.HTTP_403_FORBIDDEN,
-        detail="Anda tidak memiliki akses ke pengelolaan pembayaran atau bimbingan.",
+        detail="Anda tidak memiliki akses ke pengelolaan bimbingan dan konsultasi.",
     )
 
 
@@ -161,10 +161,34 @@ class MentoringCreateIn(BaseModel):
 
 
 class MentoringStatusIn(BaseModel):
-    status: Literal["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"]
+    status: Literal["PENDING", "OFFERED", "CONFIRMED", "COMPLETED", "CANCELLED"]
     confirmed_schedule: str | None = Field(default=None, max_length=160)
     meeting_link: str | None = Field(default=None, max_length=300)
     counselor_note: str | None = Field(default=None, max_length=1000)
+
+
+class MentoringOfferIn(BaseModel):
+    student_id: UUID
+    mentor_type: Literal["TEACHER", "PSYCHOLOGIST"] = "TEACHER"
+    proposed_schedule: str = Field(min_length=3, max_length=160)
+    topic_note: str = Field(min_length=5, max_length=800)
+    meeting_link: str | None = Field(default=None, max_length=300)
+    counselor_note: str | None = Field(default=None, max_length=1000)
+
+
+class MentoringOfferResponseIn(BaseModel):
+    action: Literal["ACCEPT", "DECLINE"]
+    student_note: str | None = Field(default=None, max_length=400)
+
+
+class MentoringReviewIn(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    review: str = Field(min_length=5, max_length=1000)
+
+
+PROPOSAL_TEACHER_SESSION_FEE_IDR = 150_000
+PROPOSAL_PSYCHOLOGIST_SESSION_FEE_IDR = 130_000
+PROPOSAL_QUESTION_FEE_IDR = 60_000
 
 
 # ---------------------------------------------------------------------------
@@ -1032,7 +1056,7 @@ def sandbox_simulate_order_webhook(
 
 @router.get("/admin/vouchers")
 def admin_list_vouchers(
-    _: User = Depends(_require_finance_viewer),
+    _: User = Depends(_require_finance_admin),
     db: Session = Depends(get_db),
 ) -> list[dict[str, Any]]:
     now = _utcnow()
@@ -1186,7 +1210,7 @@ def admin_update_voucher(
 def admin_list_payments(
     status_filter: str | None = Query(default=None, alias="status"),
     query: str | None = Query(default=None, max_length=120),
-    _: User = Depends(_require_finance_viewer),
+    _: User = Depends(_require_finance_admin),
     db: Session = Depends(get_db),
 ) -> list[dict[str, Any]]:
     now = _utcnow()
@@ -1338,6 +1362,7 @@ def student_list_mentoring_requests(
             "id": str(r.id),
             "result_id": str(r.result_id) if r.result_id else None,
             "mentor_type": r.mentor_type,
+            "initiated_by": r.initiated_by or "STUDENT",
             "preferred_schedule": r.preferred_schedule,
             "topic_note": r.topic_note,
             "consent_accepted": r.consent_accepted,
@@ -1350,6 +1375,10 @@ def student_list_mentoring_requests(
                 if r.assigned_user_id
                 else None
             ),
+            "student_rating": r.student_rating,
+            "student_review": r.student_review,
+            "reviewed_at": r.reviewed_at.isoformat() if r.reviewed_at else None,
+            "session_fee_idr": r.session_fee_idr,
             "created_at": r.created_at.isoformat(),
         }
         for r in rows
@@ -1400,6 +1429,7 @@ def student_create_mentoring_request(
         student_id=student.id,
         result_id=payload.result_id,
         mentor_type=payload.mentor_type,
+        initiated_by="STUDENT",
         preferred_schedule=payload.preferred_schedule.strip(),
         topic_note=payload.topic_note.strip(),
         consent_accepted=True,
@@ -1422,6 +1452,7 @@ def student_create_mentoring_request(
         "id": str(req_row.id),
         "result_id": str(req_row.result_id) if req_row.result_id else None,
         "mentor_type": req_row.mentor_type,
+        "initiated_by": "STUDENT",
         "preferred_schedule": req_row.preferred_schedule,
         "topic_note": req_row.topic_note,
         "consent_accepted": req_row.consent_accepted,
@@ -1430,13 +1461,110 @@ def student_create_mentoring_request(
         "meeting_link": req_row.meeting_link,
         "counselor_note": req_row.counselor_note,
         "assigned_counselor_name": None,
+        "student_rating": None,
+        "student_review": None,
+        "reviewed_at": None,
+        "session_fee_idr": None,
         "created_at": req_row.created_at.isoformat(),
+    }
+
+
+@router.post("/me/mentoring-requests/{request_id}/respond-offer")
+def student_respond_mentoring_offer(
+    request_id: UUID,
+    payload: MentoringOfferResponseIn,
+    request: Request,
+    bundle: AuthBundle = Depends(get_full_scope_bundle),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Student accepts or declines a teacher-initiated mentoring offer."""
+    student = _resolve_active_student(bundle, db)
+    row = db.get(MentoringRequest, request_id)
+    if not row or row.student_id != student.id:
+        raise HTTPException(status_code=404, detail="Tawaran bimbingan tidak ditemukan.")
+    if row.status != "OFFERED":
+        raise HTTPException(status_code=409, detail="Tawaran bimbingan ini sudah diproses sebelumnya.")
+
+    now = _utcnow()
+    if payload.action == "ACCEPT":
+        row.status = "CONFIRMED"
+        row.consent_accepted = True
+        if not row.confirmed_schedule:
+            row.confirmed_schedule = row.preferred_schedule
+    else:
+        row.status = "CANCELLED"
+        if payload.student_note and payload.student_note.strip():
+            row.topic_note = f"{row.topic_note}\n[Catatan siswa: {payload.student_note.strip()}]"
+    row.student_seen_at = now
+    db.add(
+        AuditLog(
+            actor_user_id=bundle.user.id,
+            action="MENTORING_OFFER_RESPONDED",
+            object_type="mentoring_request",
+            object_id=row.id,
+            request_id=_req_id(request),
+            event_metadata={"action": payload.action, "status": row.status},
+        )
+    )
+    db.commit()
+    assigned = db.get(User, row.assigned_user_id) if row.assigned_user_id else None
+    return {
+        "id": str(row.id),
+        "status": row.status,
+        "confirmed_schedule": row.confirmed_schedule,
+        "meeting_link": row.meeting_link,
+        "counselor_note": row.counselor_note,
+        "assigned_counselor_name": assigned.name if assigned else None,
+        "is_unread": False,
+    }
+
+
+@router.post("/me/mentoring-requests/{request_id}/review")
+def student_review_mentoring(
+    request_id: UUID,
+    payload: MentoringReviewIn,
+    request: Request,
+    bundle: AuthBundle = Depends(get_full_scope_bundle),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Student submits 1-5 star rating & feedback after a COMPLETED mentoring session."""
+    student = _resolve_active_student(bundle, db)
+    row = db.get(MentoringRequest, request_id)
+    if not row or row.student_id != student.id:
+        raise HTTPException(status_code=404, detail="Sesi bimbingan tidak ditemukan.")
+    if row.status != "COMPLETED":
+        raise HTTPException(
+            status_code=422,
+            detail="Ulasan hanya dapat dikirim setelah sesi bimbingan dinyatakan selesai oleh guru.",
+        )
+
+    now = _utcnow()
+    row.student_rating = payload.rating
+    row.student_review = payload.review.strip()
+    row.reviewed_at = now
+    row.student_seen_at = now
+    db.add(
+        AuditLog(
+            actor_user_id=bundle.user.id,
+            action="MENTORING_REVIEW_SUBMITTED",
+            object_type="mentoring_request",
+            object_id=row.id,
+            request_id=_req_id(request),
+            event_metadata={"rating": row.student_rating},
+        )
+    )
+    db.commit()
+    return {
+        "id": str(row.id),
+        "student_rating": row.student_rating,
+        "student_review": row.student_review,
+        "reviewed_at": row.reviewed_at.isoformat() if row.reviewed_at else None,
     }
 
 
 @router.get("/admin/mentoring-requests")
 def admin_list_mentoring_requests(
-    _: User = Depends(_require_finance_viewer),
+    _: User = Depends(_require_counselor_or_admin),
     db: Session = Depends(get_db),
 ) -> list[dict[str, Any]]:
     from app.models.cbt_attempts import CbtAttempt
@@ -1487,6 +1615,7 @@ def admin_list_mentoring_requests(
                 "latest_score": float(latest_res.score) if latest_res and latest_res.score is not None else None,
                 "target_program_label": target_label or "Eksplorasi Jurusan",
                 "mentor_type": r.mentor_type,
+                "initiated_by": r.initiated_by or "STUDENT",
                 "preferred_schedule": r.preferred_schedule,
                 "topic_note": r.topic_note,
                 "consent_accepted": r.consent_accepted,
@@ -1495,10 +1624,74 @@ def admin_list_mentoring_requests(
                 "meeting_link": r.meeting_link,
                 "counselor_note": r.counselor_note,
                 "assigned_counselor_name": assigned.name if assigned else None,
+                "student_rating": r.student_rating,
+                "student_review": r.student_review,
+                "reviewed_at": r.reviewed_at.isoformat() if r.reviewed_at else None,
+                "session_fee_idr": r.session_fee_idr,
                 "created_at": r.created_at.isoformat(),
             }
         )
     return out
+
+
+@router.post("/admin/mentoring-requests/offer", status_code=status.HTTP_201_CREATED)
+def admin_offer_mentoring(
+    payload: MentoringOfferIn,
+    request: Request,
+    actor: User = Depends(_require_counselor_or_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Proactive teacher/counselor offer to a student needing attention -> triggers student notification."""
+    stu = db.get(StudentProfile, payload.student_id)
+    if not stu:
+        raise HTTPException(status_code=404, detail="Profil siswa tidak ditemukan.")
+
+    now = _utcnow()
+    row = MentoringRequest(
+        student_id=stu.id,
+        result_id=None,
+        mentor_type=payload.mentor_type,
+        initiated_by="TEACHER",
+        preferred_schedule=payload.proposed_schedule.strip(),
+        confirmed_schedule=payload.proposed_schedule.strip(),
+        topic_note=payload.topic_note.strip(),
+        meeting_link=(payload.meeting_link or "").strip() or None,
+        counselor_note=(payload.counselor_note or "").strip() or None,
+        consent_accepted=True,
+        status="OFFERED",
+        assigned_user_id=actor.id,
+        status_changed_at=now,
+    )
+    db.add(row)
+    db.flush()
+    db.add(
+        AuditLog(
+            actor_user_id=actor.id,
+            action="MENTORING_OFFER_SENT",
+            object_type="mentoring_request",
+            object_id=row.id,
+            request_id=_req_id(request),
+            event_metadata={"student_id": str(stu.id), "proposed_schedule": row.confirmed_schedule},
+        )
+    )
+    db.commit()
+    stu_user = db.get(User, stu.user_id) if stu.user_id else None
+    return {
+        "id": str(row.id),
+        "student_id": str(stu.id),
+        "student_name": stu.full_name,
+        "student_email": stu_user.email if stu_user else None,
+        "mentor_type": row.mentor_type,
+        "initiated_by": "TEACHER",
+        "preferred_schedule": row.preferred_schedule,
+        "confirmed_schedule": row.confirmed_schedule,
+        "topic_note": row.topic_note,
+        "meeting_link": row.meeting_link,
+        "counselor_note": row.counselor_note,
+        "status": row.status,
+        "assigned_counselor_name": actor.name,
+        "created_at": row.created_at.isoformat(),
+    }
 
 
 @router.patch("/admin/mentoring-requests/{request_id}")
@@ -1506,7 +1699,7 @@ def admin_update_mentoring_request(
     request_id: UUID,
     payload: MentoringStatusIn,
     request: Request,
-    actor: User = Depends(_require_finance_viewer),
+    actor: User = Depends(_require_counselor_or_admin),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     row = db.get(MentoringRequest, request_id)
@@ -1521,6 +1714,12 @@ def admin_update_mentoring_request(
         row.meeting_link = payload.meeting_link.strip() or None
     if payload.counselor_note is not None:
         row.counselor_note = payload.counselor_note.strip() or None
+    if row.status == "COMPLETED" and row.session_fee_idr is None:
+        row.session_fee_idr = (
+            PROPOSAL_PSYCHOLOGIST_SESSION_FEE_IDR
+            if row.mentor_type == "PSYCHOLOGIST"
+            else PROPOSAL_TEACHER_SESSION_FEE_IDR
+        )
     after = (row.status, row.confirmed_schedule, row.meeting_link, row.counselor_note)
     if after != before and row.status != "PENDING":
         # New student-facing update -> shows up as an unread notification.
@@ -1536,6 +1735,7 @@ def admin_update_mentoring_request(
             event_metadata={
                 "status": row.status,
                 "confirmed_schedule": row.confirmed_schedule,
+                "session_fee_idr": row.session_fee_idr,
             },
         )
     )
@@ -1547,4 +1747,133 @@ def admin_update_mentoring_request(
         "meeting_link": row.meeting_link,
         "counselor_note": row.counselor_note,
         "assigned_counselor_name": actor.name,
+        "session_fee_idr": row.session_fee_idr,
+    }
+
+
+@router.get("/guru/earnings")
+def guru_earnings_summary(
+    actor: User = Depends(_require_counselor_or_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Proposal-aligned honor & student review summary for Guru/Psikolog (and global view for Admin)."""
+    from app.models.question_bank import QuestionBankItem, QuestionVersion
+    from app.models.subject import Subject
+
+    is_admin = actor.role.upper() in {"SUPER_ADMIN", "ADMIN"}
+    is_psych = actor.role.upper() == "PSIKOLOG"
+
+    m_stmt = select(MentoringRequest).order_by(MentoringRequest.updated_at.desc())
+    if not is_admin:
+        m_stmt = m_stmt.where(MentoringRequest.assigned_user_id == actor.id)
+    m_rows = list(db.scalars(m_stmt).all())
+
+    completed_sessions = [r for r in m_rows if r.status == "COMPLETED"]
+    confirmed_sessions = [r for r in m_rows if r.status == "CONFIRMED"]
+    mentoring_earnings_idr = sum(
+        (
+            r.session_fee_idr
+            if r.session_fee_idr is not None
+            else (
+                PROPOSAL_PSYCHOLOGIST_SESSION_FEE_IDR
+                if r.mentor_type == "PSYCHOLOGIST"
+                else PROPOSAL_TEACHER_SESSION_FEE_IDR
+            )
+        )
+        for r in completed_sessions
+    )
+
+    rated = [r for r in completed_sessions if r.student_rating is not None]
+    avg_rating = (
+        round(sum(r.student_rating or 0 for r in rated) / len(rated), 2) if rated else None
+    )
+    rating_breakdown = {str(star): sum(1 for r in rated if r.student_rating == star) for star in range(5, 0, -1)}
+
+    reviews_out: list[dict[str, Any]] = []
+    for r in completed_sessions[:30]:
+        stu = db.get(StudentProfile, r.student_id)
+        fee = (
+            r.session_fee_idr
+            if r.session_fee_idr is not None
+            else (
+                PROPOSAL_PSYCHOLOGIST_SESSION_FEE_IDR
+                if r.mentor_type == "PSYCHOLOGIST"
+                else PROPOSAL_TEACHER_SESSION_FEE_IDR
+            )
+        )
+        reviews_out.append(
+            {
+                "id": str(r.id),
+                "student_name": stu.full_name if stu else "-",
+                "mentor_type": r.mentor_type,
+                "confirmed_schedule": r.confirmed_schedule or r.preferred_schedule,
+                "topic_note": r.topic_note,
+                "student_rating": r.student_rating,
+                "student_review": r.student_review,
+                "reviewed_at": r.reviewed_at.isoformat() if r.reviewed_at else None,
+                "session_fee_idr": fee,
+            }
+        )
+
+    # Question contributions authored by this teacher (Rp60.000 per published question per Proposal Slide 9)
+    latest_sub = (
+        select(
+            QuestionVersion.question_id,
+            func.max(QuestionVersion.version_no).label("max_ver"),
+        )
+        .group_by(QuestionVersion.question_id)
+        .subquery()
+    )
+    q_stmt = (
+        select(QuestionVersion, QuestionBankItem)
+        .join(QuestionBankItem, QuestionBankItem.id == QuestionVersion.question_id)
+        .join(
+            latest_sub,
+            (QuestionVersion.question_id == latest_sub.c.question_id)
+            & (QuestionVersion.version_no == latest_sub.c.max_ver),
+        )
+        .where(QuestionBankItem.created_by == actor.id)
+        .order_by(QuestionVersion.updated_at.desc())
+    )
+    q_rows = list(db.execute(q_stmt).all())
+    published_q = [qv for qv, _ in q_rows if qv.status == "PUBLISHED"]
+    in_review_q = [qv for qv, _ in q_rows if qv.status == "IN_REVIEW"]
+    draft_q = [qv for qv, _ in q_rows if qv.status in {"DRAFT", "REVISION_REQUIRED"}]
+    question_earnings_idr = len(published_q) * PROPOSAL_QUESTION_FEE_IDR
+
+    subj_map = {s.id: s.name for s in db.scalars(select(Subject)).all()}
+    level_map = {lv.id: lv.code for lv in db.scalars(select(Level)).all()}
+    q_contributions = [
+        {
+            "id": str(qi.id),
+            "code": qi.code,
+            "subject_name": subj_map.get(qv.subject_id, qv.subject_id),
+            "level_code": level_map.get(qv.level_id, "-"),
+            "status": qv.status,
+            "fee_idr": PROPOSAL_QUESTION_FEE_IDR if qv.status == "PUBLISHED" else 0,
+            "updated_at": qv.updated_at.isoformat(),
+        }
+        for qv, qi in q_rows[:30]
+    ]
+
+    return {
+        "counselor_name": actor.name,
+        "role": actor.role,
+        "mentoring_rate_idr": (
+            PROPOSAL_PSYCHOLOGIST_SESSION_FEE_IDR if is_psych else PROPOSAL_TEACHER_SESSION_FEE_IDR
+        ),
+        "question_fee_idr": PROPOSAL_QUESTION_FEE_IDR,
+        "completed_sessions_count": len(completed_sessions),
+        "upcoming_sessions_count": len(confirmed_sessions),
+        "mentoring_earnings_idr": mentoring_earnings_idr,
+        "published_questions_count": len(published_q),
+        "in_review_questions_count": len(in_review_q),
+        "draft_questions_count": len(draft_q),
+        "question_earnings_idr": question_earnings_idr,
+        "total_earnings_idr": mentoring_earnings_idr + question_earnings_idr,
+        "average_rating": avg_rating,
+        "total_reviews": len(rated),
+        "rating_breakdown": rating_breakdown,
+        "reviews": reviews_out,
+        "question_contributions": q_contributions,
     }

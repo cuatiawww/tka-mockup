@@ -231,7 +231,7 @@ export default function CMSPembayaranPage() {
     .reduce((acc, o) => acc + o.total_idr, 0);
 
   return (
-    <AppShell allowedRoles={['super_admin', 'guru']}>
+    <AppShell allowedRoles={['super_admin']}>
       <div className="space-y-6">
         <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">

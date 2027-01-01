@@ -766,7 +766,7 @@ function ImporSoalContent() {
 
 export default function ImporSoalPage() {
   return (
-    <AppShell allowedRoles={['super_admin', 'guru']}>
+    <AppShell allowedRoles={['super_admin']}>
       <ImporSoalContent />
     </AppShell>
   );

@@ -209,7 +209,7 @@ export default function IntegrasiAuditPage() {
   );
 
   return (
-    <AppShell allowedRoles={['super_admin', 'guru']}>
+    <AppShell allowedRoles={['super_admin']}>
       <div className="space-y-6">
         {/* Header */}
         <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">

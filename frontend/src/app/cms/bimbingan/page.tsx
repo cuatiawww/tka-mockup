@@ -13,6 +13,8 @@ import {
 
 function statusLabel(s: MentoringRequestDTO['status']): string {
   switch (s) {
+    case 'OFFERED':
+      return 'Ditawarkan Guru';
     case 'CONFIRMED':
       return 'Dijadwalkan';
     case 'COMPLETED':
@@ -26,6 +28,8 @@ function statusLabel(s: MentoringRequestDTO['status']): string {
 
 function statusTone(s: MentoringRequestDTO['status']): string {
   switch (s) {
+    case 'OFFERED':
+      return 'bg-[#FEF2F2] text-[#B91C1C]';
     case 'CONFIRMED':
       return 'bg-[#ECFDF5] text-[#047857]';
     case 'COMPLETED':
@@ -303,14 +307,28 @@ export default function CMSBimbinganPage() {
                         </p>
                       )}
                     </td>
-                    <td className="py-4 px-4 align-top whitespace-nowrap">
+                    <td className="py-4 px-4 align-top whitespace-nowrap space-y-1.5">
                       <span
-                        className={`px-2.5 py-1 rounded-full text-xs font-extrabold ${statusTone(
+                        className={`inline-block px-2.5 py-1 rounded-full text-xs font-extrabold ${statusTone(
                           m.status
                         )}`}
                       >
                         {statusLabel(m.status)}
                       </span>
+                      {m.initiated_by === 'TEACHER' && (
+                        <p className="text-[11px] font-semibold text-[#B45309]">Inisiatif Guru</p>
+                      )}
+                      {m.status === 'COMPLETED' && m.student_rating && (
+                        <p className="text-xs font-extrabold text-[#D97706]">
+                          {'★'.repeat(m.student_rating)}{' '}
+                          <span className="text-[#0F172A]">{m.student_rating}/5</span>
+                        </p>
+                      )}
+                      {m.status === 'COMPLETED' && m.student_review && (
+                        <p className="text-[11px] text-[#475569] max-w-[180px] whitespace-normal line-clamp-2 italic">
+                          “{m.student_review}”
+                        </p>
+                      )}
                     </td>
                     <td className="py-4 px-5 align-top text-right whitespace-nowrap">
                       <button

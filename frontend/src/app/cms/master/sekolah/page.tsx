@@ -374,7 +374,7 @@ export default function MasterDataSekolahPage() {
   );
 
   return (
-    <AppShell allowedRoles={['super_admin', 'guru']}>
+    <AppShell allowedRoles={['super_admin']}>
       <div className="space-y-6">
         {/* Page Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">

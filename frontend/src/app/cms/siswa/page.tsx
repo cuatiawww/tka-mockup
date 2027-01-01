@@ -4,11 +4,33 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AppShell } from '@/components/AppShell';
 import { PaginationBar } from '@/components/PaginationBar';
+import { useTKA } from '@/components/TKAProvider';
+import { apiAdminOfferMentoring } from '@/lib/payments-api';
 import {
   apiAdminListStudentsAnalytics,
   loadLocalAdminStudentAnalytics,
   type AdminStudentAnalyticsDTO,
 } from '@/lib/study-planner-api';
+
+type AttentionTier = 'CRITICAL' | 'WATCH' | 'STABLE' | 'NEW';
+
+function classifyAttention(row: AdminStudentAnalyticsDTO): {
+  tier: AttentionTier;
+  label: string;
+  tone: string;
+  rank: number;
+} {
+  if (row.latest_score === null) {
+    return { tier: 'NEW', label: 'Belum Try Out', tone: 'bg-[#F1F5F9] text-[#64748B]', rank: 3 };
+  }
+  if (row.latest_score < 55 || (row.weakest_competency && row.weakest_competency.score < 55)) {
+    return { tier: 'CRITICAL', label: 'Perlu Perhatian', tone: 'bg-[#FEF2F2] text-[#B91C1C]', rank: 0 };
+  }
+  if (row.latest_score < 75 || (row.weakest_competency && row.weakest_competency.score < 75)) {
+    return { tier: 'WATCH', label: 'Perlu Penguatan', tone: 'bg-[#FFFBEB] text-[#B45309]', rank: 1 };
+  }
+  return { tier: 'STABLE', label: 'Stabil', tone: 'bg-[#ECFDF5] text-[#047857]', rank: 2 };
+}
 
 function predicateTone(predicate: string | null): string {
   const p = (predicate || '').toLowerCase();
@@ -20,16 +42,66 @@ function predicateTone(predicate: string | null): string {
 }
 
 export default function CMSSiswaMatrixPage() {
+  const { currentUser } = useTKA();
+  const isSuperAdmin = currentUser?.role === 'super_admin';
   const [rows, setRows] = useState<AdminStudentAnalyticsDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<'ALL' | 'SMA' | 'SMP' | 'SD'>('ALL');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'TESTED' | 'UNTESTED' | 'REMEDIATION'>(
-    'ALL'
-  );
+  const [statusFilter, setStatusFilter] = useState<
+    'ALL' | 'CRITICAL' | 'WATCH' | 'STABLE' | 'UNTESTED'
+  >('ALL');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [selectedStudent, setSelectedStudent] = useState<AdminStudentAnalyticsDTO | null>(null);
+
+  // Proactive "Tawarkan Bantuan" modal
+  const [offerStudent, setOfferStudent] = useState<AdminStudentAnalyticsDTO | null>(null);
+  const [offerSchedule, setOfferSchedule] = useState('Rabu, 07 Jan 2027 • 15:30 WIB');
+  const [offerTopic, setOfferTopic] = useState('');
+  const [offerLink, setOfferLink] = useState('https://meet.google.com/garuda-bimbingan');
+  const [offerNote, setOfferNote] = useState('');
+  const [sendingOffer, setSendingOffer] = useState(false);
+  const [offerNotice, setOfferNotice] = useState<string | null>(null);
+
+  const openOfferModal = (row: AdminStudentAnalyticsDTO) => {
+    setOfferStudent(row);
+    const weakText = row.weakest_competency
+      ? `Penguatan ${row.weakest_competency.subject_name} (${row.weakest_competency.competency_name}, capaian ${Math.round(row.weakest_competency.score)}%)`
+      : row.latest_score !== null
+      ? `Pendampingan evaluasi hasil Try Out (skor ${row.latest_score}/100)`
+      : 'Persiapan Try Out TKA pertama dan pemetaan target belajar';
+    setOfferTopic(weakText);
+    setOfferNote(
+      `Halo ${row.full_name.split(' ')[0]}, saya melihat hasil latihan terakhirmu dan siap membantu membedah soal-soal yang masih menantang.`
+    );
+  };
+
+  const handleSendOffer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!offerStudent || sendingOffer || offerTopic.trim().length < 5) return;
+    setSendingOffer(true);
+    setOfferNotice(null);
+    const res = await apiAdminOfferMentoring({
+      student_id: offerStudent.student_id,
+      mentor_type: 'TEACHER',
+      proposed_schedule: offerSchedule.trim() || 'Jadwal fleksibel',
+      topic_note: offerTopic.trim(),
+      meeting_link: offerLink.trim() || null,
+      counselor_note: offerNote.trim() || null,
+    });
+    if (res.ok) {
+      setOfferNotice(
+        `Tawaran bantuan berhasil dikirim ke ${offerStudent.full_name}. Siswa langsung menerima notifikasi di lonceng & menu Bimbingan.`
+      );
+      setOfferStudent(null);
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('gc-mentoring-updated'));
+      void loadAnalytics();
+    } else {
+      setOfferNotice(res.detail || 'Gagal mengirim tawaran bantuan.');
+    }
+    setSendingOffer(false);
+  };
 
   const loadAnalytics = useCallback(async () => {
     setLoading(true);
@@ -48,23 +120,27 @@ export default function CMSSiswaMatrixPage() {
 
   const filteredRows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return rows.filter((row) => {
-      if (levelFilter !== 'ALL' && row.level_code.toUpperCase() !== levelFilter) return false;
-      if (statusFilter === 'TESTED' && row.attempts_count === 0) return false;
-      if (statusFilter === 'UNTESTED' && row.attempts_count > 0) return false;
-      if (
-        statusFilter === 'REMEDIATION' &&
-        !(row.weakest_competency && row.weakest_competency.score < 70)
-      ) {
-        return false;
-      }
-      if (q) {
-        const hay =
-          `${row.full_name} ${row.email ?? ''} ${row.level_code} ${row.grade_name} ${row.target_program_label}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+    return rows
+      .filter((row) => {
+        if (levelFilter !== 'ALL' && row.level_code.toUpperCase() !== levelFilter) return false;
+        const att = classifyAttention(row);
+        if (statusFilter === 'CRITICAL' && att.tier !== 'CRITICAL') return false;
+        if (statusFilter === 'WATCH' && att.tier !== 'WATCH') return false;
+        if (statusFilter === 'STABLE' && att.tier !== 'STABLE') return false;
+        if (statusFilter === 'UNTESTED' && att.tier !== 'NEW') return false;
+        if (q) {
+          const hay =
+            `${row.full_name} ${row.email ?? ''} ${row.level_code} ${row.grade_name} ${row.target_program_label}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        const ra = classifyAttention(a).rank;
+        const rb = classifyAttention(b).rank;
+        if (ra !== rb) return ra - rb;
+        return (a.latest_score ?? 999) - (b.latest_score ?? 999);
+      });
   }, [levelFilter, query, rows, statusFilter]);
 
   const summary = useMemo(() => {
@@ -76,9 +152,7 @@ export default function CMSSiswaMatrixPage() {
           ) / 10
         : 0;
     const totalRemCompleted = rows.reduce((acc, r) => acc + r.remediation_completed, 0);
-    const needFollowUp = rows.filter(
-      (r) => (r.weakest_competency && r.weakest_competency.score < 70) || r.mentoring_requests_count > 0
-    ).length;
+    const needFollowUp = rows.filter((r) => classifyAttention(r).tier === 'CRITICAL').length;
 
     return {
       total: rows.length,
@@ -112,14 +186,39 @@ export default function CMSSiswaMatrixPage() {
             >
               Muat Ulang Data
             </button>
+            {isSuperAdmin && (
+              <Link
+                href="/cms/paket-ujian/hasil"
+                className="min-h-[40px] inline-flex items-center px-4 py-2 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold"
+              >
+                Monitoring Rapor →
+              </Link>
+            )}
             <Link
-              href="/cms/paket-ujian/hasil"
-              className="min-h-[40px] inline-flex items-center px-4 py-2 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold"
+              href="/cms/bimbingan"
+              className="min-h-[40px] inline-flex items-center px-4 py-2 rounded-full bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-bold"
             >
-              Monitoring Rapor →
+              Kelola Bimbingan →
             </Link>
           </div>
         </div>
+
+        {offerNotice && (
+          <div
+            role="status"
+            className="rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-3 text-xs sm:text-sm font-semibold text-[#047857] flex items-center justify-between gap-3"
+          >
+            <span>{offerNotice}</span>
+            <button
+              type="button"
+              onClick={() => setOfferNotice(null)}
+              className="font-bold cursor-pointer"
+              aria-label="Tutup"
+            >
+              ×
+            </button>
+          </div>
+        )}
 
         {/* 4 Clear KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -195,16 +294,17 @@ export default function CMSSiswaMatrixPage() {
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(
-                  e.target.value as 'ALL' | 'TESTED' | 'UNTESTED' | 'REMEDIATION'
+                  e.target.value as 'ALL' | 'CRITICAL' | 'WATCH' | 'STABLE' | 'UNTESTED'
                 );
                 setPage(1);
               }}
               className="w-full min-h-[42px] px-3 py-2 text-sm rounded-xl border border-[#CBD5E1] bg-[#F8FAFC]"
             >
               <option value="ALL">Semua Siswa</option>
-              <option value="TESTED">Sudah Try Out</option>
+              <option value="CRITICAL">Perlu Perhatian (&lt; 55)</option>
+              <option value="WATCH">Perlu Penguatan (55–74)</option>
+              <option value="STABLE">Stabil (≥ 75)</option>
               <option value="UNTESTED">Belum Try Out</option>
-              <option value="REMEDIATION">Prioritas Penguatan (&lt; 70%)</option>
             </select>
           </div>
         </div>
@@ -282,13 +382,22 @@ export default function CMSSiswaMatrixPage() {
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setSelectedStudent(row)}
-                    className="w-full min-h-[42px] rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-extrabold cursor-pointer"
-                  >
-                    Lihat Rapor &amp; Strategi →
-                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openOfferModal(row)}
+                      className="min-h-[42px] rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-extrabold cursor-pointer"
+                    >
+                      Tawarkan Bantuan
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedStudent(row)}
+                      className="min-h-[42px] rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-xs font-bold cursor-pointer"
+                    >
+                      Lihat Rapor
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -299,15 +408,17 @@ export default function CMSSiswaMatrixPage() {
                 <thead>
                   <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs uppercase tracking-wider text-[#475569]">
                     <th className="py-4 px-5 font-extrabold">Siswa &amp; Jenjang</th>
-                    <th className="py-4 px-4 font-extrabold">Skor Try Out</th>
+                    <th className="py-4 px-4 font-extrabold">Status Perhatian</th>
+                    <th className="py-4 px-4 font-extrabold">Rekap Nilai TO</th>
                     <th className="py-4 px-4 font-extrabold">Kompetensi Prioritas</th>
-                    <th className="py-4 px-4 font-extrabold">Progres Remediasi</th>
-                    <th className="py-4 px-4 font-extrabold">Target Studi</th>
+                    <th className="py-4 px-4 font-extrabold">Target &amp; Remediasi</th>
                     <th className="py-4 px-5 font-extrabold text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1F5F9]">
-                  {paginatedRows.map((row) => (
+                  {paginatedRows.map((row) => {
+                    const att = classifyAttention(row);
+                    return (
                     <tr key={row.student_id} className="hover:bg-[#F8FAFC] transition-colors">
                       <td className="py-4 px-5">
                         <p className="font-extrabold text-[#0F172A] text-sm">{row.full_name}</p>
@@ -317,23 +428,36 @@ export default function CMSSiswaMatrixPage() {
                         </p>
                       </td>
                       <td className="py-4 px-4 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold ${att.tone}`}
+                        >
+                          {att.tier === 'CRITICAL' && (
+                            <span className="w-2 h-2 rounded-full bg-[#B91C1C] animate-pulse" aria-hidden="true" />
+                          )}
+                          {att.label}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4 whitespace-nowrap">
                         {row.latest_score !== null ? (
-                          <div className="flex items-center gap-2">
-                            <span className="text-base font-extrabold tabular-nums-mono text-[#0F172A]">
-                              {row.latest_score}
-                            </span>
-                            <span
-                              className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${predicateTone(
-                                row.latest_predicate
-                              )}`}
-                            >
-                              {row.latest_predicate || 'Tersedia'}
-                            </span>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-base font-extrabold tabular-nums-mono text-[#0F172A]">
+                                {row.latest_score}
+                              </span>
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${predicateTone(
+                                  row.latest_predicate
+                                )}`}
+                              >
+                                {row.latest_predicate || 'Tersedia'}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-[#64748B] mt-0.5">
+                              {row.attempts_count}× try out selesai
+                            </p>
                           </div>
                         ) : (
-                          <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#F1F5F9] text-[#64748B]">
-                            Belum Try Out
-                          </span>
+                          <span className="text-xs font-semibold text-[#94A3B8]">—</span>
                         )}
                       </td>
                       <td className="py-4 px-4">
@@ -351,42 +475,37 @@ export default function CMSSiswaMatrixPage() {
                           <span className="text-xs text-[#94A3B8]">—</span>
                         )}
                       </td>
-                      <td className="py-4 px-4 whitespace-nowrap">
-                        <p className="text-xs font-extrabold text-[#0F172A] tabular-nums-mono">
-                          {row.remediation_completed} selesai
-                          {row.remediation_total > row.remediation_completed
-                            ? ` / ${row.remediation_total} sesi`
-                            : ''}
-                        </p>
-                        {row.latest_remediation_score !== null ? (
-                          <p className="text-[11px] font-semibold text-[#047857] tabular-nums-mono">
-                            Skor terbaru: {Math.round(row.latest_remediation_score)}/100
-                          </p>
-                        ) : (
-                          <p className="text-[11px] text-[#64748B]">Belum ada latihan selesai</p>
-                        )}
-                      </td>
                       <td className="py-4 px-4">
                         <p className="text-xs font-bold text-[#0F172A]">
                           {row.target_program_label}
                         </p>
-                        {row.mentoring_requests_count > 0 && (
-                          <span className="inline-flex mt-1 px-2 py-0.5 rounded-full bg-[#FFFBEB] text-[#B45309] text-[10px] font-extrabold">
-                            {row.mentoring_requests_count} permintaan bimbingan
-                          </span>
-                        )}
+                        <p className="text-[11px] text-[#64748B] mt-0.5">
+                          Remediasi: {row.remediation_completed} selesai
+                          {row.mentoring_requests_count > 0
+                            ? ` • ${row.mentoring_requests_count} bimbingan`
+                            : ''}
+                        </p>
                       </td>
                       <td className="py-4 px-5 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedStudent(row)}
-                          className="min-h-[38px] inline-flex items-center px-4 py-1.5 rounded-full bg-[#FEF2F2] hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white border border-[#FECACA] text-xs font-bold cursor-pointer transition-colors"
-                        >
-                          Lihat Rapor &amp; Strategi →
-                        </button>
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openOfferModal(row)}
+                            className="min-h-[36px] inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-extrabold cursor-pointer transition-colors"
+                          >
+                            Tawarkan Bantuan
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedStudent(row)}
+                            className="min-h-[36px] inline-flex items-center px-3.5 py-1.5 rounded-full bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#CBD5E1] text-xs font-bold cursor-pointer transition-colors"
+                          >
+                            Rapor
+                          </button>
+                        </div>
                       </td>
                     </tr>
-                  ))}
+                  );})}
                 </tbody>
               </table>
             </div>
@@ -535,15 +654,141 @@ export default function CMSSiswaMatrixPage() {
                 <p className="text-[11px] text-[#64748B]">
                   Catatan ini membantu pendampingan belajar guru dan bukan penilaian psikologis klinis.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setSelectedStudent(null)}
-                  className="min-h-[40px] px-5 rounded-xl bg-[#0F172A] text-white text-xs font-bold cursor-pointer"
-                >
-                  Tutup
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const stu = selectedStudent;
+                      setSelectedStudent(null);
+                      openOfferModal(stu);
+                    }}
+                    className="min-h-[40px] px-4 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-extrabold cursor-pointer"
+                  >
+                    Tawarkan Bantuan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedStudent(null)}
+                    className="min-h-[40px] px-5 rounded-xl bg-[#0F172A] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Tutup
+                  </button>
+                </div>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Proactive Teacher Offer Modal ("Tawarkan Bantuan") */}
+        {offerStudent && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              className="fixed inset-0 bg-[#0F172A]/50"
+              onClick={() => setOfferStudent(null)}
+              aria-hidden="true"
+            />
+            <form
+              onSubmit={handleSendOffer}
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Tawarkan bantuan ke ${offerStudent.full_name}`}
+              className="relative z-10 w-full max-w-lg bg-white rounded-3xl shadow-2xl p-6 space-y-4"
+            >
+              <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#F1F5F9]">
+                <div>
+                  <p className="text-xs font-extrabold text-[#B91C1C]">Tawaran Bimbingan Proaktif</p>
+                  <h3 className="text-lg font-extrabold text-[#0F172A] mt-0.5">
+                    {offerStudent.full_name}
+                  </h3>
+                  <p className="text-xs text-[#64748B]">
+                    {offerStudent.level_code}
+                    {offerStudent.latest_score !== null
+                      ? ` • Skor Try Out terakhir: ${offerStudent.latest_score}/100`
+                      : ''}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOfferStudent(null)}
+                  className="min-h-[34px] min-w-[34px] rounded-xl bg-[#F1F5F9] text-[#475569] font-bold cursor-pointer"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="space-y-3 text-sm">
+                <div>
+                  <label htmlFor="offer-topic" className="block text-xs font-bold text-[#334155] mb-1">
+                    Fokus / Topik Bantuan
+                  </label>
+                  <input
+                    id="offer-topic"
+                    type="text"
+                    required
+                    minLength={5}
+                    value={offerTopic}
+                    onChange={(e) => setOfferTopic(e.target.value)}
+                    className="w-full min-h-[42px] rounded-xl border border-[#CBD5E1] px-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="offer-sched" className="block text-xs font-bold text-[#334155] mb-1">
+                    Usulan Jadwal Bimbingan
+                  </label>
+                  <input
+                    id="offer-sched"
+                    type="text"
+                    required
+                    value={offerSchedule}
+                    onChange={(e) => setOfferSchedule(e.target.value)}
+                    placeholder="Contoh: Rabu, 07 Jan 2027 • 15:30 WIB"
+                    className="w-full min-h-[42px] rounded-xl border border-[#CBD5E1] px-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="offer-link" className="block text-xs font-bold text-[#334155] mb-1">
+                    Tautan Pertemuan / Lokasi (Opsional)
+                  </label>
+                  <input
+                    id="offer-link"
+                    type="text"
+                    value={offerLink}
+                    onChange={(e) => setOfferLink(e.target.value)}
+                    placeholder="https://meet.google.com/..."
+                    className="w-full min-h-[42px] rounded-xl border border-[#CBD5E1] px-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="offer-note" className="block text-xs font-bold text-[#334155] mb-1">
+                    Pesan untuk Siswa
+                  </label>
+                  <textarea
+                    id="offer-note"
+                    rows={3}
+                    value={offerNote}
+                    onChange={(e) => setOfferNote(e.target.value)}
+                    className="w-full rounded-xl border border-[#CBD5E1] p-3 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setOfferStudent(null)}
+                  className="min-h-[42px] px-4 rounded-xl bg-[#F1F5F9] text-xs font-bold text-[#334155] cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={sendingOffer || offerTopic.trim().length < 5}
+                  className="min-h-[42px] px-5 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                >
+                  {sendingOffer ? 'Mengirim...' : 'Kirim Tawaran Bantuan →'}
+                </button>
+              </div>
+            </form>
           </div>
         )}
       </div>

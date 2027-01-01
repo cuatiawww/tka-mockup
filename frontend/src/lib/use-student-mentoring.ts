@@ -18,6 +18,8 @@ export function mentorTypeLabel(t: MentoringRequestDTO['mentor_type']): string {
 
 export function mentoringStatusMeta(status: MentoringRequestDTO['status']) {
   switch (status) {
+    case 'OFFERED':
+      return { label: 'Tawaran Guru', tone: 'bg-[#FEF2F2] text-[#B91C1C]', dot: 'bg-[#B91C1C]' };
     case 'CONFIRMED':
       return { label: 'Dijadwalkan', tone: 'bg-[#ECFDF5] text-[#047857]', dot: 'bg-[#059669]' };
     case 'COMPLETED':
@@ -33,13 +35,23 @@ export function mentoringStatusMeta(status: MentoringRequestDTO['status']) {
 export function mentoringNotification(m: MentoringRequestDTO): { title: string; body: string } {
   const who = m.assigned_counselor_name ? ` oleh ${m.assigned_counselor_name}` : '';
   switch (m.status) {
+    case 'OFFERED':
+      return {
+        title: 'Guru menawarkan bantuan belajar',
+        body: `${m.assigned_counselor_name || 'Guru pembimbing'} menawarkan sesi: ${m.topic_note}`,
+      };
     case 'CONFIRMED':
       return {
         title: 'Jadwal bimbingan sudah dikonfirmasi',
         body: `${m.confirmed_schedule ?? m.preferred_schedule}${who}`,
       };
     case 'COMPLETED':
-      return { title: 'Sesi bimbingan selesai', body: m.counselor_note || `Terima kasih sudah hadir${who}.` };
+      return {
+        title: m.student_rating ? 'Sesi bimbingan selesai' : 'Sesi selesai — Beri rating & ulasan',
+        body: m.student_rating
+          ? `Ratingmu: ${m.student_rating}/5 bintang${who}.`
+          : `Bagikan ulasan & bintang untuk sesi bersama ${m.assigned_counselor_name || 'pendampingmu'}.`,
+      };
     case 'CANCELLED':
       return {
         title: 'Permintaan bimbingan dibatalkan',
@@ -99,6 +111,11 @@ export function useStudentMentoring(enabled = true) {
   const unreadCount = useMemo(() => items.filter((m) => m.is_unread).length, [items]);
 
   const upcoming = useMemo(() => items.filter((m) => m.status === 'CONFIRMED'), [items]);
+  const offers = useMemo(() => items.filter((m) => m.status === 'OFFERED'), [items]);
+  const needsReview = useMemo(
+    () => items.filter((m) => m.status === 'COMPLETED' && !m.student_rating),
+    [items]
+  );
 
   const markAllSeen = useCallback(async () => {
     if (!items.some((m) => m.is_unread)) return;
@@ -110,5 +127,5 @@ export function useStudentMentoring(enabled = true) {
     window.dispatchEvent(new Event(MENTORING_UPDATED_EVENT));
   }, [items]);
 
-  return { items, loaded, unreadCount, upcoming, refresh, markAllSeen };
+  return { items, loaded, unreadCount, upcoming, offers, needsReview, refresh, markAllSeen };
 }

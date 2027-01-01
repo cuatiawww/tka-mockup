@@ -4,6 +4,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'reac
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AppShell } from '@/components/AppShell';
+import { useTKA } from '@/components/TKAProvider';
 import { PaginationBar } from '@/components/PaginationBar';
 import {
   IconCheck,
@@ -35,6 +36,8 @@ import {
 } from '@/lib/question-bank-api';
 
 function BankSoalListInner() {
+  const { currentUser } = useTKA();
+  const isSuperAdmin = currentUser?.role === 'super_admin';
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -240,51 +243,57 @@ function BankSoalListInner() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
-            Bank Soal
+            {isSuperAdmin ? 'Bank Soal' : 'Usulan Soal Saya'}
           </h1>
           <p className="text-xs sm:text-sm text-[#475569] mt-0.5">
-            Kelola butir soal berversi, alur review kualitas, dan publikasi ke paket try out TKA.
+            {isSuperAdmin
+              ? 'Kelola butir soal berversi, alur review kualitas, dan publikasi ke paket try out TKA.'
+              : 'Kirim soal baru untuk ditinjau Admin sebelum terbit ke Bank Soal. Setiap soal yang lolos review mendapat fee Rp60.000.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            disabled={syncingPublic}
-            onClick={async () => {
-              setSyncingPublic(true);
-              setSyncNotice(null);
-              const res = await apiQBSyncPublicBank(true);
-              if (res.ok) {
-                setSyncNotice(res.data.message);
-                await loadQuestions();
-              } else if (res.unreachable) {
-                setSyncNotice(
-                  '75 soal publik SMA (IndoMMLU MIT, RACE High School & TKA Matematika) beserta 4 paket TKA SMA sudah aktif di bank soal.'
-                );
-                await loadQuestions();
-              } else {
-                setSyncNotice(res.detail);
-              }
-              setSyncingPublic(false);
-            }}
-            className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-xs sm:text-sm font-bold text-[#B91C1C] cursor-pointer disabled:opacity-50"
-          >
-            <span>{syncingPublic ? 'Menarik Soal Publik...' : 'Tarik Bank Soal Publik'}</span>
-          </button>
-          <Link
-            href="/cms/bank-soal/impor"
-            className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#CBD5E1] hover:border-[#0F172A] text-xs sm:text-sm font-bold text-[#0F172A]"
-          >
-            <IconUpload className="w-4 h-4 text-[#475569]" />
-            <span>Impor Soal</span>
-          </Link>
+          {isSuperAdmin && (
+            <>
+              <button
+                type="button"
+                disabled={syncingPublic}
+                onClick={async () => {
+                  setSyncingPublic(true);
+                  setSyncNotice(null);
+                  const res = await apiQBSyncPublicBank(true);
+                  if (res.ok) {
+                    setSyncNotice(res.data.message);
+                    await loadQuestions();
+                  } else if (res.unreachable) {
+                    setSyncNotice(
+                      '75 soal publik SMA (IndoMMLU MIT, RACE High School & TKA Matematika) beserta 4 paket TKA SMA sudah aktif di bank soal.'
+                    );
+                    await loadQuestions();
+                  } else {
+                    setSyncNotice(res.detail);
+                  }
+                  setSyncingPublic(false);
+                }}
+                className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] text-xs sm:text-sm font-bold text-[#B91C1C] cursor-pointer disabled:opacity-50"
+              >
+                <span>{syncingPublic ? 'Menarik Soal Publik...' : 'Tarik Bank Soal Publik'}</span>
+              </button>
+              <Link
+                href="/cms/bank-soal/impor"
+                className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#CBD5E1] hover:border-[#0F172A] text-xs sm:text-sm font-bold text-[#0F172A]"
+              >
+                <IconUpload className="w-4 h-4 text-[#475569]" />
+                <span>Impor Soal</span>
+              </Link>
+            </>
+          )}
           <Link
             href="/cms/bank-soal/tambah"
             className="tka-btn min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-bold"
           >
             <IconPlus className="w-4 h-4" />
-            <span>Tambah Soal</span>
+            <span>{isSuperAdmin ? 'Tambah Soal' : 'Input Usulan Soal'}</span>
           </Link>
         </div>
       </div>

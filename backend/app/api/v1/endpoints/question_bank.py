@@ -517,9 +517,13 @@ def admin_list_questions(
     query: str | None = Query(default=None, max_length=150),
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=10, ge=1, le=50),
-    _: User = Depends(_require_qb_author),
+    mine_only: bool = Query(default=False),
+    actor: User = Depends(_require_qb_author),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
+    is_admin = actor.role.upper() in {"SUPER_ADMIN", "ADMIN"}
+    restrict_to_actor = mine_only or (not is_admin)
+
     # Latest version per logical question
     latest_sub = (
         select(
@@ -539,17 +543,22 @@ def admin_list_questions(
             & (QuestionVersion.version_no == latest_sub.c.max_ver),
         )
     )
+    if restrict_to_actor:
+        base_join = base_join.where(QuestionBankItem.created_by == actor.id)
 
-    # Status summary counts across all latest versions
-    all_latest_statuses = list(
-        db.scalars(
-            select(QuestionVersion.status).join(
-                latest_sub,
-                (QuestionVersion.question_id == latest_sub.c.question_id)
-                & (QuestionVersion.version_no == latest_sub.c.max_ver),
-            )
-        ).all()
+    # Status summary counts across visible latest versions
+    status_stmt = (
+        select(QuestionVersion.status)
+        .join(QuestionBankItem, QuestionBankItem.id == QuestionVersion.question_id)
+        .join(
+            latest_sub,
+            (QuestionVersion.question_id == latest_sub.c.question_id)
+            & (QuestionVersion.version_no == latest_sub.c.max_ver),
+        )
     )
+    if restrict_to_actor:
+        status_stmt = status_stmt.where(QuestionBankItem.created_by == actor.id)
+    all_latest_statuses = list(db.scalars(status_stmt).all())
     summary_counts = {
         "total": len(all_latest_statuses),
         "draft": sum(1 for s in all_latest_statuses if s in {"DRAFT", "REVISION_REQUIRED"}),
