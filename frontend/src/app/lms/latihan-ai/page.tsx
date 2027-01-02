@@ -4,6 +4,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } fr
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AppShell } from '@/components/AppShell';
+import { AIModelTooltip } from '@/components/AIModelTooltip';
 import { MASCOT_POSES } from '@/components/BrandLogo';
 import { IconArrowRight, IconSparkles } from '@/components/Icons';
 import { formatDateTimeID } from '@/lib/formatters';
@@ -175,9 +176,12 @@ function AdaptivePracticeInner() {
               <span>›</span>
               <span className="text-[#0F172A]">Latihan Adaptif Variasi Baru</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
-              Latihan Rekomendasi Adaptif
-            </h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
+                Latihan Rekomendasi Adaptif
+              </h1>
+              <AIModelTooltip variant="adaptive_practice" />
+            </div>
             <p className="text-sm text-[#475569] mt-1">
               Soal latihan disusun otomatis dari topik yang masih lemah dengan pola serupa namun angka dan bacaan baru agar pemahamanmu benar-benar teruji.
             </p>

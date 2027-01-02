@@ -3,11 +3,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AppShell } from '@/components/AppShell';
+import { AIModelTooltip } from '@/components/AIModelTooltip';
 import { MASCOT_POSES } from '@/components/BrandLogo';
-import { MentoringRequestModal } from '@/components/MentoringRequestModal';
 import {
+  apiMeCreateMentoring,
   apiMeListMentoring,
   loadLocalMentoring,
+  saveLocalMentoring,
   type MentoringRequestDTO,
 } from '@/lib/payments-api';
 import {
@@ -24,8 +26,13 @@ export default function LMSProfilAIHubPage() {
   const [loading, setLoading] = useState(true);
   const [activeBranch, setActiveBranch] = useState<HubBranch>('evaluasi_target');
 
-  // Optional Guru / Psychologist mentoring (shared modal; full tracking lives in /lms/bimbingan)
+  // Optional Guru / Psychologist Mentoring Modal (Flowchart Branch: Rekomendasi Jurusan -> Bimbingan Guru atau Psikolog Opsional)
   const [mentoringOpen, setMentoringOpen] = useState(false);
+  const [mentorType, setMentorType] = useState<'TEACHER' | 'PSYCHOLOGIST'>('TEACHER');
+  const [mentorSchedule, setMentorSchedule] = useState('Sabtu, 10:00 WIB');
+  const [mentorTopic, setMentorTopic] = useState('');
+  const [mentorConsent, setMentorConsent] = useState(false);
+  const [savingMentoring, setSavingMentoring] = useState(false);
   const [mentoringNotice, setMentoringNotice] = useState<string | null>(null);
 
   const loadPlanner = useCallback(async () => {
@@ -85,6 +92,59 @@ export default function LMSProfilAIHubPage() {
     };
   }, [planner]);
 
+  const handleSubmitMentoring = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!mentorConsent || mentorTopic.trim().length < 5) return;
+    setSavingMentoring(true);
+    const res = await apiMeCreateMentoring({
+      result_id: null,
+      mentor_type: mentorType,
+      preferred_schedule: mentorSchedule.trim() || 'Jadwal fleksibel',
+      topic_note: mentorTopic.trim(),
+      consent_accepted: mentorConsent,
+    });
+    if (res.ok) {
+      setMyMentoring((prev) => [res.data, ...prev]);
+      setMentoringNotice(
+        `Permintaan bimbingan dengan ${mentorType === 'PSYCHOLOGIST' ? 'Psikolog Pendidikan' : 'Guru Pembimbing'
+        } telah terkirim ke panel guru untuk dijadwalkan.`
+      );
+      setMentoringOpen(false);
+      setMentorTopic('');
+      setMentorConsent(false);
+    } else if (res.unreachable) {
+      const created: MentoringRequestDTO = {
+        id: `mnt-${Date.now()}`,
+        student_name: 'Alya Pratama',
+        student_email: 'siswa@garudacerdas.id',
+        latest_score: planner?.evidence_summary.latest_score ?? null,
+        target_program_label:
+          planner?.goal.exploration_mode === 'TARGETED' && planner.goal.target_program_label
+            ? planner.goal.target_institution_name
+              ? `${planner.goal.target_program_label} — ${planner.goal.target_institution_name}`
+              : planner.goal.target_program_label
+            : 'Eksplorasi Jurusan',
+        result_id: null,
+        mentor_type: mentorType,
+        preferred_schedule: mentorSchedule.trim() || 'Jadwal fleksibel',
+        topic_note: mentorTopic.trim(),
+        consent_accepted: true,
+        status: 'PENDING',
+        created_at: new Date().toISOString(),
+      };
+      const existing = loadLocalMentoring();
+      saveLocalMentoring([created, ...existing]);
+      setMyMentoring([created, ...existing]);
+      setMentoringNotice(
+        `Permintaan bimbingan dengan ${mentorType === 'PSYCHOLOGIST' ? 'Psikolog Pendidikan' : 'Guru Pembimbing'
+        } telah terkirim ke panel guru untuk dijadwalkan.`
+      );
+      setMentoringOpen(false);
+      setMentorTopic('');
+      setMentorConsent(false);
+    }
+    setSavingMentoring(false);
+  };
 
   return (
     <AppShell allowedRoles={['murid']} hideRightPanel>
@@ -164,11 +224,10 @@ export default function LMSProfilAIHubPage() {
                   role="tab"
                   aria-selected={activeBranch === tab.id}
                   onClick={() => setActiveBranch(tab.id)}
-                  className={`min-h-[42px] px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                    activeBranch === tab.id
-                      ? 'bg-[#B91C1C] text-white shadow-[0_6px_16px_rgba(185,28,28,0.2)]'
-                      : 'bg-white text-[#334155] border border-[#E2E8F0] hover:bg-[#FFF5F5] hover:text-[#B91C1C]'
-                  }`}
+                  className={`min-h-[42px] px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${activeBranch === tab.id
+                    ? 'bg-[#B91C1C] text-white shadow-[0_6px_16px_rgba(185,28,28,0.2)]'
+                    : 'bg-white text-[#334155] border border-[#E2E8F0] hover:bg-[#FFF5F5] hover:text-[#B91C1C]'
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -178,8 +237,7 @@ export default function LMSProfilAIHubPage() {
             {/* BRANCH 1: EVALUASI TARGET SISWA */}
             {activeBranch === 'evaluasi_target' && (
               <div className="space-y-5">
-                {/* Unified Target Header + 4 Equal-Height Metrics */}
-                <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-5">
+                <section className="bg-white rounded-3xl p-6 sm:p-7 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-6">
                   <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#F1F5F9]">
                     <div>
                       <p className="text-xs font-extrabold uppercase tracking-wider text-[#B91C1C]">
@@ -189,12 +247,11 @@ export default function LMSProfilAIHubPage() {
                       </p>
                       <h2 className="text-xl font-extrabold text-[#0F172A] mt-0.5">
                         {planner.goal.exploration_mode === 'TARGETED' &&
-                        planner.goal.target_program_label
-                          ? `${planner.goal.target_program_label}${
-                              planner.goal.target_institution_name
-                                ? ` — ${planner.goal.target_institution_name}`
-                                : ''
-                            }`
+                          planner.goal.target_program_label
+                          ? `${planner.goal.target_program_label}${planner.goal.target_institution_name
+                            ? ` — ${planner.goal.target_institution_name}`
+                            : ''
+                          }`
                           : 'Eksplorasi Jurusan Lintas Minat'}
                       </h2>
                       <p className="text-xs text-[#64748B] mt-0.5">
@@ -209,107 +266,97 @@ export default function LMSProfilAIHubPage() {
                     </span>
                   </div>
 
-                  {/* 4 Key Comparison Metrics (Equal Height, Clean Dividers) */}
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-                    <div className="h-full flex flex-col justify-between rounded-xl bg-[#FFF5F5] p-4">
+                  {/* 4 Key Comparison Metrics */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div className="rounded-2xl bg-[#FFF5F5] p-4">
                       <p className="text-xs font-bold text-[#64748B]">Skor Try Out Terakhir</p>
                       <p className="text-2xl font-black text-[#B91C1C] tabular-nums-mono mt-1">
                         {targetEvaluation.latest !== null ? `${targetEvaluation.latest}/100` : '—'}
                       </p>
                     </div>
-                    <div className="h-full flex flex-col justify-between rounded-xl bg-[#F8FAFC] p-4">
+                    <div className="rounded-2xl bg-[#F8FAFC] p-4">
                       <p className="text-xs font-bold text-[#64748B]">Target Skor Pribadi</p>
                       <p className="text-2xl font-black text-[#0F172A] tabular-nums-mono mt-1">
                         {targetEvaluation.target}/100
                       </p>
                     </div>
-                    <div className="h-full flex flex-col justify-between rounded-xl bg-[#F8FAFC] p-4">
+                    <div className="rounded-2xl bg-[#F8FAFC] p-4">
                       <p className="text-xs font-bold text-[#64748B]">Selisih ke Target</p>
                       <p className="text-2xl font-black text-[#0F172A] tabular-nums-mono mt-1">
                         {targetEvaluation.gap === null
                           ? '—'
                           : targetEvaluation.gap <= 0
-                          ? 'Tercapai'
-                          : `+${targetEvaluation.gap} poin`}
+                            ? 'Tercapai'
+                            : `+${targetEvaluation.gap} poin`}
                       </p>
                     </div>
-                    <div className="h-full flex flex-col justify-between rounded-xl bg-[#ECFDF5] p-4">
+                    <div className="rounded-2xl bg-[#ECFDF5] p-4">
                       <p className="text-xs font-bold text-[#64748B]">Latihan Remediasi</p>
                       <p className="text-2xl font-black text-[#047857] tabular-nums-mono mt-1">
                         {targetEvaluation.completedRemediation} sesi
                       </p>
                     </div>
                   </div>
-                </section>
 
-                {/* AI Strength-Aware 2-Path Auto-Layout (Flat Single-Layer Cards, Equal Height!) */}
-                {planner.target_evaluation_insight && (
-                  <div className="space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
-                      <div>
-                        <p className="text-xs font-extrabold uppercase tracking-wider text-[#92400E]">
-                          Analisis &amp; Rekomendasi AI untuk Targetmu
-                        </p>
-                        <p className="text-sm font-bold text-[#0F172A] mt-0.5 leading-relaxed">
-                          {planner.target_evaluation_insight.headline}
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5 shrink-0">
-                        {planner.target_evaluation_insight.strongest_subject && (
-                          <span className="px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#047857] text-xs font-extrabold">
-                            Kuat: {planner.target_evaluation_insight.strongest_subject.subject_name} (
-                            {Math.round(planner.target_evaluation_insight.strongest_subject.score)}%)
-                          </span>
-                        )}
-                        {planner.target_evaluation_insight.weakest_subject &&
-                          planner.target_evaluation_insight.weakest_subject.subject_id !==
-                            planner.target_evaluation_insight.strongest_subject?.subject_id && (
-                            <span className="px-2.5 py-1 rounded-full bg-[#FEF2F2] text-[#B91C1C] text-xs font-extrabold">
-                              Perlu Ditingkatkan:{' '}
-                              {planner.target_evaluation_insight.weakest_subject.subject_name} (
-                              {Math.round(planner.target_evaluation_insight.weakest_subject.score)}%)
+                  {/* AI Strength-Aware Target Insight & Alternatives */}
+                  {planner.target_evaluation_insight && (
+                    <div className="rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] p-5 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-xs font-extrabold uppercase tracking-wider text-[#92400E]">
+                            Analisis &amp; Rekomendasi AI untuk Targetmu
+                          </p>
+                          <AIModelTooltip variant="career_recommendation" />
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {planner.target_evaluation_insight.strongest_subject && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] text-[11px] font-extrabold">
+                              Kuat: {planner.target_evaluation_insight.strongest_subject.subject_name} (
+                              {Math.round(planner.target_evaluation_insight.strongest_subject.score)}%)
                             </span>
                           )}
+                          {planner.target_evaluation_insight.weakest_subject &&
+                            planner.target_evaluation_insight.weakest_subject.subject_id !==
+                            planner.target_evaluation_insight.strongest_subject?.subject_id && (
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#FEF2F2] text-[#B91C1C] text-[11px] font-extrabold">
+                                Perlu Ditingkatkan:{' '}
+                                {planner.target_evaluation_insight.weakest_subject.subject_name} (
+                                {Math.round(planner.target_evaluation_insight.weakest_subject.score)}%)
+                              </span>
+                            )}
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-                      <section className="h-full flex flex-col justify-between bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-3">
-                        <div className="space-y-2">
-                          <p className="text-xs font-extrabold uppercase tracking-wider text-[#B91C1C]">
+                      <p className="text-sm font-bold text-[#0F172A] leading-relaxed">
+                        {planner.target_evaluation_insight.headline}
+                      </p>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                        <div className="rounded-xl bg-white p-4 space-y-1.5">
+                          <p className="text-xs font-extrabold text-[#B91C1C]">
                             Jalur 1 • Tetap Kejar Target Utamamu
                           </p>
-                          <p className="text-sm text-[#334155] leading-relaxed">
+                          <p className="text-xs text-[#475569] leading-relaxed">
                             {planner.target_evaluation_insight.target_path_summary}
                           </p>
                         </div>
-                        <div className="pt-3 border-t border-[#F1F5F9]">
-                          <Link
-                            href="/lms/latihan-ai?auto=1"
-                            className="text-xs font-extrabold text-[#B91C1C] hover:underline"
-                          >
-                            Latihan soal variasi pada kompetensi lemah →
-                          </Link>
-                        </div>
-                      </section>
 
-                      <section className="h-full flex flex-col justify-between bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-3">
-                        <div className="space-y-2.5">
-                          <p className="text-xs font-extrabold uppercase tracking-wider text-[#047857]">
-                            Jalur 2 • Alternatif Jurusan Sesuai Kekuatanmu
+                        <div className="rounded-xl bg-white p-4 space-y-2">
+                          <p className="text-xs font-extrabold text-[#047857]">
+                            Jalur 2 • Alternatif Jurusan Sesuai Kekuatanmu Saat Ini
                           </p>
                           {planner.target_evaluation_insight.strength_based_alternatives.length > 0 ? (
                             <ul className="divide-y divide-[#F1F5F9] text-xs">
                               {planner.target_evaluation_insight.strength_based_alternatives.map(
                                 (alt) => (
-                                  <li key={alt.program_id} className="py-2.5 first:pt-0 last:pb-0 space-y-0.5">
+                                  <li key={alt.program_id} className="py-2 first:pt-0 last:pb-0 space-y-0.5">
                                     <div className="flex flex-wrap items-center justify-between gap-1">
-                                      <span className="font-extrabold text-[#0F172A] text-sm">{alt.name}</span>
-                                      <span className="text-[11px] font-bold text-[#047857]">
+                                      <span className="font-extrabold text-[#0F172A]">{alt.name}</span>
+                                      <span className="text-[10px] font-bold text-[#047857]">
                                         {alt.strength_badge}
                                       </span>
                                     </div>
-                                    <p className="text-[#475569] leading-relaxed">{alt.why_it_fits}</p>
+                                    <p className="text-[#475569]">{alt.why_it_fits}</p>
                                   </li>
                                 )
                               )}
@@ -320,16 +367,14 @@ export default function LMSProfilAIHubPage() {
                             </p>
                           )}
                         </div>
-                      </section>
+                      </div>
+
+                      <p className="text-[11px] text-[#78350F] italic">
+                        {planner.target_evaluation_insight.non_exclusion_note}
+                      </p>
                     </div>
+                  )}
 
-                    <p className="text-xs text-[#64748B] px-1">
-                      {planner.target_evaluation_insight.non_exclusion_note}
-                    </p>
-                  </div>
-                )}
-
-                <section className="bg-white rounded-2xl border border-[#E2E8F0] p-6 space-y-4">
                   {/* Competency Gap Breakdown toward Target */}
                   <div className="space-y-3">
                     <h3 className="text-sm font-extrabold text-[#0F172A]">
@@ -351,13 +396,12 @@ export default function LMSProfilAIHubPage() {
                             <div className="sm:col-span-5">
                               <div className="w-full h-3 rounded-full bg-[#E2E8F0] overflow-hidden">
                                 <div
-                                  className={`h-full rounded-full ${
-                                    g.score >= 75
-                                      ? 'bg-[#10B981]'
-                                      : g.score >= 55
+                                  className={`h-full rounded-full ${g.score >= 75
+                                    ? 'bg-[#10B981]'
+                                    : g.score >= 55
                                       ? 'bg-[#F59E0B]'
                                       : 'bg-[#B91C1C]'
-                                  }`}
+                                    }`}
                                   style={{ width: `${Math.min(100, Math.max(4, g.score))}%` }}
                                 />
                               </div>
@@ -405,9 +449,12 @@ export default function LMSProfilAIHubPage() {
                 <section className="bg-white rounded-3xl p-6 sm:p-7 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#F1F5F9]">
                     <div>
-                      <h2 className="text-lg font-extrabold text-[#0F172A]">
-                        Rekomendasi Eksplorasi Jurusan Kuliah
-                      </h2>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-lg font-extrabold text-[#0F172A]">
+                          Rekomendasi Eksplorasi Jurusan Kuliah
+                        </h2>
+                        <AIModelTooltip variant="career_recommendation" />
+                      </div>
                       <p className="text-xs text-[#64748B] mt-0.5">
                         Minat aktif:{' '}
                         <strong className="text-[#0F172A]">
@@ -480,19 +527,78 @@ export default function LMSProfilAIHubPage() {
                   </button>
                 </section>
 
-                {/* Mentoring summary -> dedicated Bimbingan menu */}
+                {/* Student's Submitted Mentoring Requests & Confirmed Schedules */}
                 {myMentoring.length > 0 && (
-                  <Link
-                    href="/lms/bimbingan"
-                    className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-3xl px-6 py-4 shadow-[0_8px_30px_rgba(15,23,42,0.05)] hover:shadow-[0_10px_34px_rgba(15,23,42,0.08)] transition-shadow"
-                  >
-                    <span className="text-sm font-extrabold text-[#0F172A]">
-                      {myMentoring.filter((m) => m.status === 'CONFIRMED').length > 0
-                        ? `${myMentoring.filter((m) => m.status === 'CONFIRMED').length} sesi bimbingan sudah dijadwalkan`
-                        : `${myMentoring.length} permintaan bimbingan sedang diproses`}
-                    </span>
-                    <span className="text-xs font-extrabold text-[#B91C1C]">Buka menu Bimbingan →</span>
-                  </Link>
+                  <section className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-4">
+                    <div>
+                      <h3 className="text-base font-extrabold text-[#0F172A]">
+                        Status Permintaan Bimbinganmu ({myMentoring.length})
+                      </h3>
+                      <p className="text-xs text-[#64748B]">
+                        Jadwal sesi dan tautan pertemuan akan muncul di sini setelah dikonfirmasi oleh guru atau psikolog.
+                      </p>
+                    </div>
+                    <div className="divide-y divide-[#F1F5F9]">
+                      {myMentoring.map((m) => (
+                        <div key={m.id} className="py-3.5 first:pt-0 last:pb-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-sm font-extrabold text-[#0F172A]">
+                              {m.mentor_type === 'PSYCHOLOGIST'
+                                ? 'Psikolog Pendidikan'
+                                : 'Guru Pembimbing Akademik'}
+                              {m.assigned_counselor_name ? ` — ${m.assigned_counselor_name}` : ''}
+                            </p>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold ${m.status === 'CONFIRMED'
+                                ? 'bg-[#ECFDF5] text-[#047857]'
+                                : m.status === 'COMPLETED'
+                                  ? 'bg-[#EFF6FF] text-[#1D4ED8]'
+                                  : m.status === 'CANCELLED'
+                                    ? 'bg-[#F1F5F9] text-[#64748B]'
+                                    : 'bg-[#FFFBEB] text-[#B45309]'
+                                }`}
+                            >
+                              {m.status === 'CONFIRMED'
+                                ? 'Dijadwalkan'
+                                : m.status === 'COMPLETED'
+                                  ? 'Selesai'
+                                  : m.status === 'CANCELLED'
+                                    ? 'Dibatalkan'
+                                    : 'Menunggu Jadwal Guru'}
+                            </span>
+                          </div>
+                          <p className="text-xs text-[#475569]">Topik: {m.topic_note}</p>
+                          <p className="text-xs font-semibold text-[#334155]">
+                            {m.confirmed_schedule
+                              ? `Jadwal terkonfirmasi: ${m.confirmed_schedule}`
+                              : `Preferensi jadwalmu: ${m.preferred_schedule}`}
+                          </p>
+                          {m.meeting_link && (
+                            <p className="text-xs text-[#0F766E] font-bold">
+                              Tautan / Lokasi:{' '}
+                              {m.meeting_link.startsWith('http') ? (
+                                <a
+                                  href={m.meeting_link}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="underline"
+                                >
+                                  {m.meeting_link} ↗
+                                </a>
+                              ) : (
+                                <span>{m.meeting_link}</span>
+                              )}
+                            </p>
+                          )}
+                          {m.counselor_note && (
+                            <p className="text-xs text-[#475569] bg-[#F8FAFC] rounded-xl px-3 py-2">
+                              Catatan pendamping: {m.counselor_note}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
                 )}
               </div>
             )}
@@ -503,9 +609,12 @@ export default function LMSProfilAIHubPage() {
                 <section className="bg-white rounded-3xl p-6 sm:p-7 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#F1F5F9]">
                     <div>
-                      <h2 className="text-lg font-extrabold text-[#0F172A]">
-                        Rencana Belajar Adaptif ({planner.goal.weekly_study_hours} jam/minggu)
-                      </h2>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-lg font-extrabold text-[#0F172A]">
+                          Rencana Belajar Adaptif ({planner.goal.weekly_study_hours} jam/minggu)
+                        </h2>
+                        <AIModelTooltip variant="learning_plan" />
+                      </div>
                       <p className="text-xs text-[#64748B] mt-0.5">
                         Langkah prioritas minggu ini untuk memperkuat kompetensi sebelum try out berikutnya.
                       </p>
@@ -561,8 +670,8 @@ export default function LMSProfilAIHubPage() {
                       href={
                         planner.evidence_summary.latest_attempt_id
                           ? `/lms/hasil/cbt/${encodeURIComponent(
-                              planner.evidence_summary.latest_attempt_id
-                            )}`
+                            planner.evidence_summary.latest_attempt_id
+                          )}`
                           : '/lms/riwayat'
                       }
                       className="text-xs font-bold text-[#B91C1C] hover:underline"
@@ -582,17 +691,118 @@ export default function LMSProfilAIHubPage() {
           </>
         )}
 
-        <MentoringRequestModal
-          open={mentoringOpen}
-          onClose={() => setMentoringOpen(false)}
-          fallbackLatestScore={planner?.evidence_summary.latest_score ?? null}
-          fallbackTargetLabel={planner?.goal.target_program_label ?? null}
-          onCreated={(created, message) => {
-            setMyMentoring((prev) => [created, ...prev]);
-            setMentoringNotice(message);
-            setMentoringOpen(false);
-          }}
-        />
+        {/* Voluntary Consent-Gated Mentoring Modal */}
+        {mentoringOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              className="fixed inset-0 bg-[#0F172A]/50"
+              onClick={() => setMentoringOpen(false)}
+              aria-hidden="true"
+            />
+            <form
+              onSubmit={handleSubmitMentoring}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Ajukan bimbingan guru atau psikolog"
+              className="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 space-y-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-lg font-extrabold text-[#0F172A]">
+                    Bimbingan Guru / Psikolog (Opsional)
+                  </h3>
+                  <p className="text-xs text-[#64748B] mt-0.5">
+                    Pilih pendamping secara sukarela untuk mendiskusikan pilihan jurusan atau strategi belajarmu.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMentoringOpen(false)}
+                  className="min-h-[34px] min-w-[34px] rounded-xl bg-[#F1F5F9] text-[#475569] font-bold cursor-pointer"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="space-y-3 text-sm">
+                <div>
+                  <label htmlFor="hub-mentor-type" className="block text-xs font-bold text-[#334155] mb-1">
+                    Pilih Pendamping
+                  </label>
+                  <select
+                    id="hub-mentor-type"
+                    value={mentorType}
+                    onChange={(e) => setMentorType(e.target.value as 'TEACHER' | 'PSYCHOLOGIST')}
+                    className="w-full min-h-[42px] rounded-xl border border-[#CBD5E1] px-3 text-sm"
+                  >
+                    <option value="TEACHER">Guru Pembimbing Akademik</option>
+                    <option value="PSYCHOLOGIST">Psikolog Pendidikan (Konsultasi Minat &amp; Belajar)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="hub-mentor-sched" className="block text-xs font-bold text-[#334155] mb-1">
+                    Preferensi Jadwal
+                  </label>
+                  <input
+                    id="hub-mentor-sched"
+                    type="text"
+                    required
+                    value={mentorSchedule}
+                    onChange={(e) => setMentorSchedule(e.target.value)}
+                    className="w-full min-h-[42px] rounded-xl border border-[#CBD5E1] px-3 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="hub-mentor-topic" className="block text-xs font-bold text-[#334155] mb-1">
+                    Topik Diskusi
+                  </label>
+                  <textarea
+                    id="hub-mentor-topic"
+                    required
+                    minLength={5}
+                    rows={3}
+                    value={mentorTopic}
+                    onChange={(e) => setMentorTopic(e.target.value)}
+                    placeholder="Contoh: Ingin mendiskusikan pilihan Informatika vs Sistem Informasi dan strategi Matematika."
+                    className="w-full rounded-xl border border-[#CBD5E1] p-3 text-sm"
+                  />
+                </div>
+
+                <label className="flex items-start gap-2.5 text-xs text-[#334155] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={mentorConsent}
+                    onChange={(e) => setMentorConsent(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-[#B91C1C] shrink-0"
+                  />
+                  <span>
+                    Saya menyetujui secara sukarela agar ringkasan profil minat dan hasil try out dibagikan terbatas kepada pendamping yang saya pilih.
+                  </span>
+                </label>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setMentoringOpen(false)}
+                  className="min-h-[40px] px-4 rounded-xl bg-[#F1F5F9] text-xs font-bold text-[#334155] cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingMentoring || !mentorConsent || mentorTopic.trim().length < 5}
+                  className="min-h-[40px] px-5 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {savingMentoring ? 'Mengirim...' : 'Kirim Permintaan'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
       </div>
     </AppShell>
   );

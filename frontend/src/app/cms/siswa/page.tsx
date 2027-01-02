@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AppShell } from '@/components/AppShell';
+import { AIModelTooltip } from '@/components/AIModelTooltip';
 import { PaginationBar } from '@/components/PaginationBar';
 import { useTKA } from '@/components/TKAProvider';
 import { apiAdminOfferMentoring } from '@/lib/payments-api';
@@ -631,9 +632,12 @@ export default function CMSSiswaMatrixPage() {
               {/* Non-Clinical Study Strategy Notes */}
               {selectedStudent.study_strategy_notes.length > 0 && (
                 <div className="space-y-2.5 pt-3 border-t border-[#F1F5F9]">
-                  <h3 className="text-sm font-extrabold text-[#0F172A]">
-                    Catatan Strategi Pengerjaan (Non-Klinis)
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-extrabold text-[#0F172A]">
+                      Catatan Strategi Pengerjaan (Non-Klinis)
+                    </h3>
+                    <AIModelTooltip variant="result_analysis" />
+                  </div>
                   <div className="divide-y divide-[#F1F5F9]">
                     {selectedStudent.study_strategy_notes.map((n, i) => (
                       <div key={i} className="py-2.5 first:pt-0 last:pb-0 space-y-1">

@@ -4,6 +4,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'reac
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { AppShell } from '@/components/AppShell';
+import { AIModelTooltip } from '@/components/AIModelTooltip';
 import { formatDateTimeID } from '@/lib/formatters';
 import {
   apiMeGetAttemptResult,
@@ -494,15 +495,18 @@ function CanonicalResultContent() {
                   </button>
                 </div>
 
-                {/* Analisis Terperinci: Kekuatan, Fokus Penguatan & Strategi Pengerjaan (Non-Klinis) */}
+                {/* Analisis & Rekomendasi AI dari Hasil Try Out */}
                 <section className="bg-white rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#F1F5F9]">
                     <div>
-                      <h2 className="text-lg font-extrabold text-[#0F172A]">
-                        Analisis Terperinci &amp; Strategi Pengerjaan
-                      </h2>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-lg font-extrabold text-[#0F172A]">
+                          Analisis &amp; Rekomendasi AI dari Hasil Try Out
+                        </h2>
+                        <AIModelTooltip variant="result_analysis" />
+                      </div>
                       <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
-                        Peta kekuatan akademik, topik prioritas, dan saran strategi belajar dari hasil try out ini.
+                        Peta kekuatan akademik, topik prioritas, dan saran strategi belajar yang dianalisis AI dari hasil try out ini.
                       </p>
                     </div>
                     <button
@@ -513,6 +517,12 @@ function CanonicalResultContent() {
                       Eksplorasi Target &amp; Prodi →
                     </button>
                   </div>
+
+                  {planner?.target_evaluation_insight?.headline && (
+                    <div className="rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] px-4 py-3 text-xs sm:text-sm font-semibold text-[#78350F] leading-relaxed">
+                      {planner.target_evaluation_insight.headline}
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div className="space-y-2.5">
@@ -588,9 +598,12 @@ function CanonicalResultContent() {
                 {/* Prioritas Topik Akademik (Zero psychological conclusions — RES-012) */}
                 <section className="bg-white rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] space-y-4">
                   <div>
-                    <h2 className="text-lg font-extrabold text-[#0F172A]">
-                      Prioritas Topik Akademik
-                    </h2>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-lg font-extrabold text-[#0F172A]">
+                        Prioritas Topik Akademik
+                      </h2>
+                      <AIModelTooltip variant="topic_priority" />
+                    </div>
                     <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
                       Topik yang paling disarankan untuk kamu pelajari terlebih dahulu berdasarkan hasil try out ini.
                     </p>
