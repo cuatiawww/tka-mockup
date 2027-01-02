@@ -1102,10 +1102,21 @@ export function AppShell({ allowedRoles, children }: AppShellProps) {
                         {item.icon}
                         <span className="truncate">{item.label}</span>
                       </span>
-                      <IconChevronDown
-                        className={`w-4 h-4 shrink-0 transition-transform duration-200 ${expanded ? 'rotate-180' : ''
-                          }`}
-                      />
+                      <span className="flex items-center gap-1.5 shrink-0">
+                        {item.badge !== undefined && (
+                          <span
+                            className={`px-2 py-0.5 text-[11px] font-bold rounded-full tabular-nums-mono ${
+                              groupActive ? 'bg-white/20 text-white' : 'bg-[#D97706] text-white'
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+                        <IconChevronDown
+                          className={`w-4 h-4 shrink-0 transition-transform duration-200 ${expanded ? 'rotate-180' : ''
+                            }`}
+                        />
+                      </span>
                     </button>
 
                     {expanded && (

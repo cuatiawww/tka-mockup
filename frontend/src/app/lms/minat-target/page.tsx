@@ -251,7 +251,7 @@ export default function StudentInterestAndTargetPage() {
                         htmlFor="onb-campus-select"
                         className="block text-xs font-bold text-[#334155] mb-1.5"
                       >
-                        Perguruan Tinggi / Kampus Impian (Opsional)
+                        Kampus Target (Opsional)
                       </label>
                       <select
                         id="onb-campus-select"

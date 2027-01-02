@@ -62,8 +62,28 @@ function BankSoalListInner() {
   const [loading, setLoading] = useState(true);
   const [usingLocal, setUsingLocal] = useState(false);
 
-  // Filters
-  const [statusFilter, setStatusFilter] = useState<'ALL' | QBStatus>('ALL');
+  // Filters (auto-read ?status=IN_REVIEW etc. from topbar review pill)
+  const validStatuses: QBStatus[] = [
+    'DRAFT',
+    'IN_REVIEW',
+    'REVISION_REQUIRED',
+    'APPROVED',
+    'PUBLISHED',
+    'ARCHIVED',
+  ];
+  const initialStatusParam = searchParams.get('status') as QBStatus | null;
+  const [statusFilter, setStatusFilter] = useState<'ALL' | QBStatus>(
+    initialStatusParam && validStatuses.includes(initialStatusParam) ? initialStatusParam : 'ALL'
+  );
+
+  useEffect(() => {
+    const param = searchParams.get('status') as QBStatus | null;
+    if (param && validStatuses.includes(param)) {
+      setStatusFilter(param);
+      setPage(1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
   const [levelFilter, setLevelFilter] = useState('ALL');
   const [subjectFilter, setSubjectFilter] = useState('ALL');
   const [competencyFilter, setCompetencyFilter] = useState('ALL');
