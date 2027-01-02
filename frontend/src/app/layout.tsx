@@ -17,11 +17,11 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Garuda Cerdas | Platform Try Out TKA Online',
+    default: 'Garuda Cerdas | Try Out TKA SD, SMP & SMA/SMK',
     template: '%s | Garuda Cerdas',
   },
   description:
-    'Try out TKA online untuk SD, SMP, dan SMA lengkap dengan CBT, latihan adaptif AI, dan pemetaan kompetensi.',
+    'Try out TKA online untuk SD, SMP, dan SMA/SMK lengkap dengan CBT, latihan adaptif AI, dan pemetaan kompetensi.',
   icons: {
     icon: [
       { url: '/garuda-icon.png?v=garuda2', type: 'image/png', sizes: '128x128' },

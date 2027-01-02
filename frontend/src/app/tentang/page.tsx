@@ -63,7 +63,7 @@ export default function TentangSistemPage() {
               </span>
               <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0F172A] leading-tight">
                 Ekosistem Try Out TKA Online untuk{' '}
-                <span className="text-[#B91C1C]">SD, SMP, dan SMA</span>
+                <span className="text-[#B91C1C]">SD, SMP, dan SMA/SMK</span>
               </h1>
               <p className="text-base sm:text-lg text-[#475569] max-w-2xl leading-relaxed">
                 Garuda Cerdas menyatukan simulasi CBT berstandar TKA, latihan adaptif AI, rekomendasi jurusan, serta portal manajemen terstruktur untuk guru, sekolah, psikolog, dan orang tua.
@@ -130,7 +130,7 @@ export default function TentangSistemPage() {
                       <td className="py-3.5 text-[#0F172A] font-semibold">30 soal, 75 menit</td>
                     </tr>
                     <tr>
-                      <td className="py-3.5 pr-4 font-extrabold text-[#0F172A]">SMA Wajib</td>
+                      <td className="py-3.5 pr-4 font-extrabold text-[#0F172A]">SMA/SMK Wajib</td>
                       <td className="py-3.5 pr-4 text-[#475569]">
                         B. Indonesia, B. Inggris, Matematika
                       </td>
@@ -139,7 +139,7 @@ export default function TentangSistemPage() {
                       </td>
                     </tr>
                     <tr>
-                      <td className="py-3.5 pr-4 font-extrabold text-[#0F172A]">SMA Pilihan</td>
+                      <td className="py-3.5 pr-4 font-extrabold text-[#0F172A]">SMA/SMK Pilihan</td>
                       <td className="py-3.5 pr-4 text-[#475569]">
                         Fisika, Ekonomi, Biologi, dsb. (pilih 2)
                       </td>

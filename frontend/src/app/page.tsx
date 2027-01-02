@@ -69,7 +69,7 @@ const DEFAULT_PACKAGES: PublicPackageDTO[] = [
     slug: 'try-out-tka-sma-paket-diagnostik',
     level_code: 'SMA',
     level_label: 'SMA / SMK',
-    name: 'Try Out TKA SMA — Mapel Wajib & Pilihan',
+    name: 'Try Out TKA SMA/SMK — Mapel Wajib & Pilihan',
     short_description:
       'Simulasi TKA komprehensif mencakup 3 mata pelajaran wajib dan mata pelajaran pilihan dengan skor per kompetensi serta pembahasan.',
     subjects: ['Matematika Wajib', 'Bahasa Indonesia', 'Bahasa Inggris', 'Mapel Pilihan'],
@@ -112,8 +112,8 @@ const LEVEL_CARDS: Array<{
     },
     {
       code: 'SMA',
-      title: 'SMA',
-      description: 'Try out TKA tingkat Sekolah Menengah Atas.',
+      title: 'SMA / SMK',
+      description: 'Try out TKA tingkat Sekolah Menengah Atas & Kejuruan.',
       helper: 'Mapel wajib & pilihan terukur',
       asset: BRAND_ASSETS.characterSMA,
       registerJenjang: 'SMA_SMK',
@@ -329,7 +329,7 @@ export default function HomePage() {
               </h1>
 
               <p className="text-base sm:text-lg text-[#475569] leading-relaxed max-w-lg">
-                Try out TKA untuk SD, SMP, dan SMA. Kenali kemampuanmu, pahami hasil per
+                Try out TKA untuk SD, SMP, dan SMA/SMK. Kenali kemampuanmu, pahami hasil per
                 kompetensi, dan belajar lebih terarah.
               </p>
 
@@ -494,7 +494,8 @@ export default function HomePage() {
             >
               {(['ALL', 'SD', 'SMP', 'SMA'] as LevelFilter[]).map((tab) => {
                 const active = selectedLevel === tab;
-                const label = tab === 'ALL' ? 'Semua Jenjang' : tab;
+                const label =
+                  tab === 'ALL' ? 'Semua Jenjang' : tab === 'SMA' ? 'SMA/SMK' : tab;
                 return (
                   <button
                     key={tab}

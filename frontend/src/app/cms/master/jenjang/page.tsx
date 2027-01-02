@@ -93,7 +93,7 @@ export default function MasterDataJenjangPage() {
               Jenjang &amp; Kelas
             </h1>
             <p className="text-sm text-[#64748B] mt-1">
-              Referensi resmi jenjang SD (Kelas 1–6), SMP (Kelas 7–9), dan SMA (Kelas 10–12).
+              Referensi resmi jenjang SD (Kelas 1–6), SMP (Kelas 7–9), dan SMA/SMK (Kelas 10–12).
             </p>
           </div>
           <button

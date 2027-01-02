@@ -328,8 +328,8 @@ def sync_public_sma_questions(
         (
             "PKG-SMA-MTK-25",
             "tryout-tka-sma-matematika-wajib-25",
-            "Try Out TKA SMA — Matematika Wajib (25 Soal)",
-            "Simulasi resmi Matematika Wajib TKA SMA (25 soal • 75 menit) mencakup Aljabar, Kuadrat, Barisan, Statistika, Peluang, Fungsi, Trigonometri, dan Kalkulus Dasar.",
+            "Try Out TKA SMA/SMK — Matematika Wajib (25 Soal)",
+            "Simulasi resmi Matematika Wajib TKA SMA/SMK (25 soal • 75 menit) mencakup Aljabar, Kuadrat, Barisan, Statistika, Peluang, Fungsi, Trigonometri, dan Kalkulus Dasar.",
             25000,
             4500,
             [("matematika-wajib", "REQUIRED", 25)],
@@ -337,8 +337,8 @@ def sync_public_sma_questions(
         (
             "PKG-SMA-BIN-20",
             "tryout-tka-sma-bahasa-indonesia-20",
-            "Try Out TKA SMA — Bahasa Indonesia Wajib (20 Soal)",
-            "Simulasi Bahasa Indonesia Wajib TKA SMA (20 soal • 75 menit) menguji pemahaman bacaan, gagasan utama, kebahasaan, dan penalaran teks berbasis korpus IndoMMLU SMA.",
+            "Try Out TKA SMA/SMK — Bahasa Indonesia Wajib (20 Soal)",
+            "Simulasi Bahasa Indonesia Wajib TKA SMA/SMK (20 soal • 75 menit) menguji pemahaman bacaan, gagasan utama, kebahasaan, dan penalaran teks berbasis korpus IndoMMLU.",
             25000,
             4500,
             [("bahasa-indonesia", "REQUIRED", 20)],
@@ -346,8 +346,8 @@ def sync_public_sma_questions(
         (
             "PKG-SMA-BIG-20",
             "tryout-tka-sma-bahasa-inggris-20",
-            "Try Out TKA SMA — Bahasa Inggris Wajib (20 Soal)",
-            "Simulasi Bahasa Inggris Wajib TKA SMA (20 soal • 75 menit) dengan wacana Reading Comprehension & Inference setara SMA berbasis korpus RACE High School.",
+            "Try Out TKA SMA/SMK — Bahasa Inggris Wajib (20 Soal)",
+            "Simulasi Bahasa Inggris Wajib TKA SMA/SMK (20 soal • 75 menit) dengan wacana Reading Comprehension & Inference setara SMA/SMK berbasis korpus RACE High School.",
             25000,
             4500,
             [("bahasa-inggris", "REQUIRED", 20)],
@@ -355,8 +355,8 @@ def sync_public_sma_questions(
         (
             "PKG-SMA-FULL-65",
             "tryout-tka-sma-lengkap-65-soal",
-            "Try Out TKA SMA Lengkap — 3 Mapel Wajib (65 Soal)",
-            "Paket lengkap gabungan 3 mata pelajaran wajib TKA SMA (25 Matematika + 20 Bahasa Indonesia + 20 Bahasa Inggris) dengan analisis kompetensi menyeluruh.",
+            "Try Out TKA SMA/SMK Lengkap — 3 Mapel Wajib (65 Soal)",
+            "Paket lengkap gabungan 3 mata pelajaran wajib TKA SMA/SMK (25 Matematika + 20 Bahasa Indonesia + 20 Bahasa Inggris) dengan analisis kompetensi menyeluruh.",
             45000,
             9000,
             [

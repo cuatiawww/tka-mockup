@@ -423,7 +423,7 @@ export default function StudentInterestAndTargetPage() {
                 />
                 <div className="space-y-1">
                   <p className="text-sm font-extrabold text-[#0F172A]">
-                    Alur Persiapan SMA ke Kampus
+                    Alur Persiapan SMA/SMK ke Kampus
                   </p>
                   <p className="text-xs text-[#475569] leading-relaxed">
                     Semua data minat dan target bersifat opsional untuk membantumu belajar lebih terarah — bukan diagnosis psikologis ataupun penentu kelulusan.

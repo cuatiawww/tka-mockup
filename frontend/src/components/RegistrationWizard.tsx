@@ -68,7 +68,7 @@ const LEVEL_CARDS: Array<{
   },
   {
     code: 'SMA',
-    title: 'SMA',
+    title: 'SMA / SMK',
     subtitle: 'Daftar sebagai siswa',
     asset: BRAND_ASSETS.characterSMA,
     lottie: 'grad-cap',
@@ -837,7 +837,7 @@ export function RegistrationWizard() {
                 Kembali
               </Link>
               <p className="pt-2 text-xs text-[#64748B] text-center">
-                Menerima undangan orang tua/wali SMP/SMA?{' '}
+                Menerima undangan orang tua/wali SMP/SMA/SMK?{' '}
                 <Link
                   href="/register/guardian-invite"
                   className="font-bold text-[#B91C1C] hover:underline"
