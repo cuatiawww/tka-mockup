@@ -79,17 +79,23 @@ interface Props {
 
 export function AIModelTooltip({ variant, align = 'left' }: Props) {
   const spec = SPECS[variant];
-  const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const open = pinned || hovered;
 
   useEffect(() => {
-    if (!open) return;
+    if (!pinned) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        setPinned(false);
+        setHovered(false);
+      }
     };
     const onDocClick = (e: MouseEvent) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false);
+        setPinned(false);
+        setHovered(false);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -98,18 +104,18 @@ export function AIModelTooltip({ variant, align = 'left' }: Props) {
       window.removeEventListener('keydown', onKey);
       document.removeEventListener('mousedown', onDocClick);
     };
-  }, [open]);
+  }, [pinned]);
 
   return (
     <div
       ref={wrapRef}
       className="relative inline-flex items-center"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setPinned((v) => !v)}
         aria-expanded={open}
         aria-label={`Penjelasan model AI: ${spec.title}`}
         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFF5F5] hover:bg-[#FEE2E2] border border-[#FECACA] text-[11px] font-extrabold text-[#B91C1C] cursor-pointer transition-colors"
@@ -140,7 +146,10 @@ export function AIModelTooltip({ variant, align = 'left' }: Props) {
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setPinned(false);
+                setHovered(false);
+              }}
               aria-label="Tutup info AI"
               className="w-6 h-6 rounded-lg bg-[#F1F5F9] text-[#475569] text-xs font-bold cursor-pointer shrink-0"
             >
